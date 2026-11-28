@@ -747,6 +747,9 @@
 
     // ---------- Nghe: nghe audio (hoặc đọc theo vai) → trả lời câu hỏi → mở lời thoại để đối chiếu
     // Dùng chung bộ phát của hội thoại (playDialogue / speakLine) và bộ chấm bài của ngữ pháp (initQuizSection).
+    // Lời thoại hiện sẵn từng câu nhưng CHE chữ Hàn + bản dịch: bấm 🔊 nghe riêng câu đó,
+    // bấm vào câu (hoặc dòng "Bấm để xem…") để mở / che lại từng câu.
+    // Nút 📜 Lời thoại / 🇻🇳 Bản dịch: bấm lần 1 mở hết, bấm lần 2 che hết (giáo viên mở lại từng câu).
     function renderListening() {
         const D = S.lesson.listening, box = document.getElementById('clTabBody');
         if (!D.length) { box.innerHTML = '<div class="cl-empty"><div class="big">🎧</div>Bài này chưa có bài nghe.<br><small>Giáo viên có thể thêm ở tab “🎧 Nghe” trong trang soạn giáo trình.</small></div>'; return; }
@@ -755,11 +758,11 @@
             const speakers = [...new Set(d.lines.map(l => l.s).filter(Boolean))];
             const side = (s) => !s ? 'n' : (speakers.indexOf(s) % 2 === 1 ? 'r' : 'l');
             const qs = d.questions || [];
-            return `<div class="cl-dlg cl-lis no-script" data-d="${di}">
+            const hasVi = d.lines.some(l => l.vi);
+            return `<div class="cl-dlg cl-lis" data-d="${di}">
                 <div class="head">
                     <h3 class="kr">🎧 ${esc(d.title || 'Bài nghe ' + (di + 1))}</h3>
                     ${d.audio ? '' : (d.lines.length ? '<button class="cl-btn pri" data-act="play">▶ Nghe cả đoạn</button>' : '')}
-                    ${d.lines.length ? '<button class="cl-btn" data-act="script">📜 Xem lời thoại</button>' : ''}
                 </div>
                 ${d.audio ? `<audio controls preload="none" src="${esc(d.audio)}"></audio>` : ''}
                 ${qs.length ? `<div class="grammar-content cl-lq"><div class="quiz-section">
@@ -771,37 +774,59 @@
                     </div>`).join('')}
                     <div class="quiz-score"></div>
                 </div></div>` : ''}
-                <div class="cl-lis-script">
-                    <div class="cl-lis-tools"><button class="cl-btn on" data-act="vi">🇻🇳 Bản dịch</button></div>
+                ${d.lines.length ? `<div class="cl-lis-script">
+                    <div class="cl-lis-tools">
+                        <span class="lbl">Nghe từng câu</span>
+                        <button class="cl-btn" data-act="all-ko">📜 Hiện lời thoại</button>
+                        ${hasVi ? '<button class="cl-btn" data-act="all-vi">🇻🇳 Hiện bản dịch</button>' : ''}
+                    </div>
                     <div class="cl-lines">${d.lines.map((l, li) => `
                     <div class="cl-line ${side(l.s)}" data-l="${li}" data-s="${esc(l.s)}">
                         ${l.s ? `<span class="cl-ava" style="background:${AVATAR_COLORS[speakers.indexOf(l.s) % AVATAR_COLORS.length]}">${esc(l.s.slice(0, 2))}</span>` : ''}
                         <div class="cl-bub">
-                            ${l.s ? `<div class="who">${esc(l.s)}</div>` : ''}
-                            <div class="ko kr">${highlight(l.kr, keys)}</div>
-                            ${l.vi ? `<div class="vi">${esc(l.vi)}</div>` : ''}
-                            <button class="say" data-act="say" title="Nghe câu này" aria-label="Nghe câu này">🔊</button>
+                            <div class="cl-lis-top">
+                                ${l.s ? `<span class="who">${esc(l.s)}</span>` : ''}
+                                <button class="say" data-act="say" title="Nghe câu này" aria-label="Nghe câu ${li + 1}">🔊 Câu ${li + 1}</button>
+                            </div>
+                            <div class="cl-mask ko-m" data-act="ko">👁 Bấm để xem câu</div>
+                            <div class="ko kr" data-act="ko" title="Bấm để che lại">${highlight(l.kr, keys)}</div>
+                            ${l.vi ? `<div class="cl-mask vi-m" data-act="vi">🇻🇳 Bấm để xem bản dịch</div>
+                            <div class="vi" data-act="vi" title="Bấm để che lại">${esc(l.vi)}</div>` : ''}
                         </div>
                     </div>`).join('')}</div>
-                </div>
+                </div>` : ''}
             </div>`;
         }).join('');
 
         box.querySelectorAll('.cl-lis').forEach(card => {
             const d = D[+card.dataset.d];
             const sec = card.querySelector('.quiz-section'); if (sec) initQuizSection(sec);
+            const lines = () => [...card.querySelectorAll('.cl-line')];
+            // Cập nhật chữ trên 2 nút chung theo trạng thái hiện tại của các câu
+            const syncAll = () => {
+                const ls = lines();
+                const bK = card.querySelector('[data-act="all-ko"]'), bV = card.querySelector('[data-act="all-vi"]');
+                const allK = ls.length && ls.every(x => x.classList.contains('show-ko'));
+                const withVi = ls.filter(x => x.querySelector('.vi'));
+                const allV = withVi.length && withVi.every(x => x.classList.contains('show-vi'));
+                if (bK) { bK.textContent = allK ? '🙈 Che lời thoại' : '📜 Hiện lời thoại'; bK.classList.toggle('on', !!allK); }
+                if (bV) { bV.textContent = allV ? '🙈 Che bản dịch' : '🇻🇳 Hiện bản dịch'; bV.classList.toggle('on', !!allV); }
+            };
             card.addEventListener('click', e => {
                 const vh = e.target.closest('.cl-vh');
                 if (vh) { e.stopPropagation(); return showPop(vh, S.lesson.words[+vh.dataset.w]); }
                 const act = e.target.closest('[data-act]'); if (!act) return;
                 const line = e.target.closest('.cl-line');
-                if (act.dataset.act === 'say' && line) { stopDialogue(); speakLine(card, d, +line.dataset.l); }
-                else if (act.dataset.act === 'play') { if (DLG.playing === +card.dataset.d) stopDialogue(); else playDialogue(card, d); }
-                else if (act.dataset.act === 'vi') { act.classList.toggle('on'); card.classList.toggle('no-vi', !act.classList.contains('on')); }
-                else if (act.dataset.act === 'script') {
-                    const show = card.classList.toggle('no-script') === false;
-                    act.textContent = show ? '🙈 Ẩn lời thoại' : '📜 Xem lời thoại';
-                    act.classList.toggle('on', show);
+                const a = act.dataset.act;
+                if (a === 'say' && line) { stopDialogue(); speakLine(card, d, +line.dataset.l); }
+                else if (a === 'play') { if (DLG.playing === +card.dataset.d) stopDialogue(); else playDialogue(card, d); }
+                else if ((a === 'ko' || a === 'vi') && line) { line.classList.toggle('show-' + a); syncAll(); }
+                else if (a === 'all-ko' || a === 'all-vi') {
+                    const k = a === 'all-ko' ? 'show-ko' : 'show-vi';
+                    const ls = a === 'all-vi' ? lines().filter(x => x.querySelector('.vi')) : lines();
+                    const open = !ls.every(x => x.classList.contains(k)); // chưa mở hết → mở hết; đã mở hết → che hết
+                    ls.forEach(x => x.classList.toggle(k, open));
+                    syncAll();
                 }
             });
         });
