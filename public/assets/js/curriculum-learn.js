@@ -722,7 +722,7 @@
         for (let li = 0; li < d.lines.length; li++) {
             if (DLG.token !== myToken) return;
             const el = card.querySelector(`.cl-line[data-l="${li}"]`);
-            if (el && !card.classList.contains('no-script')) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            if (el && !card.classList.contains('cl-lis')) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             if (el && el.classList.contains('mine')) {
                 // Luyện vai: chừa thời gian cho học viên tự nói rồi hiện đáp án
                 card.querySelectorAll('.speaking').forEach(x => x.classList.remove('speaking'));
@@ -747,9 +747,11 @@
 
     // ---------- Nghe: nghe audio (hoặc đọc theo vai) → trả lời câu hỏi → mở lời thoại để đối chiếu
     // Dùng chung bộ phát của hội thoại (playDialogue / speakLine) và bộ chấm bài của ngữ pháp (initQuizSection).
-    // Lời thoại hiện sẵn từng câu nhưng CHE chữ Hàn + bản dịch: bấm 🔊 nghe riêng câu đó,
-    // bấm vào câu (hoặc dòng "Bấm để xem…") để mở / che lại từng câu.
-    // Nút 📜 Lời thoại / 🇻🇳 Bản dịch: bấm lần 1 mở hết, bấm lần 2 che hết (giáo viên mở lại từng câu).
+    // Danh sách câu thoại thu gọn sẵn; nút "📜 Câu thoại" ở đầu bài nghe mở / thu danh sách.
+    // Mỗi câu: 🔊 nghe riêng câu đó; chữ Hàn có sẵn nhưng làm MỜ (như tab Từ vựng), bấm vào câu để rõ / mờ lại.
+    // Bản dịch ẩn hẳn, nút "Dịch" nhỏ ở góc dưới bên phải bóng thoại để xem / ẩn.
+    // Nút Chữ Hàn / Bản dịch trong danh sách: lần 1 hiện rõ hết, lần 2 làm mờ hết (giáo viên mở từng câu).
+    // "▶ Nghe cả đoạn" không mở danh sách và không cuộn trang.
     function renderListening() {
         const D = S.lesson.listening, box = document.getElementById('clTabBody');
         if (!D.length) { box.innerHTML = '<div class="cl-empty"><div class="big">🎧</div>Bài này chưa có bài nghe.<br><small>Giáo viên có thể thêm ở tab “🎧 Nghe” trong trang soạn giáo trình.</small></div>'; return; }
@@ -759,10 +761,11 @@
             const side = (s) => !s ? 'n' : (speakers.indexOf(s) % 2 === 1 ? 'r' : 'l');
             const qs = d.questions || [];
             const hasVi = d.lines.some(l => l.vi);
-            return `<div class="cl-dlg cl-lis" data-d="${di}">
+            return `<div class="cl-dlg cl-lis lines-closed" data-d="${di}">
                 <div class="head">
                     <h3 class="kr">🎧 ${esc(d.title || 'Bài nghe ' + (di + 1))}</h3>
                     ${d.audio ? '' : (d.lines.length ? '<button class="cl-btn pri" data-act="play">▶ Nghe cả đoạn</button>' : '')}
+                    ${d.lines.length ? `<button class="cl-btn" data-act="lines">📜 Câu thoại (${d.lines.length})</button>` : ''}
                 </div>
                 ${d.audio ? `<audio controls preload="none" src="${esc(d.audio)}"></audio>` : ''}
                 ${qs.length ? `<div class="grammar-content cl-lq"><div class="quiz-section">
@@ -776,8 +779,8 @@
                 </div></div>` : ''}
                 ${d.lines.length ? `<div class="cl-lis-script">
                     <div class="cl-lis-tools">
-                        <span class="lbl">Nghe từng câu</span>
-                        <button class="cl-btn" data-act="all-ko">📜 Hiện lời thoại</button>
+                        <span class="lbl">Nghe từng câu · bấm vào câu để xem rõ</span>
+                        <button class="cl-btn" data-act="all-ko">👁 Hiện chữ Hàn</button>
                         ${hasVi ? '<button class="cl-btn" data-act="all-vi">🇻🇳 Hiện bản dịch</button>' : ''}
                     </div>
                     <div class="cl-lines">${d.lines.map((l, li) => `
@@ -788,10 +791,9 @@
                                 ${l.s ? `<span class="who">${esc(l.s)}</span>` : ''}
                                 <button class="say" data-act="say" title="Nghe câu này" aria-label="Nghe câu ${li + 1}">🔊 Câu ${li + 1}</button>
                             </div>
-                            <div class="cl-mask ko-m" data-act="ko">👁 Bấm để xem câu</div>
-                            <div class="ko kr" data-act="ko" title="Bấm để che lại">${highlight(l.kr, keys)}</div>
-                            ${l.vi ? `<div class="cl-mask vi-m" data-act="vi">🇻🇳 Bấm để xem bản dịch</div>
-                            <div class="vi" data-act="vi" title="Bấm để che lại">${esc(l.vi)}</div>` : ''}
+                            <div class="ko kr" data-act="ko" title="Bấm để xem rõ / làm mờ">${highlight(l.kr, keys)}</div>
+                            ${l.vi ? `<div class="vi">${esc(l.vi)}</div>
+                            <button class="cl-vi-btn" data-act="vi" title="Xem / ẩn bản dịch" aria-label="Bản dịch câu ${li + 1}">Dịch</button>` : ''}
                         </div>
                     </div>`).join('')}</div>
                 </div>` : ''}
@@ -809,16 +811,23 @@
                 const allK = ls.length && ls.every(x => x.classList.contains('show-ko'));
                 const withVi = ls.filter(x => x.querySelector('.vi'));
                 const allV = withVi.length && withVi.every(x => x.classList.contains('show-vi'));
-                if (bK) { bK.textContent = allK ? '🙈 Che lời thoại' : '📜 Hiện lời thoại'; bK.classList.toggle('on', !!allK); }
-                if (bV) { bV.textContent = allV ? '🙈 Che bản dịch' : '🇻🇳 Hiện bản dịch'; bV.classList.toggle('on', !!allV); }
+                if (bK) { bK.textContent = allK ? '🙈 Làm mờ chữ Hàn' : '👁 Hiện chữ Hàn'; bK.classList.toggle('on', !!allK); }
+                if (bV) { bV.textContent = allV ? '🙈 Ẩn bản dịch' : '🇻🇳 Hiện bản dịch'; bV.classList.toggle('on', !!allV); }
+                ls.forEach(x => { const b = x.querySelector('.cl-vi-btn'); if (b) b.classList.toggle('on', x.classList.contains('show-vi')); });
             };
             card.addEventListener('click', e => {
                 const vh = e.target.closest('.cl-vh');
-                if (vh) { e.stopPropagation(); return showPop(vh, S.lesson.words[+vh.dataset.w]); }
+                // chữ đang mờ: bấm vào từ được tô cũng chỉ làm rõ câu, không mở nghĩa từ
+                if (vh && vh.closest('.cl-line.show-ko')) { e.stopPropagation(); return showPop(vh, S.lesson.words[+vh.dataset.w]); }
                 const act = e.target.closest('[data-act]'); if (!act) return;
                 const line = e.target.closest('.cl-line');
                 const a = act.dataset.act;
-                if (a === 'say' && line) { stopDialogue(); speakLine(card, d, +line.dataset.l); }
+                if (a === 'lines') {
+                    const open = card.classList.toggle('lines-closed') === false;
+                    act.textContent = open ? `🔼 Ẩn câu thoại` : `📜 Câu thoại (${d.lines.length})`;
+                    act.classList.toggle('on', open);
+                }
+                else if (a === 'say' && line) { stopDialogue(); speakLine(card, d, +line.dataset.l); }
                 else if (a === 'play') { if (DLG.playing === +card.dataset.d) stopDialogue(); else playDialogue(card, d); }
                 else if ((a === 'ko' || a === 'vi') && line) { line.classList.toggle('show-' + a); syncAll(); }
                 else if (a === 'all-ko' || a === 'all-vi') {

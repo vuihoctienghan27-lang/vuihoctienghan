@@ -263,17 +263,21 @@ body.dark-mode .cl-vcard .pic { background: #f8fafc; }
 .cl-lis-script { border-top: 1px dashed var(--cl-line); padding-top: 12px; }
 .cl-lis-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .cl-lis-tools .lbl { margin-right: auto; font-weight: 800; color: var(--cl-sub); font-size: 0.9em; }
-/* Lời thoại bài nghe: câu hiện sẵn nhưng che chữ + bản dịch, bấm để mở từng câu */
+/* Lời thoại bài nghe: danh sách thu gọn sẵn; câu có sẵn chữ nhưng làm mờ (như tab Từ vựng), bấm để rõ */
+.cl-lis.lines-closed .cl-lis-script { display: none; }
 .cl-lis .cl-lis-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .cl-lis .cl-lis-top .who { font-size: 0.76em; font-weight: 800; color: var(--cl-sub); }
 .cl-lis .cl-line .cl-bub .say { position: static; opacity: 1; width: auto; height: auto; border-radius: 999px; padding: 3px 10px; font-size: 0.78em; font-weight: 700; color: var(--cl-accent); background: var(--cl-accent-soft); border-color: transparent; }
 .cl-lis .cl-line.speaking .cl-bub .say { background: var(--cl-accent); color: #fff; }
-.cl-lis .cl-line .ko, .cl-lis .cl-line .vi { display: none; cursor: pointer; }
-.cl-lis .cl-line.show-ko .ko, .cl-lis .cl-line.show-vi .vi { display: block; }
-.cl-lis .cl-mask { cursor: pointer; font-weight: 700; font-size: 0.88em; padding: 4px 10px; margin-top: 4px; border-radius: 8px; border: 1px dashed var(--cl-line); color: var(--cl-accent); user-select: none; }
-.cl-lis .cl-mask.vi-m { color: var(--cl-sub); font-weight: 600; }
-.cl-lis .cl-mask:hover { border-color: var(--cl-accent); }
-.cl-lis .cl-line.show-ko .cl-mask.ko-m, .cl-lis .cl-line.show-vi .cl-mask.vi-m { display: none; }
+.cl-lis .cl-line .ko { cursor: pointer; filter: blur(7px); user-select: none; transition: filter 0.15s; }
+.cl-lis .cl-line.show-ko .ko { filter: none; user-select: text; }
+/* bản dịch: ẩn hẳn, nút "Dịch" nhỏ ở góc dưới bên phải bóng thoại */
+.cl-lis .cl-line .cl-bub:has(.cl-vi-btn) { padding-bottom: 22px; }
+.cl-lis .cl-line .vi { display: none; }
+.cl-lis .cl-line.show-vi .vi { display: block; }
+.cl-lis .cl-vi-btn { position: absolute; right: 8px; bottom: 5px; border: none; background: transparent; color: var(--cl-sub); font-size: 0.72em; font-weight: 700; padding: 1px 6px; border-radius: 6px; cursor: pointer; opacity: 0.75; }
+.cl-lis .cl-vi-btn:hover { opacity: 1; background: var(--cl-soft); }
+.cl-lis .cl-vi-btn.on { color: var(--cl-accent); opacity: 1; }
 .cl-classh { font-size: 1.05em; font-weight: 800; margin: 18px 0 10px; }
 .cl-classh:first-child { margin-top: 0; }
 
