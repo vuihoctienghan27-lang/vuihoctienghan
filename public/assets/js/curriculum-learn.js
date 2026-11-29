@@ -22,7 +22,8 @@
     const PAGE = root ? root.dataset.page : '';
     const params = new URLSearchParams(location.search);
     const db = () => firebase.firestore();
-    const S = { user: null, cur: null, lesson: null, lessonId: null, tab: 'words', hide: '', loadedFor: undefined };
+    const S = { user: null, cur: null, lesson: null, lessonId: null, tab: 'words', hide: '', loadedFor: undefined,
+        quiz: { on: false, marks: {}, last: '' } };   // chế độ Khảo bài ở tab Từ vựng (marks: chỉ số từ → 'ok' | 'no')
 
     // ------------------------------------------------------------------ helpers
     function esc(s) {
@@ -361,6 +362,7 @@
     function switchTab(tab, initial) {
         S.tab = tab;
         stopSpeak(); closePop();
+        if (tab !== 'words') quizBoard(false);
         root.querySelectorAll('.cl-tab').forEach(b => { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-selected', b.dataset.tab === tab); });
         if (!initial) history.replaceState(null, '', '#' + tab);
         if (window.LessonAnnotate) window.LessonAnnotate.setPage(tab); // mỗi tab một lớp nét vẽ
@@ -387,13 +389,15 @@
                     <button data-hide="hide-m" class="${S.hide === 'hide-m' ? 'on' : ''}">Che nghĩa</button>
                     <button data-hide="hide-w" class="${S.hide === 'hide-w' ? 'on' : ''}">Che tiếng Hàn</button>
                 </div>
+                <button class="cl-btn${S.quiz.on ? ' on' : ''}" id="clQuizBtn" title="Che tiếng Hàn rồi chấm ✓ / ✗ từng từ">✅ Khảo bài</button>
                 <button class="cl-btn" id="clFlashBtn">🃏 Flashcard</button>
                 <button class="cl-btn" id="clAddNb">＋ Thêm vào Sổ từ</button>
                 <span class="grow"></span>
                 <input class="cl-search" id="clSearch" type="search" placeholder="Tìm từ hoặc nghĩa…" aria-label="Tìm từ">
             </div>
-            <div class="cl-vgrid ${S.hide}" id="clVGrid">${W.map((w, i) => `
-                <div class="cl-vcard${S.media[w.id] ? ' has-img' : ''}" data-i="${i}" data-q="${esc((w.word + ' ' + w.meaning).toLowerCase())}">
+            <div class="cl-vgrid ${S.hide}${S.quiz.on ? ' quiz-on' : ''}" id="clVGrid">${W.map((w, i) => `
+                <div class="cl-vcard${S.media[w.id] ? ' has-img' : ''}${S.quiz.marks[i] ? ' reveal q-' + S.quiz.marks[i] : ''}" data-i="${i}" data-q="${esc((w.word + ' ' + w.meaning).toLowerCase())}">
+                    <div class="cl-qbtns"><button class="qok" data-mark="ok" title="Đúng" aria-label="Đúng">✓</button><button class="qno" data-mark="no" title="Sai" aria-label="Sai">✗</button></div>
                     ${imgTag(w.id, 'pic')}
                     <div class="top"><div class="w kr">${esc(w.word)}</div><button class="cl-say" data-say="${i}" title="Nghe phát âm" aria-label="Nghe ${esc(w.word)}">🔊</button></div>
                     <div class="m">${esc(w.meaning)}</div>
@@ -406,16 +410,22 @@
         box.querySelectorAll('[data-hide]').forEach(b => b.addEventListener('click', () => {
             S.hide = b.dataset.hide;
             box.querySelectorAll('[data-hide]').forEach(x => x.classList.toggle('on', x === b));
-            grid.className = 'cl-vgrid ' + S.hide;
+            grid.className = 'cl-vgrid ' + S.hide + (S.quiz.on ? ' quiz-on' : '');
             grid.querySelectorAll('.reveal').forEach(c => c.classList.remove('reveal'));
+            grid.querySelectorAll('.q-ok, .q-no').forEach(c => c.classList.add('reveal')); // từ đã chấm vẫn hiện
         }));
         grid.addEventListener('click', e => {
             const say = e.target.closest('[data-say]');
             if (say) { e.stopPropagation(); playButton(say, W[+say.dataset.say].word); return; }
+            const mark = e.target.closest('[data-mark]');
             const card = e.target.closest('.cl-vcard');
+            if (mark && card) { e.stopPropagation(); quizMark(card, mark.dataset.mark); return; }
+            if (card && S.quiz.on) return;            // đang khảo: bấm thân thẻ không làm lộ từ
             if (card && S.hide) card.classList.toggle('reveal');
             else if (card) speak(W[+card.dataset.i].word);
         });
+        document.getElementById('clQuizBtn').addEventListener('click', () => quizToggle(box));
+        if (S.quiz.on) quizBoard(true);
         document.getElementById('clSearch').addEventListener('input', e => {
             const q = e.target.value.trim().toLowerCase();
             grid.querySelectorAll('.cl-vcard').forEach(c => { c.style.display = !q || c.dataset.q.includes(q) ? '' : 'none'; });
@@ -423,6 +433,183 @@
         document.getElementById('clFlashBtn').addEventListener('click', () => openFlash());
         document.getElementById('clAddNb').addEventListener('click', addLessonToNotebook);
     }
+    // ---------- Khảo bài (tab Từ vựng): che tiếng Hàn, chấm ✓ / ✗ từng từ, cánh cụt cầm bảng đếm điểm
+    // Kết quả chỉ giữ trong lúc mở trang (không lưu Firestore) — giáo viên khảo học viên trên máy mình.
+    function quizToggle(box) {
+        S.quiz.on = !S.quiz.on;
+        const btn = document.getElementById('clQuizBtn');
+        if (btn) btn.classList.toggle('on', S.quiz.on);
+        const grid = document.getElementById('clVGrid');
+        if (S.quiz.on && !S.hide) {
+            const hw = box.querySelector('[data-hide="hide-w"]');
+            if (hw) hw.click();                       // tự che tiếng Hàn
+        }
+        if (grid) grid.classList.toggle('quiz-on', S.quiz.on);
+        quizBoard(S.quiz.on);
+    }
+    function quizMark(card, kind) {
+        const i = +card.dataset.i;
+        const cur = S.quiz.marks[i];
+        card.classList.remove('q-ok', 'q-no');
+        if (cur === kind) {                           // bấm lại đúng nút → hủy chấm, từ mờ lại
+            delete S.quiz.marks[i];
+            card.classList.remove('reveal');
+            S.quiz.last = '';
+        } else {
+            S.quiz.marks[i] = kind;
+            card.classList.add('reveal', 'q-' + kind);
+            S.quiz.last = kind;
+            const w = S.lesson.words[i];
+            if (w) speak(w.word);                     // chấm xong tự đọc từ vừa hiện
+        }
+        quizUpdate(true);
+    }
+    function quizStats() {
+        const total = (S.lesson.words || []).length;
+        const vals = Object.values(S.quiz.marks);
+        const ok = vals.filter(v => v === 'ok').length;
+        return { total, ok, done: vals.length, no: vals.length - ok };
+    }
+    // Cánh cụt tự vẽ (mũ len + khăn quàng) — 3 nét mặt: đang khảo / đúng / sai
+    const PENGUIN_SVG = `<svg class="qp-svg" viewBox="0 0 180 250" aria-hidden="true">
+        <g class="qp-body">
+            <ellipse cx="90" cy="212" rx="44" ry="32" fill="#34406b" class="qp-l"/>
+            <ellipse cx="90" cy="218" rx="28" ry="22" fill="#fff"/>
+            <ellipse cx="70" cy="244" rx="13" ry="6" fill="#ffb347" class="qp-l"/><ellipse cx="110" cy="244" rx="13" ry="6" fill="#ffb347" class="qp-l"/>
+            <circle cx="90" cy="118" r="64" fill="#34406b" class="qp-l"/>
+            <path d="M46 128 Q46 90 90 90 Q134 90 134 128 Q134 168 90 170 Q46 168 46 128 Z" fill="#fff"/>
+            <g class="qp-hat">
+                <path d="M30 106 Q36 40 90 40 Q144 40 150 106 Z" fill="#7fd1c7" class="qp-l"/>
+                <path d="M28 102 L152 102 L152 116 Q90 108 28 116 Z" fill="#f7f3e8" class="qp-l"/>
+                <path d="M52 50 L56 100 M71 43 L73 100 M90 41 L90 100 M109 43 L107 100 M128 50 L124 100" stroke="#5fb3a9" stroke-width="2" fill="none"/>
+                <circle class="qp-pom" cx="90" cy="34" r="13" fill="#ff8fa3" class="qp-l"/>
+            </g>
+            <g class="qp-face qp-f-idle"><g class="qp-eyes">
+                <ellipse cx="70" cy="130" rx="9" ry="11" fill="#2e2a3a"/><ellipse cx="110" cy="130" rx="9" ry="11" fill="#2e2a3a"/>
+                <circle cx="73" cy="125" r="3.5" fill="#fff"/><circle cx="113" cy="125" r="3.5" fill="#fff"/>
+            </g></g>
+            <g class="qp-face qp-f-ok">
+                <path d="M60 132 Q70 120 80 132 M100 132 Q110 120 120 132" fill="none" class="qp-l"/>
+            </g>
+            <g class="qp-face qp-f-no">
+                <path d="M62 132 L78 132 M102 132 L118 132" class="qp-l"/>
+                <path d="M142 96 Q150 108 142 114 Q134 108 142 96 Z" fill="#8fd3ff" class="qp-l"/>
+            </g>
+            <ellipse cx="57" cy="148" rx="11" ry="7" fill="#ff8fa3" opacity=".8"/><ellipse cx="123" cy="148" rx="11" ry="7" fill="#ff8fa3" opacity=".8"/>
+            <path d="M82 144 Q90 138 98 144 Q90 154 82 144 Z" fill="#ffb347" class="qp-l"/>
+            <path d="M50 176 Q90 192 130 176 L132 188 Q90 204 48 188 Z" fill="#ff8fa3" class="qp-l"/>
+            <g class="qp-arms-down">
+                <ellipse cx="50" cy="212" rx="9" ry="12" fill="#34406b" class="qp-l"/>
+                <ellipse class="qp-arm-r" cx="130" cy="212" rx="9" ry="12" fill="#34406b" class="qp-l"/>
+            </g>
+            <g class="qp-wave"><path d="M136 180 Q156 160 150 136" fill="none" stroke="#34406b" stroke-width="15" stroke-linecap="round"/></g>
+            <g class="qp-heart"><path d="M150 70 C150 62 162 62 162 70 C162 62 174 62 174 70 C174 80 162 86 162 90 C162 86 150 80 150 70 Z" fill="#ff6b8a"/></g>
+            <g class="qp-arms-up">
+                <path d="M44 178 Q26 156 34 132" fill="none" stroke="#34406b" stroke-width="15" stroke-linecap="round"/>
+                <path d="M136 178 Q154 156 146 132" fill="none" stroke="#34406b" stroke-width="15" stroke-linecap="round"/>
+                <path d="M24 74 L28 64 L32 74 L42 76 L32 80 L28 90 L24 80 L14 76 Z M152 64 L155 56 L158 64 L166 66 L158 69 L155 77 L152 69 L144 66 Z" fill="#ffd36e"/>
+            </g>
+        </g>
+    </svg>`;
+    function quizBoard(show) {
+        let el = document.getElementById('clQuizBoard');
+        if (!show) { if (el) el.classList.remove('open'); return; }
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'clQuizBoard';
+            el.className = 'cl-qboard st-idle';
+            el.innerHTML = `
+                <button class="qb-x" data-qb="close" title="Tắt chế độ khảo bài" aria-label="Tắt chế độ khảo bài">×</button>
+                <div class="qb-pen" title="Bấm vào mình đi!"><div class="qb-float">${PENGUIN_SVG}</div>
+                    <div class="qb-sign"><div class="qb-score"><b class="qb-ok">0</b> / <span class="qb-done">0</span></div><div class="qb-lbl">từ đúng</div></div>
+                </div>
+                <div class="qb-msg">Chấm ✓ / ✗ bên cạnh từng từ nhé!</div>
+                <div class="qb-prog"><i></i></div>
+                <div class="qb-sub">Đã khảo <span class="qb-n">0</span> / <span class="qb-t">0</span> từ</div>
+                <div class="qb-acts"><button data-qb="redo-no" title="Che lại các từ bị ✗ để hỏi lần nữa">↺ Khảo lại từ sai</button><button data-qb="reset" title="Xóa hết kết quả, che lại toàn bộ">⟲ Khảo lại</button></div>`;
+            document.body.appendChild(el);
+            el.addEventListener('click', e => {
+                if (e.target.closest('.qp-svg')) { quizPoke(el); return; }
+                const b = e.target.closest('[data-qb]'); if (!b) return;
+                if (b.dataset.qb === 'close') { const box = document.getElementById('clTabBody'); if (S.quiz.on && box) quizToggle(box); }
+                else if (b.dataset.qb === 'reset') quizReset(false);
+                else if (b.dataset.qb === 'redo-no') quizReset(true);
+            });
+        }
+        el.classList.add('open');
+        quizUpdate(false);
+        quizIdleStart(el);
+    }
+    // Lúc rảnh (chưa chấm / giữa các lần chấm): lơ lửng + chớp mắt (CSS), thỉnh thoảng vẫy tay và nói một câu
+    const QP_TIPS = ['Sẵn sàng chưa nè? 👀', 'Che tiếng Hàn rồi đoán thử nha!', 'Mình đang đếm điểm đây!', 'Nhớ đọc to từ vựng nhé 🗣', 'Từ nào khó thì ✗ để ôn lại!', 'Cố lên, sắp xong rồi! 💪'];
+    let qpIdleTimer = null, qpMsgTimer = null;
+    function quizIdleStart(el) {
+        clearInterval(qpIdleTimer);
+        qpIdleTimer = setInterval(() => {
+            if (!el.classList.contains('open')) { clearInterval(qpIdleTimer); return; }
+            if (el.classList.contains('st-done') || el.classList.contains('waving')) return;
+            if (Date.now() - (el._lastAct || 0) < 5000) return;      // vừa chấm xong thì để yên
+            quizSay(el, QP_TIPS[Math.floor(Math.random() * QP_TIPS.length)], 'waving', 2200);
+        }, 7000);
+    }
+    // Bấm vào cánh cụt: nhảy lên, thả tim, nói một câu
+    const QP_POKE = ['Hihi, nhột quá! 😆', 'Mình là Cánh cụt khảo bài!', 'Ráng lên nè! 💖', 'Tick ✓ cho mình vui với!', 'Bạn học giỏi lắm đó ✨'];
+    function quizPoke(el) {
+        const pen = el.querySelector('.qb-pen');
+        pen.classList.remove('hop', 'shake'); void pen.offsetWidth; pen.classList.add('hop');
+        quizSay(el, QP_POKE[Math.floor(Math.random() * QP_POKE.length)], 'loving', 1800);
+    }
+    function quizSay(el, text, cls, ms) {
+        const msg = el.querySelector('.qb-msg');
+        clearTimeout(qpMsgTimer);
+        el.classList.add(cls);
+        msg.textContent = text;
+        qpMsgTimer = setTimeout(() => { el.classList.remove('waving', 'loving'); quizUpdate(false); }, ms);
+    }
+    function quizReset(onlyWrong) {
+        const grid = document.getElementById('clVGrid');
+        Object.keys(S.quiz.marks).forEach(i => {
+            if (onlyWrong && S.quiz.marks[i] !== 'no') return;
+            delete S.quiz.marks[i];
+            const c = grid && grid.querySelector(`.cl-vcard[data-i="${i}"]`);
+            if (c) c.classList.remove('reveal', 'q-ok', 'q-no');
+        });
+        S.quiz.last = '';
+        quizUpdate(false);
+    }
+    function quizUpdate(animate) {
+        const el = document.getElementById('clQuizBoard'); if (!el) return;
+        if (animate) { el._lastAct = Date.now(); clearTimeout(qpMsgTimer); }
+        const st = quizStats();
+        el.querySelector('.qb-ok').textContent = st.ok;
+        el.querySelector('.qb-done').textContent = st.done;
+        el.querySelector('.qb-n').textContent = st.done;
+        el.querySelector('.qb-t').textContent = st.total;
+        el.querySelector('.qb-prog i').style.width = (st.total ? st.done / st.total * 100 : 0) + '%';
+        el.querySelector('[data-qb="redo-no"]').disabled = !st.no;
+        el.querySelector('[data-qb="reset"]').disabled = !st.done;
+        const allDone = st.total && st.done === st.total;
+        const pct = st.done ? Math.round(st.ok / st.done * 100) : 0;
+        let state = 'idle', msg = 'Chấm ✓ / ✗ bên cạnh từng từ nhé!';
+        if (allDone) {
+            state = pct >= 50 ? 'ok' : 'no';
+            msg = pct >= 80 ? `Xuất sắc! ${pct}% 🎉` : pct >= 50 ? `Khá lắm! ${pct}% 👍` : `Cố lên nhé! ${pct}% 💪`;
+        } else if (S.quiz.last === 'ok') { state = 'ok'; msg = 'Giỏi quá! ✨'; }
+        else if (S.quiz.last === 'no') { state = 'no'; msg = 'Không sao, ôn lại nhé!'; }
+        const keep = ['waving', 'loving'].filter(c => el.classList.contains(c) && !animate);
+        el.className = 'cl-qboard open st-' + state + (allDone ? ' st-done' : '') + (keep.length ? ' ' + keep.join(' ') : '');
+        el.querySelector('.qb-msg').textContent = msg;
+        if (animate) {
+            const sign = el.querySelector('.qb-sign');
+            sign.classList.remove('bump'); void sign.offsetWidth; sign.classList.add('bump');
+            const pen = el.querySelector('.qb-pen');
+            pen.classList.remove('hop', 'shake'); void pen.offsetWidth; pen.classList.add(S.quiz.last === 'no' ? 'shake' : 'hop');
+        }
+        if (animate && allDone && pct >= 80 && typeof window.confetti === 'function') {
+            try { window.confetti({ particleCount: 120, spread: 75, origin: { x: 0.85, y: 0.8 } }); } catch (e) { }
+        }
+    }
+
     function playButton(btn, text) {
         btn.classList.add('playing');
         speak(text).then(() => btn.classList.remove('playing'));

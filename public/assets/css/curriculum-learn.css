@@ -473,3 +473,82 @@ body.dark-mode .pq-opt.wrong, body.dark-mode .lq-opt.wrong { background: #2a0f12
 .ex-pics .ex-img { max-height: 78vh; object-fit: contain; }
 @media (max-width: 760px) { .ex-ithumb { width: 72px; max-height: 90px; } }
 .ex-items.short { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+
+/* ---------- Khảo bài (tab Từ vựng) */
+.cl-qbtns { display: none; position: absolute; top: 8px; right: 8px; gap: 5px; z-index: 2; }
+.quiz-on .cl-qbtns { display: flex; }
+.cl-qbtns button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid; background: var(--cl-card-solid); font-weight: 800; font-size: 0.95em; cursor: pointer; line-height: 1; padding: 0; transition: 0.12s; }
+.cl-qbtns .qok { color: #16a34a; border-color: #86efac; }
+.cl-qbtns .qno { color: #dc2626; border-color: #fca5a5; }
+.cl-qbtns button:hover { transform: scale(1.1); }
+.cl-vcard.q-ok .cl-qbtns .qok { background: #16a34a; color: #fff; border-color: #16a34a; }
+.cl-vcard.q-no .cl-qbtns .qno { background: #dc2626; color: #fff; border-color: #dc2626; }
+.quiz-on .cl-vcard { cursor: default; }
+.quiz-on .cl-vcard .top { padding-right: 70px; }
+.quiz-on .cl-vcard .cl-say { position: relative; z-index: 1; }
+.cl-vcard.q-ok { border-color: #16a34a; box-shadow: inset 0 0 0 2px rgba(22, 163, 74, 0.35); }
+.cl-vcard.q-no { border-color: #dc2626; box-shadow: inset 0 0 0 2px rgba(220, 38, 38, 0.3); }
+.cl-btn#clQuizBtn.on { background: #16a34a; color: #fff; border-color: #16a34a; }
+/* bảng điểm + cánh cụt */
+.cl-qboard { position: fixed; right: 18px; bottom: 18px; z-index: 900; width: 200px; padding: 10px 12px 12px; border-radius: 18px; background: var(--cl-card-solid); border: 1px solid var(--cl-line); box-shadow: var(--cl-shadow); text-align: center; display: none; }
+.cl-qboard.open { display: block; animation: qbIn 0.25s ease-out; }
+@keyframes qbIn { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cl-qboard .qb-x { position: absolute; top: 4px; right: 8px; border: none; background: none; font-size: 1.3em; color: var(--cl-sub); cursor: pointer; }
+.cl-qboard .qb-pen { position: relative; width: 150px; height: 190px; margin: 0 auto; }
+.cl-qboard .qp-svg { width: 150px; height: 190px; display: block; overflow: visible; }
+.cl-qboard .qp-l { stroke: #2e2a3a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cl-qboard .qp-pom { transform-origin: 90px 40px; animation: qpPom 2.4s ease-in-out infinite; }
+@keyframes qpPom { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.cl-qboard .qp-face, .cl-qboard .qp-arms-up { display: none; }
+.cl-qboard.st-idle .qp-f-idle, .cl-qboard.st-ok .qp-f-ok, .cl-qboard.st-no .qp-f-no { display: inline; }
+.cl-qboard.st-ok .qp-arms-up { display: inline; }
+.cl-qboard.st-ok .qp-arms-down { display: none; }
+.cl-qboard.st-no .qp-hat { transform: translateY(16px); }
+.cl-qboard .qp-hat { transition: transform 0.25s; }
+.cl-qboard .qb-sign { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); min-width: 84px; padding: 3px 8px 4px; border-radius: 8px; background: #fffdf5; border: 2.4px solid #9a7b55; color: #2f7d4f; }
+.cl-qboard .qb-score { font-size: 1.25em; font-weight: 800; line-height: 1.2; }
+.cl-qboard .qb-score b { color: #16a34a; }
+.cl-qboard .qb-lbl { font-size: 0.68em; font-weight: 700; color: #8a6a4a; }
+.cl-qboard .qb-sign.bump { animation: qbBump 0.35s ease-out; }
+@keyframes qbBump { 0% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.18); } 100% { transform: translateX(-50%) scale(1); } }
+.cl-qboard .qb-pen.hop { animation: qbHop 0.45s ease-out; }
+@keyframes qbHop { 0%, 100% { transform: none; } 40% { transform: translateY(-14px); } }
+.cl-qboard .qb-pen.shake { animation: qbShake 0.45s ease-in-out; }
+@keyframes qbShake { 0%, 100% { transform: none; } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+.cl-qboard .qb-msg { font-weight: 800; font-size: 0.92em; margin: 4px 0 6px; min-height: 1.3em; }
+.cl-qboard.st-ok .qb-msg { color: #16a34a; }
+.cl-qboard.st-no .qb-msg { color: #dc2626; }
+.cl-qboard .qb-prog { height: 6px; border-radius: 99px; background: var(--cl-soft); overflow: hidden; }
+.cl-qboard .qb-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7fd1c7, #4f46e5); transition: width 0.3s; }
+.cl-qboard .qb-sub { font-size: 0.78em; color: var(--cl-sub); margin: 4px 0 8px; font-weight: 600; }
+.cl-qboard .qb-acts { display: flex; gap: 6px; justify-content: center; }
+.cl-qboard .qb-acts button { flex: 1; border: 1px solid var(--cl-line); background: var(--cl-soft); color: var(--cl-text); border-radius: 8px; padding: 5px 4px; font-size: 0.74em; font-weight: 700; cursor: pointer; }
+.cl-qboard .qb-acts button:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 640px) {
+    .cl-qboard { width: 150px; right: 10px; bottom: 10px; padding: 6px 8px 8px; }
+    .cl-qboard .qb-pen, .cl-qboard .qp-svg { width: 104px; height: 132px; }
+    .cl-qboard .qb-sign { bottom: 8px; min-width: 70px; }
+    .cl-qboard .qb-score { font-size: 1.05em; }
+}
+
+/* cánh cụt lúc rảnh: lơ lửng, chớp mắt, vẫy tay, rê chuột / bấm vào */
+.cl-qboard .qb-float { animation: qpFloat 3.2s ease-in-out infinite; }
+@keyframes qpFloat { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-9px) rotate(1.5deg); } }
+.cl-qboard .qp-eyes { transform-origin: 90px 130px; animation: qpBlink 4.6s infinite; }
+@keyframes qpBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.cl-qboard .qp-wave, .cl-qboard .qp-heart { display: none; }
+.cl-qboard.waving.st-idle .qp-wave, .cl-qboard.waving.st-ok .qp-wave { display: inline; }
+.cl-qboard.waving .qp-arm-r { display: none; }
+.cl-qboard.waving.st-ok .qp-arms-up { display: none; }
+.cl-qboard .qp-wave { transform-origin: 136px 180px; animation: qpWave 0.5s ease-in-out infinite alternate; }
+@keyframes qpWave { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+.cl-qboard.loving .qp-heart { display: inline; animation: qpHeart 1.2s ease-out forwards; transform-origin: 162px 80px; }
+@keyframes qpHeart { 0% { transform: scale(0.3); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 100% { transform: translateY(-26px) scale(1); opacity: 0; } }
+.cl-qboard.loving .qp-f-idle { display: none; }
+.cl-qboard.loving.st-idle .qp-f-ok { display: inline; }
+.cl-qboard .qp-svg { cursor: pointer; }
+.cl-qboard .qb-pen:hover .qp-svg { transform: scale(1.05) rotate(-3deg); transition: transform 0.2s; }
+.cl-qboard.waving .qb-msg, .cl-qboard.loving .qb-msg { color: #4f46e5; }
+@media (prefers-reduced-motion: reduce) {
+    .cl-qboard .qb-float, .cl-qboard .qp-eyes, .cl-qboard .qp-pom, .cl-qboard .qp-wave { animation: none; }
+}
