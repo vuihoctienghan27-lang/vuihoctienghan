@@ -3,9 +3,14 @@
    - Chỉ giáo viên (admin) dùng: curriculum-learn.js gọi LessonAnnotate.mount() khi là admin.
    - Không lưu: nét vẽ chỉ tồn tại tới khi tải lại trang. Mỗi tab (Từ vựng, Ngữ pháp…) một lớp riêng.
    - Nét vẽ gắn theo vị trí trên trang (cuộn trang thì nét vẽ cuộn theo nội dung).
-   - Công cụ: Chuột, Bút, Bút dạ quang, Đường thẳng / Mũi tên / Chữ nhật / Elip, Chữ, Dấu,
+   - Công cụ: Chuột, Bút, Bút dạ quang (giữ chuột ở cuối nét ~0,5 giây → nắn thẳng), Bút kim tuyến
+     (nhấn mạnh, tự biến mất sau ~3 giây), Đường thẳng / Mũi tên / Chữ nhật / Elip, Chữ, Dấu,
      Bút laser, Tẩy, Màu + độ dày, Hoàn tác / Làm lại, Xóa hết.
-   API: window.LessonAnnotate = { mount, open, close, toggle, setPage }
+   - Chữ (T) là phần tử HTML đè lên trang (nét chữ sắc ở mọi độ phân giải): khi đang chọn công cụ Chữ
+     hoặc Chuột, bấm vào chữ để sửa, kéo chữ để di chuyển.
+   - Dùng được cả trong Sổ tay nháp (lesson-notes.js): mở nháp thì lớp vẽ nổi lên trên cửa sổ nháp,
+     nét vẽ trong nháp là một lớp riêng, gắn theo màn hình.
+   API: window.LessonAnnotate = { mount, open, close, toggle, setPage, isOpen, isMounted }
    ========================================================================== */
 (function () {
     if (window.LessonAnnotate) return;
@@ -28,6 +33,7 @@
         ellipse: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
         text: '<svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
         stamp: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4 6.9 19.1l1-5.6-4.1-4 5.7-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+        glitter: '<svg viewBox="0 0 24 24"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9zM17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z" fill="currentColor"/></svg>',
         laser: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/></svg>',
         eraser: '<svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4a2 2 0 0 1 0 2.8L11 19.8H7l-2.5-2.5a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0zM9 10.5l5 5M11 19.8h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
         undo: '<svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -53,9 +59,17 @@
         erasedAny: false,
         hover: null,        // {x,y} toạ độ trang (bút laser)
         laser: [],          // [{x,y,t}]
-        textEditor: null
+        sparkle: [],        // nét kim tuyến đã vẽ xong (tự mờ dần, không lưu lịch sử)
+        holdTimer: 0,       // bút dạ quang: giữ chuột ở cuối nét → nắn thẳng
+        textEditor: null,
+        textDrag: null,
+        prevKey: null       // trang đang vẽ trước khi mở Sổ tay nháp
     };
-    let canvas, ctx, bar, fab, raf = 0;
+    let canvas, ctx, bar, fab, textLayer, raf = 0;
+    const GLITTER_LIFE = 3000, GLITTER_FADE = 800;   // kim tuyến: hiện ~3 giây rồi mờ hẳn
+    // Lớp vẽ của Sổ tay nháp gắn theo màn hình (cửa sổ nháp có thanh cuộn riêng)
+    const isFixedPage = () => String(st.pageKey).startsWith('notes:');
+    const off = () => isFixedPage() ? { x: 0, y: 0 } : { x: scrollX, y: scrollY };
 
     function page() {
         if (!st.pages[st.pageKey]) st.pages[st.pageKey] = { objs: [], hist: [[]], idx: 0 };
@@ -94,7 +108,20 @@
         const s = document.createElement('style');
         s.id = '_lessonAnnotateStyles';
         s.textContent = `
-            #lanCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99990; pointer-events: none; display: none; touch-action: none; }
+            #lanCanvas { position: fixed; left: 0; top: 0; z-index: 99990; pointer-events: none; display: none; touch-action: none; }
+            #lanTextLayer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 99991; display: none; pointer-events: none; }
+            #lanTextLayer.on { display: block; }
+            #lanTextLayer.fixed { position: fixed; }
+            #lanTextLayer .lan-t { position: absolute; font-family: ${FONT}; font-weight: 700; line-height: 1.3; white-space: pre; padding: 2px 4px; border-radius: 4px; pointer-events: none; user-select: none; }
+            #lanTextLayer .lan-t.white { text-shadow: 0 0 3px rgba(15,23,42,.85), 0 0 1px rgba(15,23,42,.9); }
+            #lanTextLayer.interactive .lan-t { pointer-events: auto; cursor: move; }
+            #lanTextLayer.interactive .lan-t:hover { outline: 1.5px dashed rgba(79,70,229,.7); outline-offset: 1px; }
+            #lanTextLayer .lan-t.dragging { outline: 2px solid rgba(79,70,229,.8); opacity: .9; }
+            body.lan-over-notes #lanCanvas { z-index: 1000010; }
+            body.lan-over-notes #lanTextLayer { z-index: 1000011; }
+            body.lan-over-notes .lan-text-input { z-index: 1000012; }
+            body.lan-over-notes #lanBar { z-index: 1000014; }
+            body.lan-over-notes .lan-pop { z-index: 1000015; }
             #lanCanvas.on { display: block; }
             #lanCanvas.drawing { pointer-events: auto; }
             #lanBar {
@@ -185,8 +212,11 @@
     function resizeCanvas() {
         if (!canvas) return;
         const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.round(innerWidth * dpr);
-        canvas.height = Math.round(innerHeight * dpr);
+        const w = document.documentElement.clientWidth || innerWidth, h = innerHeight;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
         render();
     }
     function render() {
@@ -194,14 +224,55 @@
         const dpr = window.devicePixelRatio || 1;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.setTransform(dpr, 0, 0, dpr, -scrollX * dpr, -scrollY * dpr);
-        page().objs.forEach(o => drawObj(o));
-        if (st.drawing) drawObj(st.drawing);
+        const o = off();
+        ctx.setTransform(dpr, 0, 0, dpr, -o.x * dpr, -o.y * dpr);
+        page().objs.forEach(ob => drawObj(ob));
+        const now = performance.now();
+        st.sparkle = st.sparkle.filter(g => now - g.tEnd < GLITTER_LIFE);
+        st.sparkle.forEach(g => drawGlitter(g, now));
+        if (st.drawing) { if (st.drawing.type === 'glitter') drawGlitter(st.drawing, now); else drawObj(st.drawing); }
         drawLaser();
+        renderTexts();
     }
     function requestRender() {
         if (raf) return;
-        raf = requestAnimationFrame(() => { raf = 0; render(); if (st.laser.length) requestRender(); });
+        raf = requestAnimationFrame(() => {
+            raf = 0; render();
+            if (st.laser.length || st.sparkle.length || (st.drawing && st.drawing.type === 'glitter')) requestRender();
+        });
+    }
+
+    // ---------- Bút kim tuyến: nét lấp lánh, tự mờ dần sau ~3 giây ----------
+    function rnd(seed) { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
+    function drawGlitter(g, now) {
+        const pts = g.pts; if (!pts.length) return;
+        let a = 1;
+        if (g.tEnd) { const age = now - g.tEnd; a = age < GLITTER_LIFE - GLITTER_FADE ? 1 : Math.max(0, (GLITTER_LIFE - age) / GLITTER_FADE); }
+        if (a <= 0) return;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.28 * a; ctx.strokeStyle = g.color; ctx.lineWidth = g.width * 3.2;
+        strokePath(pts); ctx.stroke();
+        ctx.globalAlpha = 0.85 * a; ctx.lineWidth = g.width * 1.3;
+        strokePath(pts); ctx.stroke();
+        ctx.globalAlpha = 0.95 * a; ctx.strokeStyle = '#fffbe6'; ctx.lineWidth = Math.max(1.2, g.width * 0.45);
+        strokePath(pts); ctx.stroke();
+        // hạt kim tuyến lấp lánh dọc nét
+        for (let i = 0; i < pts.length; i += 2) {
+            const r1 = rnd(i + g.seed), r2 = rnd(i * 3 + g.seed), r3 = rnd(i * 7 + g.seed);
+            const tw = 0.5 + 0.5 * Math.sin(now / 110 + i * 1.7);
+            const x = pts[i].x + (r1 - 0.5) * g.width * 4, y = pts[i].y + (r2 - 0.5) * g.width * 4;
+            const size = (1.5 + r3 * g.width * 0.9) * (0.6 + tw * 0.7);
+            ctx.globalAlpha = a * (0.45 + 0.55 * tw);
+            ctx.fillStyle = r3 > 0.55 ? '#ffffff' : r3 > 0.25 ? '#ffe27a' : g.color;
+            if (r3 > 0.8) {   // ngôi sao 4 cánh
+                ctx.beginPath();
+                ctx.moveTo(x, y - size * 2.2); ctx.lineTo(x + size * 0.5, y - size * 0.5); ctx.lineTo(x + size * 2.2, y);
+                ctx.lineTo(x + size * 0.5, y + size * 0.5); ctx.lineTo(x, y + size * 2.2); ctx.lineTo(x - size * 0.5, y + size * 0.5);
+                ctx.lineTo(x - size * 2.2, y); ctx.lineTo(x - size * 0.5, y - size * 0.5); ctx.closePath(); ctx.fill();
+            } else { ctx.beginPath(); ctx.arc(x, y, size * 0.7, 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.restore();
     }
 
     function strokePath(pts) {
@@ -250,15 +321,7 @@
                 ctx.ellipse((o.x1 + o.x2) / 2, (o.y1 + o.y2) / 2, Math.abs(o.x2 - o.x1) / 2, Math.abs(o.y2 - o.y1) / 2, 0, 0, Math.PI * 2);
                 ctx.stroke(); break;
             case 'text':
-                ctx.font = `700 ${o.size}px ${FONT}`;
-                ctx.textBaseline = 'top';
-                if (o.color.toLowerCase() === '#ffffff') { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,23,42,.55)'; }
-                o.text.split('\n').forEach((ln, i) => {
-                    const y = o.y + i * o.size * 1.3;
-                    if (o.color.toLowerCase() === '#ffffff') ctx.strokeText(ln, o.x, y);
-                    ctx.fillText(ln, o.x, y);
-                });
-                break;
+                break;   // chữ hiển thị bằng lớp HTML (renderTexts) cho nét sắc
             case 'stamp':
                 ctx.font = `800 ${o.size}px ${FONT}`;
                 ctx.textAlign = 'center';
@@ -346,28 +409,106 @@
         }
     }
 
-    // ---------- Chữ ----------
-    function startText(cx, cy) {
-        finishText();
-        const size = [18, 24, 34][WIDTHS.indexOf(st.width)] || 24;
+    // ---------- Chữ (lớp HTML — sắc nét, bấm để sửa, kéo để di chuyển) ----------
+    function textSize() { return [18, 24, 34][WIDTHS.indexOf(st.width)] || 24; }
+    function renderTexts() {
+        if (!textLayer) return;
+        textLayer.classList.toggle('on', st.open);
+        textLayer.classList.toggle('fixed', isFixedPage());
+        textLayer.classList.toggle('interactive', st.open && (st.tool === 'text' || st.tool === 'mouse'));
+        if (!st.open) return;
+        const objs = page().objs;
+        const editing = st.textEditor && st.textEditor.obj;
+        const dragging = st.textDrag && st.textDrag.obj;
+        const want = objs.filter(o => o.type === 'text' && o !== editing);
+        const sig = want.map(o => [o.x, o.y, o.size, o.color, o.text].join('|')).join('§') + (dragging ? '#d' : '');
+        if (textLayer._sig === sig) return;
+        textLayer._sig = sig;
+        textLayer.innerHTML = '';
+        want.forEach(o => {
+            const el = document.createElement('div');
+            el.className = 'lan-t' + (o.color.toLowerCase() === '#ffffff' ? ' white' : '');
+            el.textContent = o.text;
+            el.style.left = o.x + 'px';
+            el.style.top = o.y + 'px';
+            el.style.fontSize = o.size + 'px';
+            el.style.color = o.color;
+            el.title = 'Bấm để sửa · kéo để di chuyển';
+            el._obj = o;
+            textLayer.appendChild(el);
+            o.w = el.offsetWidth; o.h = el.offsetHeight;   // cho tẩy / kiểm tra chạm
+        });
+    }
+    // bấm vào chữ: kéo → di chuyển, thả ngay → sửa
+    function onTextDown(e) {
+        const el = e.target.closest('.lan-t');
+        if (!el || !el._obj) return;
+        e.preventDefault(); e.stopPropagation();
+        closePops();
+        if (st.textEditor) finishText();
+        const o = el._obj;
+        st.textDrag = { obj: o, el, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: false };
+        el.setPointerCapture(e.pointerId);
+        const move = (ev) => {
+            const d = st.textDrag; if (!d) return;
+            const dx = ev.clientX - d.sx, dy = ev.clientY - d.sy;
+            if (!d.moved && Math.hypot(dx, dy) < 4) return;
+            d.moved = true;
+            el.classList.add('dragging');
+            el.style.left = (d.ox + dx) + 'px';
+            el.style.top = (d.oy + dy) + 'px';
+        };
+        const up = (ev) => {
+            el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+            const d = st.textDrag; st.textDrag = null;
+            if (!d) return;
+            if (d.moved) {
+                const moved = Object.assign({}, o, { x: d.ox + (ev.clientX - d.sx), y: d.oy + (ev.clientY - d.sy) });
+                commit(page().objs.map(x => x === o ? moved : x));
+            } else {
+                editText(o);
+            }
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', up);
+    }
+    function openEditor(clientX, clientY, size, color, text, obj) {
         const el = document.createElement('div');
         el.className = 'lan-text-input';
         el.contentEditable = 'true';
         el.spellcheck = false;
-        el.style.left = cx + 'px';
-        el.style.top = (cy - size * 0.65) + 'px';
+        el.style.left = clientX + 'px';
+        el.style.top = clientY + 'px';
         el.style.fontSize = size + 'px';
-        el.style.color = st.color;
-        if (st.color.toLowerCase() === '#ffffff') el.style.background = 'rgba(15,23,42,.55)';
+        el.style.color = color;
+        if (color.toLowerCase() === '#ffffff') el.style.background = 'rgba(15,23,42,.55)';
+        if (text) el.textContent = text;
         document.body.appendChild(el);
-        st.textEditor = { el, size, color: st.color, px: cx + scrollX + 4, py: cy - size * 0.65 + scrollY + 2 };
+        const o = off();
+        st.textEditor = { el, size, color, obj: obj || null, px: clientX + o.x, py: clientY + o.y };
         el.addEventListener('keydown', (e) => {
             e.stopPropagation();
-            if (e.key === 'Escape') { e.preventDefault(); finishText(true); }
+            if (e.key === 'Escape') { e.preventDefault(); finishText(!st.textEditor || !st.textEditor.obj); }
             else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finishText(); }
         });
+        el.addEventListener('pointerdown', (e) => e.stopPropagation());
         el.addEventListener('blur', () => setTimeout(() => finishText(), 0));
-        setTimeout(() => el.focus(), 0);
+        setTimeout(() => {
+            el.focus();
+            if (text) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        }, 0);
+        renderTexts();
+    }
+    function startText(cx, cy) {
+        finishText();
+        const size = textSize();
+        openEditor(cx, cy - size * 0.65, size, st.color, '', null);
+    }
+    function editText(o) {
+        finishText();
+        const of = off();
+        openEditor(o.x - of.x, o.y - of.y, o.size, o.color, o.text, o);
     }
     function finishText(cancel) {
         const te = st.textEditor;
@@ -375,17 +516,36 @@
         st.textEditor = null;
         const text = (te.el.innerText || '').replace(ZWSP_RE, '').replace(/\n+$/, '');
         te.el.remove();
-        if (cancel || !text.trim()) return;
-        ctx.save();
-        ctx.font = `700 ${te.size}px ${FONT}`;
-        const lines = text.split('\n');
-        const w = Math.max(...lines.map(l => ctx.measureText(l).width));
-        ctx.restore();
-        commit(page().objs.concat([{ type: 'text', x: te.px, y: te.py, text, size: te.size, color: te.color, w, h: lines.length * te.size * 1.3 }]));
+        const objs = page().objs;
+        if (te.obj) {
+            if (cancel) { textLayer._sig = null; render(); return; }          // Esc khi sửa: giữ chữ cũ
+            if (!text.trim()) { commit(objs.filter(x => x !== te.obj)); return; } // xóa hết chữ → bỏ
+            if (text === te.obj.text) { textLayer._sig = null; render(); return; }
+            commit(objs.map(x => x === te.obj ? Object.assign({}, te.obj, { text }) : x));
+            return;
+        }
+        if (cancel || !text.trim()) { render(); return; }
+        commit(objs.concat([{ type: 'text', x: te.px, y: te.py, text, size: te.size, color: te.color, w: 0, h: 0 }]));
     }
 
     // ---------- Sự kiện vẽ ----------
-    function pt(e) { return { x: e.clientX + scrollX, y: e.clientY + scrollY }; }
+    function pt(e) { const o = off(); return { x: e.clientX + o.x, y: e.clientY + o.y }; }
+    // Bút dạ quang: giữ yên chuột ~0,5 giây ở cuối nét → nắn thành đường thẳng từ điểm đầu tới điểm cuối
+    function armStraighten(d) {
+        clearTimeout(st.holdTimer);
+        st.holdTimer = setTimeout(() => {
+            if (st.drawing !== d || d.straight || d.pts.length < 3) return;
+            d.straight = true;
+            d.pts = [d.pts[0], snapEnd(d.pts[0], d.pts[d.pts.length - 1])];
+            render();
+        }, 550);
+    }
+    function snapEnd(a, b) {   // gần ngang / gần dọc thì bám hẳn ngang / dọc
+        const ang = Math.abs(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI);
+        if (ang < 10 || ang > 170) return { x: b.x, y: a.y };
+        if (Math.abs(ang - 90) < 10) return { x: a.x, y: b.y };
+        return b;
+    }
 
     function onDown(e) {
         if (e.button !== undefined && e.button !== 0) return;
@@ -404,6 +564,11 @@
         if (tool === 'laser') { st.laser.push({ x: p.x, y: p.y, t: performance.now() }); requestRender(); return; }
         if (tool === 'pen' || tool === 'hl') {
             st.drawing = { type: tool, color: st.color, width: tool === 'hl' ? st.width * 4 + 6 : st.width, pts: [p] };
+            if (tool === 'hl') armStraighten(st.drawing);
+        } else if (tool === 'glitter') {
+            st.drawing = { type: 'glitter', color: st.color, width: st.width + 2, pts: [p], seed: Math.random() * 1000, tEnd: 0 };
+            requestRender();
+            return;
         } else {
             st.drawing = { type: tool, color: st.color, width: st.width, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
         }
@@ -421,9 +586,11 @@
         const d = st.drawing;
         if (!d) return;
         if (d.pts) {
+            if (d.straight) { d.pts = [d.pts[0], snapEnd(d.pts[0], p)]; requestRender(); return; }   // đã nắn thẳng: kéo tiếp chỉ đổi điểm cuối
             const last = d.pts[d.pts.length - 1];
             if (Math.hypot(p.x - last.x, p.y - last.y) < 1.5) return;
             d.pts.push(p);
+            if (d.type === 'hl') armStraighten(d);
         } else {
             let x2 = p.x, y2 = p.y;
             if (e.shiftKey) {
@@ -448,8 +615,14 @@
             return;
         }
         const d = st.drawing;
+        clearTimeout(st.holdTimer);
         if (!d) return;
         st.drawing = null;
+        if (d.type === 'glitter') {
+            d.tEnd = performance.now(); st.sparkle.push(d); requestRender();
+            setTimeout(render, GLITTER_LIFE + 60);   // dọn chắc chắn cả khi khung hình bị tạm dừng (tab chạy nền)
+            return;
+        }
         const tiny = !d.pts && Math.hypot(d.x2 - d.x1, d.y2 - d.y1) < 4;
         if (tiny) { render(); return; }
         commit(page().objs.concat([d]));
@@ -468,9 +641,10 @@
             <span class="lan-grip" title="Kéo để di chuyển thanh công cụ">${ICON.grip}</span>
             ${btn('mouse', ICON.mouse, 'Chuột — bấm vào trang như bình thường (V / Esc)')}
             ${btn('pen', ICON.pen, 'Bút vẽ tự do (P)')}
-            ${btn('hl', ICON.hl, 'Bút dạ quang (H)')}
+            ${btn('hl', ICON.hl, 'Bút dạ quang — giữ yên chuột ở cuối nét để nắn thẳng (H)')}
+            ${btn('glitter', ICON.glitter, 'Bút kim tuyến — nhấn mạnh, tự biến mất sau ~3 giây (G)')}
             ${btn('shape', `<span class="lan-shape-icon">${ICON[st.shape]}</span>`, 'Hình: đường thẳng, mũi tên, chữ nhật, elip (giữ Shift để vẽ thẳng/đều)', ICON.caret)}
-            ${btn('text', ICON.text, 'Chữ — bấm vào trang để gõ, Enter để xong (T)')}
+            ${btn('text', ICON.text, 'Chữ — bấm vào trang để gõ, Enter để xong; bấm vào chữ để sửa, kéo để di chuyển (T)')}
             ${btn('stamp', `<span class="lan-stamp-glyph">${st.stamp}</span>`, 'Đóng dấu ✓ ✗ ★ … (S)', ICON.caret)}
             ${btn('laser', ICON.laser, 'Bút laser — chỉ điểm, không để lại nét (L)')}
             ${btn('eraser', ICON.eraser, 'Tẩy — bấm hoặc kéo qua nét cần xóa (E)')}
@@ -590,6 +764,7 @@
         st.color = c;
         syncFormat();
         if (st.tool === 'mouse' || st.tool === 'eraser' || st.tool === 'laser') setTool('pen');
+        if (st.textEditor) { st.textEditor.el.style.color = c; st.textEditor.color = c; }
     }
     function syncFormat() {
         if (!bar) return;
@@ -616,14 +791,13 @@
         canvas.classList.toggle('drawing', drawing);
         const tool = t === 'shape' ? st.shape : t;
         canvas.style.cursor = tool === 'text' ? 'text' : tool === 'laser' ? 'none' : tool === 'eraser' ? 'cell' : 'crosshair';
+        if (textLayer) textLayer._sig = null;
         render();
     }
 
     // ---------- Phím tắt ----------
     function onKey(e) {
         if (!st.open) return;
-        const notes = document.getElementById('_lessonNotesModal');
-        if (notes && !notes.classList.contains('is-split')) return; // đang mở Sổ tay nháp toàn màn hình
         const tgt = e.target;
         if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName))) return;
         if (typeof Swal !== 'undefined' && Swal.isVisible && Swal.isVisible()) return;
@@ -639,19 +813,36 @@
             if (st.tool !== 'mouse') { setTool('mouse'); e.preventDefault(); }
             return;
         }
-        const map = { v: 'mouse', p: 'pen', h: 'hl', t: 'text', s: 'stamp', l: 'laser', e: 'eraser' };
+        const map = { v: 'mouse', p: 'pen', h: 'hl', g: 'glitter', t: 'text', s: 'stamp', l: 'laser', e: 'eraser' };
         if (map[k]) { e.preventDefault(); setTool(map[k]); }
     }
 
     // ---------- Mở / đóng ----------
-    function mount() {
+    function mount(opts) {
         if (st.mounted) return;
+        opts = opts || {};
         st.mounted = true;
         ensureStyles();
         canvas = document.createElement('canvas');
         canvas.id = 'lanCanvas';
         document.body.appendChild(canvas);
         ctx = canvas.getContext('2d');
+        textLayer = document.createElement('div');
+        textLayer.id = 'lanTextLayer';
+        document.body.appendChild(textLayer);
+        textLayer.addEventListener('pointerdown', onTextDown);
+        // Sổ tay nháp mở / đóng (lesson-notes.js) → lớp vẽ nổi trên cửa sổ nháp, một lớp nét riêng cho nháp
+        document.addEventListener('lessonnotes', (e) => {
+            const d = e.detail || {};
+            if (d.open) {
+                document.body.classList.add('lan-over-notes');
+                if (!isFixedPage()) st.prevKey = st.pageKey;
+                setPage('notes:' + (d.key || 'default'));
+            } else {
+                document.body.classList.remove('lan-over-notes');
+                if (isFixedPage()) setPage(st.prevKey || 'default');
+            }
+        });
         buildBar();
         buildPops();
 
@@ -670,6 +861,7 @@
         fab = document.createElement('button');
         fab.type = 'button';
         fab.className = 'lan-fab';
+        if (opts.fab === false) fab.style.display = 'none';   // trang chỉ dùng qua nút ✏️ trong Sổ tay nháp
         fab.setAttribute('aria-label', 'Vẽ chú thích lên bài');
         fab.innerHTML = `${ICON.pen}<span class="lan-fab-tip">✏️ Vẽ chú thích lên bài</span>`;
         fab.addEventListener('click', toggle);
@@ -694,8 +886,11 @@
         st.open = false;
         st.drawing = null;
         st.laser = [];
+        clearTimeout(st.holdTimer);
+        st.sparkle = [];
         canvas.classList.remove('on', 'drawing');
         bar.classList.remove('on');
+        renderTexts();
         fab.classList.remove('active');
         document.dispatchEvent(new CustomEvent('lessonannotate', { detail: { open: false } }));
     }
@@ -704,10 +899,13 @@
     function setPage(key) {
         finishText();
         st.drawing = null;
+        st.sparkle = [];
         st.pageKey = key || 'default';
-        updateHistoryBtns();
+        if (textLayer) textLayer._sig = null;
+        if (st.mounted) updateHistoryBtns();
         render();
     }
 
-    window.LessonAnnotate = { mount, open, close, toggle, setPage, isOpen: () => st.open };
+    window.LessonAnnotate = { mount, open, close, toggle, setPage, isOpen: () => st.open, isMounted: () => st.mounted,
+        _objs: () => page().objs, _sparkles: () => st.sparkle.length };   // _objs/_sparkles: dùng cho kiểm thử
 })();

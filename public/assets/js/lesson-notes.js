@@ -780,6 +780,7 @@
                         <button type="button" class="gfm-tab-btn" id="lnmTabPreview"><span>👁️ Xem lại</span></button>
                     </div>
                     <div style="display:flex;align-items:center;gap:4px;">
+                        <button type="button" class="gfm-tool-btn" id="lnmAnnotateBtn" title="Vẽ chú thích lên trang nháp (bút, dạ quang, kim tuyến, chữ…)" style="display:none;font-size:1.05em;padding:3px 6px;">✏️</button>
                         <button type="button" class="gfm-tool-btn" id="lnmToggleFullscreenBtn" title="Phóng to / Thu nhỏ cửa sổ" style="font-size:1.05em;padding:3px 6px;">⛶</button>
                         <button type="button" class="gfm-tool-btn" id="lnmSplitBtn" title="Chia đôi màn hình" style="font-size:1.05em;padding:3px 6px;">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
@@ -927,6 +928,17 @@
         `;
 
         document.body.appendChild(overlay);
+        // Thanh vẽ chú thích (lesson-annotate.js, chỉ giáo viên): nổi trên cửa sổ nháp, một lớp nét riêng cho nháp
+        document.dispatchEvent(new CustomEvent('lessonnotes', { detail: { open: true, key: keys.local } }));
+        const annBtn = overlay.querySelector('#lnmAnnotateBtn');
+        if (annBtn && window.LessonAnnotate && window.LessonAnnotate.isMounted && window.LessonAnnotate.isMounted()) {
+            annBtn.style.display = '';
+            const sync = () => annBtn.classList.toggle('is-active', window.LessonAnnotate.isOpen());
+            annBtn.addEventListener('click', () => { window.LessonAnnotate.toggle(); sync(); });
+            document.addEventListener('lessonannotate', sync);
+            overlay._lnmAnnSync = sync;
+            sync();
+        }
         if (typeof window.updateAllTelexUI === 'function') window.updateAllTelexUI();
 
         const $ = (id) => document.getElementById(id);
@@ -1256,6 +1268,8 @@
 
         // ---------- Đóng ----------
         function cleanup() {
+            if (overlay._lnmAnnSync) document.removeEventListener('lessonannotate', overlay._lnmAnnSync);
+            document.dispatchEvent(new CustomEvent('lessonnotes', { detail: { open: false } }));
             document.removeEventListener('selectionchange', onSelectionChange);
             document.removeEventListener('keydown', onZoomKey, true);
             document.body.classList.remove('lesson-notes-split');

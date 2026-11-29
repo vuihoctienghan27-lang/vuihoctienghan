@@ -2096,6 +2096,18 @@
     <script src="assets/js/grammar-conjugator-ui.js"></script>
     <script src="assets/js/web-telex.js"></script>
     <script src="assets/js/lesson-notes.js"></script>
+    <script src="assets/js/lesson-annotate.js"></script>
+    <script>
+        // Giáo viên: thanh vẽ chú thích dùng trong Sổ tay nháp (nút ✏️ trên đầu cửa sổ nháp), không hiện nút tròn ở Sổ từ
+        (function () {
+            if (typeof firebase === 'undefined' || !window.LessonAnnotate) return;
+            firebase.auth().onAuthStateChanged(function () {
+                setTimeout(function () {
+                    if (typeof window.isTeacherAdmin === 'function' && window.isTeacherAdmin()) window.LessonAnnotate.mount({ fab: false });
+                }, 300);
+            });
+        })();
+    </script>
     <script src="assets/js/shared-vocab.js"></script>
     <script src="assets/js/curriculum-sync.js"></script>
     <script src="assets/js/curriculum-access.js"></script>
