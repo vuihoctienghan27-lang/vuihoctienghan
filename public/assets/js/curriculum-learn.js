@@ -955,6 +955,7 @@
                     ${d.lines.length ? `<button class="cl-btn" data-act="lines">📜 Câu thoại (${d.lines.length})</button>` : ''}
                 </div>
                 ${d.audio ? `<audio controls preload="none" src="${esc(d.audio)}"></audio>` : ''}
+                ${imgTag(d.id, 'cl-rimg')}
                 ${qs.length ? `<div class="grammar-content cl-lq"><div class="quiz-section">
                     ${qs.map((q, qi) => `<div class="quiz-q" data-type="mc" data-answer="${q.answer}">
                         <div class="quiz-q-text"><b>${qi + 1}.</b> <span class="kr">${esc(q.q)}</span>${q.qvi ? `<div class="qvi">${esc(q.qvi)}</div>` : ''}</div>

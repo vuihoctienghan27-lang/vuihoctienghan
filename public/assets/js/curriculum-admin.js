@@ -1662,7 +1662,7 @@
                 snap.docs.forEach(d => {
                     const L = d.data();
                     (L.words || []).forEach(w => { owner[w.id] = d.id; });
-                    (L.dialogues || []).forEach(x => { owner[x.id] = d.id; });
+                    [...(L.dialogues || []), ...(L.listening || [])].forEach(x => { if (x && x.id) owner[x.id] = d.id; });
                     [...(L.reading || []), ...(L.culture || [])].forEach(x => { if (x && x.id) owner[x.id] = d.id; });
                 });
                 const byLesson = {}; let unmatched = 0;
