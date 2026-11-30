@@ -23,6 +23,10 @@ VOICES = {'F': 'ko-KR-SunHiNeural', 'M': 'ko-KR-InJoonNeural'}
 NARRATION = re.compile(r'^\(.*\)$')
 
 
+def spoken(text):
+    return re.sub(r'\s{2,}', ' ', re.sub(r'\([^()]*\)', ' ', text)).strip() or text
+
+
 def fname(voice, text):
     return hashlib.sha1((voice + '|' + text).encode('utf-8')).hexdigest()[:16] + '.mp3'
 
@@ -61,7 +65,8 @@ async def main(files):
                         continue
                     s = (ln.get('s') or '').strip()
                     v = VOICES[speakers.get(s, 'F')]
-                    fn = fname(v, t); index['d'][s + '|' + t] = fn; jobs[fn] = (v, t)
+                    say = spoken(t)  # lời chỉ dẫn sân khấu "(…)" trong câu không đọc thành tiếng
+                    fn = fname(v, say); index['d'][s + '|' + t] = fn; jobs[fn] = (v, say)
             # Đọc / Văn hóa (từng câu) và ví dụ Phát âm — giọng nữ, tra theo khóa "|câu"
             extra = [ln.get('kr') for x in les.get('reading', []) + les.get('culture', []) for ln in x.get('lines', [])]
             extra += [e.get('kr') for x in les.get('pron', []) for e in x.get('examples', [])]
