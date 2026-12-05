@@ -26,16 +26,16 @@
                 L(11, '감기에 걸렸어요', 'Tôi bị cảm rồi', 'Cơ thể, triệu chứng', ['ㅡ 탈락', '지 말다', '만', '아/어야 하다'], 'Viết bảng thông báo (안내문 작성하기)'),
                 L(12, '여보세요', 'A lô', 'Số điện thoại, gọi điện', ['지요', '고 있다', '못', '아/어서 (lý do)'], 'Hỏi thông tin qua điện thoại (전화로 정보 알아내기)'),
                 L(13, '서울역으로 가 주세요', 'Cho tôi đến ga Seoul', 'Giao thông', ['(으)려고 하다', '에서~까지', '아/어 주다', '(으)로 (hướng)', '(으)로 (phương tiện)'], 'Đi phương tiện công cộng đến danh lam Seoul (대중교통으로 서울의 명소 찾아가기)'),
-                L(14, '이 옷을 입어 보세요', 'Hãy mặc thử bộ đồ này', 'Quần áo, tính từ 2', ['ㄹ 탈락', 'A-(으)ㄴ (định ngữ tính từ)', '에게/한테/께', '아/어 보다'], 'Chọn quà (선물 정하기)'),
-                L(15, '여행을 가고 싶어요', 'Tôi muốn đi du lịch', 'Du lịch', ['(으)면', 'V-는 (định ngữ hiện tại)', '고 싶다', 'V-고 싶어 하다'], 'Khảo sát ý kiến về du lịch (여행에 대한 의견 조사하기)'),
+                L(14, '이 옷을 입어 보세요', 'Hãy mặc thử bộ đồ này', 'Quần áo, tính từ 2', ['ㄹ 탈락', 'A-(으)ㄴ', '에게/한테/께', '아/어 보다'], 'Chọn quà (선물 정하기)'),
+                L(15, '여행을 가고 싶어요', 'Tôi muốn đi du lịch', 'Du lịch', ['(으)면', 'V-는', '고 싶다', 'V-고 싶어 하다'], 'Khảo sát ý kiến về du lịch (여행에 대한 의견 조사하기)'),
                 L(16, '우리 집에 올 수 있어요?', 'Bạn đến nhà tôi được không?', 'Buổi họp mặt, phó từ', ['(으)ㄹ 수 있다/없다', '(으)ㄹ게요', '(으)러 가다', '(으)면서'], 'Lên kế hoạch họp mặt (모임 계획하기)')
             ]
         },
         {
             code: '2A', level: 'Sơ cấp 2', color: '#7cb342', accent: '#f4c20d', lessons: [
                 L(1, '처음 뵙겠습니다', 'Rất hân hạnh được gặp bạn', 'Giới thiệu, phó từ tần suất', ['N(이)라고 하다', '(으)려고', '거나', '(이)나 (lựa chọn)'], 'Giới thiệu quê hương (고향 소개하기)'),
-                L(2, '취미가 뭐예요?', 'Sở thích của bạn là gì?', 'Sở thích, phó từ mức độ', ['기/는 것', 'A/V-(으)ㄹ/ㄴ/는 줄 알다/모르다', 'V-(으)ㄴ (định ngữ quá khứ)', '지 않다'], 'Trò chơi đoán từ (단어 게임)'),
-                L(3, '콘서트에 가 봤어요?', 'Bạn đã từng đi xem hòa nhạc chưa?', 'Kinh nghiệm, khoảng thời gian', ['아/어 보다', 'N 동안', '(으)ㄴ/는데', 'V-(으)ㄹ (định ngữ tương lai)'], 'Trò chơi kể kinh nghiệm (경험 말하기 게임)'),
+                L(2, '취미가 뭐예요?', 'Sở thích của bạn là gì?', 'Sở thích, phó từ mức độ', ['기/는 것', 'A/V-(으)ㄹ/ㄴ/는 줄 알다/모르다', 'V-(으)ㄴ', '지 않다'], 'Trò chơi đoán từ (단어 게임)'),
+                L(3, '콘서트에 가 봤어요?', 'Bạn đã từng đi xem hòa nhạc chưa?', 'Kinh nghiệm, khoảng thời gian', ['아/어 보다', 'N 동안', '(으)ㄴ/는데', 'V-(으)ㄹ'], 'Trò chơi kể kinh nghiệm (경험 말하기 게임)'),
                 L(4, '옷이 좀 큰 것 같아요', 'Hình như áo hơi rộng', 'Quần áo', ['A-(으)ㄴ 것 같다 / V-는 것 같다 / N인 것 같다', '보다', '(으)면 좋겠다'], 'Đóng vai mua bán (물건 사고파는 역할극하기)'),
                 L(5, '어디에 가면 좋을까요?', 'Nên đi đâu thì hay?', 'Du lịch', ['A/V-(으)ㄹ까요?', '(으)ㄹ 거예요', '(으)니까', 'V-고 나서'], 'Tìm thông tin du lịch (여행 정보 알아보기)'),
                 L(6, '비행기로 보내면 얼마예요?', 'Gửi đường hàng không thì bao nhiêu tiền?', 'Bưu điện, ngân hàng', ['(으)로 (phương tiện)', 'N(이)라서', '르 불규칙', 'V-(으)면 되다', 'V-(으)ㄴ 것 같다'], 'Ra bưu điện gửi thư (우체국에 가서 편지 보내기)'),
@@ -67,7 +67,7 @@
                 L(6, '일요일에는 아무 약속도 없어요', 'Chủ nhật tôi chẳng có hẹn gì', 'Địa điểm và cuộc hẹn', ['-거든(요)', '아무 N 도', 'V-이/히/리/기 (피동)'], 'Thiết kế một nhà hàng độc đáo (특이한 식당 만들기)'),
                 L(7, '껐다가 다시 켜 보세요', 'Hãy tắt rồi bật lại xem', 'Hỏng hóc và sửa chữa', ['V-았다가/었다가', 'A-(으)ㄴ데도, V-는데도, N인데도', 'A/V-더니', 'V-도록 하다'], 'Đưa ý tưởng phát triển sản phẩm mới (신제품 개발 아이디어 내기)'),
                 L(8, '교통사고가 났다고요?', 'Bạn nói có tai nạn giao thông ư?', 'Tai nạn', ['V-다(가)', '다고(요)/라고(요)', '아무리 A/V-아도/어도', 'A/V-아야/어야 할 텐데(요)'], 'Đóng vai đi thăm người ốm (문병 역할극)'),
-                L(9, '한글날에 대해 들어 봤어요?', 'Bạn đã nghe về ngày chữ Hangeul chưa?', 'Ngày kỷ niệm', ['N을/를 위해(서), V-기 위해(서)', 'V-아지다/어지다', 'A/V-(으)ㄴ/는데도 불구하고', 'N에 대해(서), N에 대한 N'], 'Thi đố vui về các ngày kỷ niệm (기념일에 대한 퀴즈 대회 하기)')
+                L(9, '한글날에 대해 들어 봤어요?', 'Bạn đã nghe về ngày chữ Hangeul chưa?', 'Ngày kỷ niệm', ['N을/를 위해(서), V-기 위해(서)', 'V-아지다/어지다', 'A-(으)ㄴ데도 불구하고, V-는데도 불구하고, N인데도 불구하고', 'N에 대해(서), N에 대한 N'], 'Thi đố vui về các ngày kỷ niệm (기념일에 대한 퀴즈 대회 하기)')
             ]
         },
         {
