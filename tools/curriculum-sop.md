@@ -69,6 +69,8 @@
 - Mỗi bài: 어휘 / 문법과 표현 / 표현 연습 (đáp án trong phần 정답 cuối sách; 표현 연습 tự viết đáp án mẫu, câu mở để kiểu `free`). Bỏ 복습 (không khớp bài nào).
 - Ảnh: cắt theo từng câu (`icrop`), soát bằng contact sheet trước khi nhập.
 - Đã nhập: 1A–2B; 4A (9 bài, 185 bài tập, 593 câu, 87 ảnh) và 4B (9 bài, 136 bài tập, 514 câu, 114 ảnh) ngày 2026-12-05. Workbook 4B: trang PDF = trang sách; bài 18 không có 표현 연습.
+- 3A (9 bài, 837 câu, 65 ảnh) và 3B (9 bài, 820 câu, 45 ảnh) ngày 2026-12-05, file `bai-tap-seoul-3a/3b.json`. Workbook 3A/3B có 어휘 / 문법과 표현 / 문형 연습 (track, đáp án có trong 모범 답안). Workbook 3B: trang PDF = trang sách; bài 18 chỉ có 2 ngữ pháp. PDF 3A: trang 97 và 98 bị đảo thứ tự.
+- Bỏ thêm: bảng tự kiểm tra (checklist). Câu nói/viết tự do sách không có đáp án thì tự viết đáp án mẫu, báo lại người dùng.
 
 ## Ghi chú theo sách
 - 3A/3B: mỗi bài có 말하기 1, 2. 3B bài 18 là vở kịch (읽고 말하기). PDF 3A thiếu tr. 176–177, PDF 3B thiếu tr. 222–223.
