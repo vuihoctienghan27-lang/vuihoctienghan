@@ -56,17 +56,21 @@
         const b = (window.SEOUL_BOOKS || []).find(x => x.code === code); if (!b) return;
         const cur = curOf(code);
         const isUnit = typeof b.lessons[0].no !== 'number';
+        let stage = null;
         const rows = b.lessons.map(l => {
             const u = unitOf(cur, l.no);
+            let head = '';
+            if (l.stage && l.stage !== stage) { stage = l.stage; head = `<div class="sb-stage kr">${esc(stage)}</div>`; }
             const inner = `<span class="sb-no">${l.no}</span>
                 <span class="sb-body">
                     <span class="sb-kr kr">${esc(l.kr)}</span>
                     <span class="sb-vi">${esc(l.vi)}</span>
                     <span class="sb-topic">🎯 <b>Chủ đề:</b> ${esc(l.topic)}</span>
-                    <span class="sb-points"><span class="lb">${isUnit || /^[4-6]/.test(code) ? '📌 Nội dung' : '📗 Ngữ pháp'}</span>${l.points.map(p => `<em class="kr">${esc(p)}</em>`).join('')}</span>
+                    ${l.task ? `<span class="sb-topic">🧩 <b>Nhiệm vụ:</b> ${esc(l.task)}</span>` : ''}
+                    <span class="sb-points"><span class="lb">${l.pl || (isUnit ? '📌 Nội dung' : '📗 Ngữ pháp')}</span>${l.points.map(p => `<em class="kr">${esc(p)}</em>`).join('')}</span>
                 </span>
                 <span class="sb-go">${u ? `<b>Học bài này →</b><small>${u.wordCount || 0} từ · ${u.grammarCount || 0} NP${u.dialogueCount ? ' · ' + u.dialogueCount + ' HT' : ''}</small>` : '<small class="off">Chưa có trên web</small>'}</span>`;
-            return u ? `<a class="sb-lesson" href="${lessonUrl(cur.id, u.id)}">${inner}</a>` : `<div class="sb-lesson off">${inner}</div>`;
+            return head + (u ? `<a class="sb-lesson" href="${lessonUrl(cur.id, u.id)}">${inner}</a>` : `<div class="sb-lesson off">${inner}</div>`);
         }).join('');
         const have = haveCount(b);
         closeBook();
