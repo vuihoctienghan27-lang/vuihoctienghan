@@ -327,6 +327,7 @@
                     ${window.LessonNotes ? '<button type="button" class="cl-btn" id="clNotesBtn" title="Ghi chú nháp riêng cho bài này (lưu vào máy & tài khoản)">📖 Sổ tay nháp</button>' : ''}
                 </div>
             </section>
+            <div class="cl-tabs-sentinel" id="clTabsSentinel" aria-hidden="true"></div>
             <div class="cl-panel cl-tabs" role="tablist">
                 <button class="cl-tab" role="tab" data-tab="words">🔤 Từ vựng <span class="n">${L.words.length}</span></button>
                 <button class="cl-tab" role="tab" data-tab="grammar">📗 Ngữ pháp <span class="n">${L.grammar.length}</span></button>
@@ -356,10 +357,57 @@
             document.getElementById('clAnnotateBtn').addEventListener('click', () => window.LessonAnnotate.toggle());
         }
         root.querySelectorAll('.cl-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        S.tabScroll = {};
+        stickyTabsInit();
         switchTab(S.tab, true);
     }
 
+    // ---------- Thanh tab dính đỉnh: cuộn qua thanh tab → ẩn navbar, thanh tab dính ở top
+    const TAB_STICK_TOP = 8;      // khớp top của .cl-tabs trong curriculum-learn.css
+    function tabsDocTop() {       // vị trí (theo trang) của thanh tab khi chưa dính
+        const s = document.getElementById('clTabsSentinel');
+        return s ? s.getBoundingClientRect().top + window.scrollY : 0;
+    }
+    function stickyTabsInit() {
+        document.body.classList.add('cl-lesson-page');
+        if (S.stickyBound) { stickyTabsUpdate(); return; }
+        S.stickyBound = true;
+        let raf = 0;
+        window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; stickyTabsUpdate(); }); }, { passive: true });
+        window.addEventListener('resize', stickyTabsUpdate);
+        // người dùng tự cuộn → thôi khôi phục vị trí cũ
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, () => { S.restoreTok = (S.restoreTok || 0) + 1; }, { passive: true }));
+        stickyTabsUpdate();
+    }
+    function stickyTabsUpdate() {
+        const s = document.getElementById('clTabsSentinel');
+        if (!s) { document.body.classList.remove('cl-nav-hidden', 'cl-tabs-stuck'); return; }
+        const nav = document.getElementById('globalNavbar');
+        const navBottom = nav ? 14 + nav.offsetHeight : 70;
+        const top = s.getBoundingClientRect().top;
+        document.body.classList.toggle('cl-nav-hidden', top < navBottom);
+        document.body.classList.toggle('cl-tabs-stuck', top <= TAB_STICK_TOP);
+    }
+    // Vị trí cuộn riêng từng tab: rời tab → nhớ; quay lại → trả về đúng chỗ (nội dung tải chậm thì thử lại vài lần)
+    function restoreTabScroll(tab) {
+        const stickY = Math.max(0, tabsDocTop() - TAB_STICK_TOP);
+        const saved = S.tabScroll[tab];
+        // tab chưa mở lần nào: nếu đang ở dưới thanh tab thì đưa về đầu nội dung tab
+        const target = saved != null ? saved : Math.min(window.scrollY, stickY);
+        const tok = S.restoreTok = (S.restoreTok || 0) + 1;
+        const go = () => {
+            if (tok !== S.restoreTok || S.tab !== tab) return true;
+            window.scrollTo({ top: target, behavior: 'instant' });
+            return Math.abs(window.scrollY - target) < 2;
+        };
+        go();
+        [50, 150, 350, 700, 1200].forEach(ms => setTimeout(() => {
+            if (tok === S.restoreTok && S.tab === tab && Math.abs(window.scrollY - target) >= 2) go();
+        }, ms));
+    }
+
     function switchTab(tab, initial) {
+        if (!initial && S.tabScroll && S.tab) S.tabScroll[S.tab] = window.scrollY;
         S.tab = tab;
         stopSpeak(); closePop();
         if (tab !== 'words') quizBoard(false);
@@ -376,6 +424,7 @@
         else if (tab === 'pron') renderPron();
         else if (tab === 'exercises') renderExercises();
         else renderWords();
+        if (!initial && S.tabScroll) restoreTabScroll(tab);
     }
 
     // ---------- Từ vựng
