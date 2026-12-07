@@ -136,6 +136,20 @@
             }
             #lanBar.on { display: flex; }
             #lanBar.dragged { transform: none; }
+            /* kéo sát mép trái / phải → thanh công cụ dựng đứng */
+            #lanBar.vertical { flex-direction: column; flex-wrap: nowrap; max-width: none; max-height: calc(100vh - 8px); overflow-y: auto; padding: 6px 5px; scrollbar-width: none; }
+            #lanBar.vertical::-webkit-scrollbar { display: none; }
+            #lanBar.vertical .lan-sep { width: 22px; height: 1px; margin: 3px 0; }
+            #lanBar.vertical .lan-grip { padding: 2px 6px; }
+            #lanBar.vertical .lan-grip svg { transform: rotate(90deg); }
+            /* Sổ tay nháp mở → thanh nằm gọn trên thanh công cụ của nháp, cạnh nút Telex
+               (vẫn là phần tử fixed đặt chồng lên ô giữ chỗ .lan-slot để luôn nằm trên lớp vẽ) */
+            #lanBar.embedded { transform: none; flex-wrap: nowrap; max-width: none; padding: 0; gap: 1px; border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+            #lanBar.embedded .lan-grip { display: none; }
+            #lanBar.embedded .lan-btn { min-width: 28px; height: 28px; padding: 0 4px; border-radius: 6px; }
+            #lanBar.embedded svg { width: 16px; height: 16px; }
+            #lanBar.embedded .lan-sep { height: 18px; background: #cbd5e1; }
+            .lan-slot { display: none; flex-shrink: 0; }
             #lanBar svg { width: 18px; height: 18px; display: block; }
             #lanBar .lan-grip { cursor: grab; color: #94a3b8; padding: 6px 2px; touch-action: none; }
             #lanBar .lan-grip svg { fill: currentColor; width: 16px; height: 16px; }
@@ -683,14 +697,36 @@
         grip.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             grip.setPointerCapture(e.pointerId);
-            const r = bar.getBoundingClientRect();
-            const ox = e.clientX - r.left, oy = e.clientY - r.top;
+            let r = bar.getBoundingClientRect();
+            let ox = e.clientX - r.left, oy = e.clientY - r.top;
             bar.classList.add('dragged');
             bar.style.left = r.left + 'px';
             bar.style.top = r.top + 'px';
             closePops();
+            const EDGE = 24, RELEASE = 90, OVER = 30;   // con trỏ sát mép ≤ 24px hoặc kéo quá mép 30px → dựng đứng; con trỏ rời mép > 90px → nằm ngang lại
+            const setMode = (dock, fromRight) => {     // dock: 'left' | 'right' | ''
+                const cur = bar.dataset.dock || '';
+                if (cur === dock) return;
+                bar.dataset.dock = dock;
+                bar.classList.toggle('vertical', !!dock);
+                r = bar.getBoundingClientRect();
+                const g = grip.getBoundingClientRect();     // giữ con trỏ trên tay nắm sau khi đổi hướng
+                ox = g.left - r.left + g.width / 2; oy = g.top - r.top + g.height / 2;
+                // rời mép phải: thanh ngang dài → để con trỏ ở gần đuôi thanh, tránh vừa ngang đã chạm mép phải lại
+                if (fromRight) ox = r.width - 40;
+            };
             const move = (ev) => {
-                bar.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, ev.clientX - ox)) + 'px';
+                const dock = bar.dataset.dock || '';
+                if (!dock) {
+                    // chạm mép (thanh đã bị chặn ở mép mà vẫn kéo tiếp) hoặc con trỏ sát mép → dựng đứng
+                    const want = ev.clientX - ox;
+                    if (ev.clientX <= EDGE || want < 4 - OVER) setMode('left');
+                    else if (ev.clientX >= innerWidth - EDGE || want + r.width > innerWidth - 4 + OVER) setMode('right');
+                } else if (dock === 'right' && ev.clientX < innerWidth - RELEASE) setMode('', true);
+                else if (dock === 'left' && ev.clientX > RELEASE) setMode('');
+                const d = bar.dataset.dock || '';
+                const x = d === 'left' ? 4 : d === 'right' ? innerWidth - r.width - 4 : ev.clientX - ox;
+                bar.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, x)) + 'px';
                 bar.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, ev.clientY - oy)) + 'px';
             };
             const up = () => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); };
@@ -754,6 +790,13 @@
         pop.querySelectorAll('[data-stamp]').forEach(b => b.classList.toggle('active', b.dataset.stamp === st.stamp));
         pop.classList.add('on');
         const r = anchor.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+        if (bar && bar.classList.contains('vertical')) {   // thanh dựng đứng: mở bảng chọn sang bên cạnh
+            const br = bar.getBoundingClientRect();
+            const left = bar.dataset.dock === 'right' ? br.left - pr.width - 8 : br.right + 8;
+            pop.style.top = Math.max(8, Math.min(innerHeight - pr.height - 8, r.top + r.height / 2 - pr.height / 2)) + 'px';
+            pop.style.left = Math.max(8, Math.min(innerWidth - pr.width - 8, left)) + 'px';
+            return;
+        }
         let top = r.bottom + 8;
         if (top + pr.height > innerHeight - 8) top = r.top - pr.height - 8;
         pop.style.top = Math.max(8, top) + 'px';
@@ -838,9 +881,11 @@
                 document.body.classList.add('lan-over-notes');
                 if (!isFixedPage()) st.prevKey = st.pageKey;
                 setPage('notes:' + (d.key || 'default'));
+                embedInNotes();
             } else {
                 document.body.classList.remove('lan-over-notes');
                 if (isFixedPage()) setPage(st.prevKey || 'default');
+                unembed();
             }
         });
         buildBar();
@@ -867,6 +912,65 @@
         fab.addEventListener('click', toggle);
         document.body.appendChild(fab);
     }
+    // ---------- Gắn thanh công cụ vào thanh công cụ của Sổ tay nháp (cạnh nút Telex)
+    let emb = null;   // { slot, toolbar, prev: {left, top, dock, cls}, ro, timer }
+    function embedInNotes() {
+        const toolbar = document.getElementById('lnmToolbar');
+        if (!toolbar || !bar) return;
+        unembed();
+        const sep = document.createElement('span');
+        sep.className = 'gfm-tool-sep lan-slot-sep';
+        const slot = document.createElement('span');
+        slot.className = 'lan-slot';
+        const telex = toolbar.querySelector('#lnmTelexBtn');
+        if (telex) telex.after(sep, slot); else toolbar.append(sep, slot);
+        emb = {
+            slot, sep, toolbar,
+            prev: { left: bar.style.left, top: bar.style.top, dock: bar.dataset.dock || '', dragged: bar.classList.contains('dragged') }
+        };
+        bar.classList.remove('vertical');
+        bar.dataset.dock = '';
+        if (window.ResizeObserver) { emb.ro = new ResizeObserver(placeEmbedded); emb.ro.observe(toolbar); }
+        emb.timer = setInterval(placeEmbedded, 400);   // cửa sổ nháp đổi cỡ / chia đôi / đổi tab
+        window.addEventListener('resize', placeEmbedded);
+        placeEmbedded();
+    }
+    function placeEmbedded() {
+        if (!emb) return;
+        const { slot, sep, toolbar } = emb;
+        const show = st.open && toolbar.isConnected && toolbar.offsetParent !== null;
+        if (!show) {
+            slot.style.display = sep.style.display = 'none';
+            if (bar.classList.contains('embedded')) {   // tab "Xem lại" (ẩn thanh công cụ nháp) → nổi lại chỗ cũ
+                bar.classList.remove('embedded');
+                bar.classList.toggle('dragged', emb.prev.dragged);
+                bar.style.left = emb.prev.left; bar.style.top = emb.prev.top;
+            }
+            return;
+        }
+        if (!bar.classList.contains('embedded')) { bar.classList.add('embedded', 'dragged'); }
+        slot.style.display = 'inline-block'; sep.style.display = '';
+        slot.style.width = bar.offsetWidth + 'px';
+        slot.style.height = bar.offsetHeight + 'px';
+        const r = slot.getBoundingClientRect();
+        bar.style.left = r.left + 'px';
+        bar.style.top = r.top + 'px';
+    }
+    function unembed() {
+        if (!emb) return;
+        if (emb.ro) emb.ro.disconnect();
+        clearInterval(emb.timer);
+        window.removeEventListener('resize', placeEmbedded);
+        emb.slot.remove(); emb.sep.remove();
+        const p = emb.prev;
+        emb = null;
+        bar.classList.remove('embedded');
+        bar.classList.toggle('dragged', p.dragged);
+        bar.style.left = p.left; bar.style.top = p.top;
+        bar.dataset.dock = p.dock;
+        bar.classList.toggle('vertical', !!p.dock);
+    }
+
     function open() {
         mount();
         st.open = true;
@@ -877,6 +981,7 @@
         setTool(st.tool === 'mouse' ? 'pen' : st.tool);
         syncFormat();
         updateHistoryBtns();
+        placeEmbedded();
         document.dispatchEvent(new CustomEvent('lessonannotate', { detail: { open: true } }));
     }
     function close() {
@@ -892,6 +997,7 @@
         bar.classList.remove('on');
         renderTexts();
         fab.classList.remove('active');
+        placeEmbedded();
         document.dispatchEvent(new CustomEvent('lessonannotate', { detail: { open: false } }));
     }
     function toggle() { st.open ? close() : open(); }
