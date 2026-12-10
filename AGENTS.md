@@ -93,7 +93,10 @@ node tests/wongoji.test.js          # 원고지 layout / quick check / câu 53 a
 node tests/ninja-match.test.js      # Ninja answer matching
 node tests/grading-engine.test.js   # câu 51/52 grading
 node tests/grammar-conjugator.test.js  # máy chia ngữ pháp (bất quy tắc ㅂ/ㄷ/ㅅ/르/ㅎ/ㄹ/ㅡ)
+node tests/listening-key.test.js    # đề nghe TOPIK II: 50 câu, 1 đáp án đúng, khớp bảng đáp án (tests/listening-keys.json)
+node tests/ko-deconj.test.js        # tra từ: tách đuôi/cấu trúc (assets/js/ko-deconj.js, dùng bởi hover-lookup.js & vocab-click-lookup.js)
 cd tests/rules && npm install && npm test   # Firestore rules (emulator, needs Java 11+)
+node tests/worker-grade.test.js    # Worker chấm AI (worker/): CORS, xác thực Firebase token, quota, prompt 51/52
 ```
 
 On this machine port 8080 is often taken: run the emulator with a config file that sets another port (`firebase emulators:exec --config <file> ...`) and, if Java fails with a Unix-socket error, set `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<temp dir>`.
