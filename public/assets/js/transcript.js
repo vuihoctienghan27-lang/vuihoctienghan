@@ -5,8 +5,7 @@
    - Nút CC bật/tắt phụ đề.
    - Karaoke tô màu theo TỪNG CHỮ CÁI: chưa đọc màu đen, đã/đang đọc màu đỏ
      (ngắt xuống dòng vẫn theo cụm giữa các dấu cách để chữ không vỡ).
-     Ưu tiên dùng Web Speech/ASR để lấy nhịp thật; nếu không có thì
-     nội suy đều theo timestamp của câu.
+     Nhịp chữ nội suy đều theo timestamp của câu.
    ========================================================================== */
 
 (function () {
@@ -116,64 +115,6 @@
         return result;
     }
 
-    // ===== 3. WEB SPEECH / ASR — lấy biên từ (best-effort) =====
-    // SpeechRecognition chỉ nghe được microphone nên ta "nghe" tiếng phát ra từ
-    // loa để lấy nhịp từ thật. Nếu không hỗ trợ / không cấp quyền thì tự rơi về
-    // nội suy đều (không ảnh hưởng hiệu ứng karaoke).
-    let asrWords = [];
-    let asrBaseTime = 0;
-    let asrDisabled = false;
-    let asrStarted = false;
-
-    function startASR() {
-        if (asrStarted || asrDisabled) return;
-        asrStarted = true;
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { asrDisabled = true; return; }
-
-        let rec;
-        try {
-            rec = new SR();
-            rec.lang = 'ko-KR';
-            rec.continuous = true;
-            rec.interimResults = true;
-
-            rec.onstart = function () {
-                asrBaseTime = (window.ytPlayer && window.ytPlayer.getCurrentTime)
-                    ? window.ytPlayer.getCurrentTime() : 0;
-            };
-            rec.onresult = function (ev) {
-                for (let i = ev.resultIndex; i < ev.results.length; i++) {
-                    const alt = ev.results[i][0];
-                    if (alt && alt.words && alt.words.length) {
-                        alt.words.forEach(function (w) {
-                            asrWords.push({
-                                start: asrBaseTime + (w.startTime || 0),
-                                end: asrBaseTime + (w.endTime || 0)
-                            });
-                        });
-                    }
-                }
-            };
-            rec.onend = function () { if (!asrDisabled) { try { rec.start(); } catch (e) {} } };
-            rec.onerror = function () { asrDisabled = true; };
-            rec.start();
-        } catch (e) {
-            asrDisabled = true;
-        }
-    }
-
-    // Trả về progress (0..1) trong câu nếu ASR có đủ dữ liệu, ngược lại null
-    function asrProgressFor(cue, t) {
-        if (!asrWords.length) return null;
-        const seg = asrWords.filter(function (w) {
-            return w.start >= cue.start - 0.1 && w.end <= cue.end + 0.3;
-        });
-        if (seg.length < 3) return null;
-        const done = seg.filter(function (w) { return w.end <= t; }).length;
-        return Math.max(0, Math.min(1, (done + 0.5) / seg.length));
-    }
-
     // ===== 4. KARAOKE RENDER (theo từng chữ cái) =====
     function escCh(s) {
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -234,11 +175,8 @@
             const totalChars = countChars(cue);
             let charIdx = 0;
             if (totalChars > 1) {
-                let progress = asrProgressFor(cue, t);
-                if (progress === null) {
-                    const dur = Math.max(0.001, cue.end - cue.start);
-                    progress = Math.max(0, Math.min(1, (t - cue.start) / dur));
-                }
+                const dur = Math.max(0.001, cue.end - cue.start);
+                const progress = Math.max(0, Math.min(1, (t - cue.start) / dur));
                 charIdx = Math.min(totalChars - 1, Math.floor(progress * totalChars));
             }
 
@@ -325,13 +263,5 @@
         applyTranscriptFont();
 
         requestAnimationFrame(updateTranscript);
-    });
-
-    // Khởi động ASR ở lần người dùng phát audio đầu tiên (thao tác chủ động)
-    document.addEventListener('click', function onFirstPlay(e) {
-        if (asrStarted) return;
-        if (e.target.closest('#btn-play-pause') || e.target.closest('.speaker-icon')) {
-            startASR();
-        }
     });
 })();

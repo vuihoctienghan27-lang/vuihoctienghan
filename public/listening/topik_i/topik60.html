@@ -25,12 +25,12 @@
     <script src="../../assets/js/navbar.js"></script>
     <script src="../../assets/js/exam.js"></script>
     <script src="../../assets/js/audio.js"></script>
-    <script src="../../assets/js/transcript.js"></script>
     <script src="../../assets/js/transcript-data-t1-60.js"></script>
     <script src="../../assets/js/activity-tracker.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../../assets/js/block.js"></script>
     <script src="../../assets/js/navigator.js"></script>
+    <script src="../../assets/js/transcript-panel.js"></script>
 </head>
 
 <body>
@@ -84,14 +84,10 @@
                     <path d="M3 3v5h5" />
                 </svg>
             </button>
-            <button id="btn-cc" class="btn-ctrl btn-cc active" title="Ẩn phụ đề (CC)">CC</button>
+            <button id="btn-cc" class="btn-ctrl btn-cc" title="Xem lời thoại (CC)">CC</button>
             <span class="time-display" id="time-current">00:00</span>
             <input type="range" id="progress-bar" value="0" step="1" title="Tua âm thanh">
             <span class="time-display" id="time-total">00:00</span>
-        </div>
-        <div class="transcript-line" id="transcript-line">
-            <span class="transcript-chapter" id="transcript-chapter"></span>
-            <span class="transcript-text" id="transcript-text">🎧 Phụ đề sẽ hiện khi audio phát...</span>
         </div>
     </div>
 
@@ -135,31 +131,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 사과가 맛있어요?<br>
-                    <strong>여자:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Táo có ngon không?<br>
-                    <strong>Nữ:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 사과가 맛있어요?</div><div class="tp-vi"><strong>Nam:</strong> Táo có ngon không?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> _________________
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nữ:</strong> _________________
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Vâng, không có táo.<br>
                     ② Vâng, táo ngon.<br>
                     ③ Không, táo đắt.<br>
                     ④ Không, táo tốt/đẹp.
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>② 네, 사과가 맛있어요.</strong><br>
                     Câu hỏi sử dụng tính từ "맛있다" (ngon) để hỏi về hương vị của quả táo. Để đồng tình, người nghe dùng "네" (Vâng) và lặp lại nguyên vẹn cụm từ "사과가 맛있어요" (táo ngon). Đây là cách trả lời tự nhiên và chính xác nhất.
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -169,7 +158,7 @@
                         <li><strong>③ 아니요, 사과가 비싸요:</strong> Sai tính từ. Câu hỏi hỏi về độ ngon (맛있다), không hỏi về giá cả (비싸다 - đắt).</li>
                         <li><strong>④ 아니요, 사과가 좋아요:</strong> Sai tính từ. Từ "좋다" (tốt/thích) không phản hồi trực tiếp cho câu hỏi về mùi vị đồ ăn.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
 
                 <table class="data-table">
@@ -212,31 +201,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 오늘 학교에 가요?<br>
-                    <strong>남자:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Hôm nay bạn có đến trường không?<br>
-                    <strong>Nam:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 오늘 학교에 가요?</div><div class="tp-vi"><strong>Nữ:</strong> Hôm nay bạn có đến trường không?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> _________________
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> _________________
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Vâng, trường học nhỏ.<br>
                     ② Vâng, không phải là trường học.<br>
                     ③ Không, tôi không đi đến trường.<br>
                     ④ Không, tôi đang ở trường.
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>③ 아니요, 학교에 안 가요.</strong><br>
                     Câu hỏi sử dụng động từ di chuyển "가다" (đi). Để phủ định việc đi đến trường, người nam trả lời "아니요" (Không) và dùng cấu trúc phủ định "안" trước động từ tạo thành "안 가요" (không đi).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -246,7 +228,7 @@
                         <li><strong>② 네, 학교가 아니에요:</strong> Mâu thuẫn giữa "네" (Vâng) và "아니에요" (Không phải là). Cụm này dùng trả lời cho câu "여기가 학교예요?" (Đây là trường học à?).</li>
                         <li><strong>④ 아니요, 학교에 있어요:</strong> Trả lời sai trọng tâm hành động. Đang hỏi việc có DI CHUYỂN đến trường không, không phải hỏi hiện tại ĐANG TỒN TẠI ở đâu.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
 
                 <table class="data-table">
@@ -289,31 +271,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 이거 어디에서 샀어요?<br>
-                    <strong>여자:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Bạn mua cái này ở đâu thế?<br>
-                    <strong>Nữ:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 이거 어디에서 샀어요?</div><div class="tp-vi"><strong>Nam:</strong> Bạn mua cái này ở đâu thế?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> _________________
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nữ:</strong> _________________
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Tôi mua một chút.<br>
                     ② Bạn tôi đã mua.<br>
                     ③ Tôi mua lúc 1 giờ.<br>
                     ④ Tôi mua ở chợ.
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>④ 시장에서 샀어요.</strong><br>
                     Từ để hỏi trong câu là "어디" (Ở đâu). Yêu cầu người nghe phải cung cấp thông tin về một địa điểm. Đáp án "시장" (Chợ) kết hợp với tiểu từ chỉ nơi chốn "에서" đáp ứng hoàn toàn chính xác.
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -323,7 +298,7 @@
                         <li><strong>② 친구가 샀어요:</strong> Trả lời cho câu hỏi chủ thể "누가 샀어요?" (Ai đã mua?).</li>
                         <li><strong>③ 한 시에 샀어요:</strong> Trả lời cho câu hỏi thời gian "몇 시에 샀어요?" (Mua lúc mấy giờ?).</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
 
                 <table class="data-table">
@@ -366,31 +341,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 지금 뭐해요?<br>
-                    <strong>남자:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Bây giờ bạn đang làm gì thế?<br>
-                    <strong>Nam:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 지금 뭐해요?</div><div class="tp-vi"><strong>Nữ:</strong> Bây giờ bạn đang làm gì thế?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> _________________
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> _________________
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Tôi làm thường xuyên.<br>
                     ② Tôi viết thư.<br>
                     ③ Ngày mai gặp nhé.<br>
                     ④ Tôi thực sự thích.
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>② 편지를 써요.</strong><br>
                     Câu hỏi sử dụng đại từ "뭐" (Cái gì) + động từ "해요" (làm) để hỏi về hành động hiện tại. Người nghe cần nêu ra một hành động cụ thể. "편지를 써요" (viết thư) là một hành động cụ thể đáp ứng đúng câu hỏi.
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -400,7 +368,7 @@
                         <li><strong>③ 내일 만나요:</strong> Một câu chào/hẹn gặp lại, không liên quan đến việc trả lời hành động đang làm.</li>
                         <li><strong>④ 정말 좋아해요:</strong> Trả lời cho câu hỏi về sở thích/cảm xúc "그것을 좋아해요?" (Bạn có thích cái đó không?).</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
 
                 <table class="data-table">
@@ -455,31 +423,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 생일 축하해요.<br>
-                    <strong>여자:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Chúc mừng sinh nhật bạn nhé.<br>
-                    <strong>Nữ:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 생일 축하해요.</div><div class="tp-vi"><strong>Nam:</strong> Chúc mừng sinh nhật bạn nhé.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> _________________
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nữ:</strong> _________________
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Xin lỗi nhé.<br>
                     ② Cảm ơn nhé.<br>
                     ③ Rất vui được gặp.<br>
                     ④ Không sao đâu.
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>② 고마워요.</strong><br>
                     Khi nhận được lời chúc mừng ("축하해요") từ người khác, đặc biệt là vào dịp sinh nhật, phép lịch sự cơ bản trong giao tiếp là phải đáp lại bằng lời cảm ơn "고마워요" hoặc "감사합니다".
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -489,7 +450,7 @@
                         <li><strong>③ 반가워요:</strong> (Rất vui được gặp). Dùng để chào hỏi khi mới gặp mặt, không phải để đáp lại lời chúc.</li>
                         <li><strong>④ 괜찮아요:</strong> (Không sao). Dùng để từ chối lịch sự hoặc an ủi khi ai đó xin lỗi.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -513,31 +474,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 민수 씨, 잘 가요.<br>
-                    <strong>남자:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Minsu à, đi bình an nhé.<br>
-                    <strong>Nam:</strong> _________________
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 민수 씨, 잘 가요.</div><div class="tp-vi"><strong>Nữ:</strong> Minsu à, đi bình an nhé.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> _________________
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> _________________
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Bạn sống tốt chứ.<br>
                     ② Xin mời vào.<br>
                     ③ Vâng, bạn ở lại bình an nhé.<br>
                     ④ Vâng, lâu rồi không gặp.
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>③ 네, 안녕히 계세요.</strong><br>
                     Người nữ sử dụng câu chào "잘 가요" (Đi bình an/cẩn thận nhé) để tiễn người ra về. Đứng ở vị trí của người đi (người nam), phải chào lại người ở lại bằng câu "안녕히 계세요" (Ở lại bình an nhé).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -547,7 +501,7 @@
                         <li><strong>② 어서 오세요:</strong> (Xin chào mừng / Mời vào). Lời chào của chủ nhà hoặc nhân viên cửa hàng đón khách đến.</li>
                         <li><strong>④ 네, 오랜만이에요:</strong> (Vâng, lâu rồi mới gặp lại). Không dùng trong hoàn cảnh chia tay ra về.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -583,31 +537,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 남자 옷은 어디 있어요?<br>
-                    <strong>남자:</strong> 3층에 있습니다.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Khu quần áo nam nằm ở đâu vậy ạ?<br>
-                    <strong>Nam:</strong> Nằm ở trên tầng 3 thưa quý khách.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 남자 옷은 어디 있어요?</div><div class="tp-vi"><strong>Nữ:</strong> Khu quần áo nam nằm ở đâu vậy ạ?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 3층에 있습니다.
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> Nằm ở trên tầng 3 thưa quý khách.
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Tiệm hoa<br>
                     ② Nhà hàng<br>
                     ③ Bưu điện<br>
                     ④ Trung tâm thương mại
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>④ 백화점 (Trung tâm thương mại)</strong>.<br>
                     Người nữ đang hỏi tìm khu vực bán quần áo nam ("남자 옷"). Một tòa nhà lớn có phân tầng rõ ràng cho từng khu vực mua sắm ("3층에 있습니다") điển hình chính là trung tâm thương mại (백화점).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -617,7 +564,7 @@
                         <li><strong>② 식당 (Nhà hàng):</strong> Nơi ăn uống, không bán quần áo.</li>
                         <li><strong>③ 우체국 (Bưu điện):</strong> Cơ quan gửi thư, bưu kiện.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -641,31 +588,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 모두 두 권입니까?<br>
-                    <strong>여자:</strong> 네. 이 책 두 권 빌려 주세요.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Tất cả là 2 cuốn phải không ạ?<br>
-                    <strong>Nữ:</strong> Vâng. Cho tôi mượn 2 cuốn sách này nhé.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 모두 두 권입니까?</div><div class="tp-vi"><strong>Nam:</strong> Tất cả là 2 cuốn phải không ạ?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 네. 이 책 두 권 빌려 주세요.
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nữ:</strong> Vâng. Cho tôi mượn 2 cuốn sách này nhé.
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Chợ<br>
                     ② Hiệu thuốc<br>
                     ③ Thư viện<br>
                     ④ Công ty du lịch
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>③ 도서관 (Thư viện)</strong>.<br>
                     Từ khóa quyết định ở đây là lượng từ "권" (cuốn/quyển), danh từ "책" (sách) và đặc biệt là động từ "빌리다" (mượn). Nơi cung cấp dịch vụ cho mượn sách chính là thư viện (도서관).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -675,7 +615,7 @@
                         <li><strong>② 약국 (Hiệu thuốc):</strong> Nơi mua thuốc (약).</li>
                         <li><strong>④ 여행사 (Công ty du lịch):</strong> Nơi đặt tour du lịch, vé máy bay.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -699,31 +639,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 이거 한국 돈으로 바꾸고 싶어요.<br>
-                    <strong>남자:</strong> 얼마나 바꿔 드릴까요?
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Tôi muốn đổi cái này sang tiền Hàn Quốc.<br>
-                    <strong>Nam:</strong> Quý khách muốn đổi bao nhiêu ạ?
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 이거 한국 돈으로 바꾸고 싶어요.</div><div class="tp-vi"><strong>Nữ:</strong> Tôi muốn đổi cái này sang tiền Hàn Quốc.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 얼마나 바꿔 드릴까요?
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> Quý khách muốn đổi bao nhiêu ạ?
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Ngân hàng<br>
                     ② Phòng học<br>
                     ③ Rạp chiếu phim<br>
                     ④ Công viên
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>① 은행 (Ngân hàng)</strong>.<br>
                     Đoạn hội thoại có các từ vựng chuyên ngành là "돈" (tiền) và động từ "바꾸다" (đổi). Việc quy đổi ngoại tệ (đổi sang tiền Hàn Quốc) là dịch vụ đặc thù diễn ra tại ngân hàng (은행) hoặc quầy thu đổi ngoại tệ.
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -733,7 +666,7 @@
                         <li><strong>③ 극장 (Rạp chiếu phim):</strong> Tại rạp chiếu phim người ta tiêu tiền mua vé ("표를 사다"), không có dịch vụ đổi ngoại tệ.</li>
                         <li><strong>④ 공원 (Công viên):</strong> Nơi đi dạo, thư giãn.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -757,31 +690,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 수미 씨, 5번 버스 왔어요.<br>
-                    <strong>여자:</strong> 그럼 저 먼저 갈게요.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Sumi à, xe buýt số 5 đến rồi kìa.<br>
-                    <strong>Nữ:</strong> Vậy tôi lên đi trước nhé.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 수미 씨, 5번 버스 왔어요.</div><div class="tp-vi"><strong>Nam:</strong> Sumi à, xe buýt số 5 đến rồi kìa.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그럼 저 먼저 갈게요.
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nữ:</strong> Vậy tôi lên đi trước nhé.
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Trạm xe buýt<br>
                     ② Bảo tàng mỹ thuật<br>
                     ③ Sân vận động<br>
                     ④ Viện bảo tàng
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>① 정류장 (Trạm dừng xe buýt)</strong>.<br>
                     Người nam thông báo "5번 버스 왔어요" (Xe buýt số 5 tới rồi). Nơi đứng chờ và đón xe buýt đến chính là trạm dừng xe buýt (정류장).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -791,7 +717,7 @@
                         <li><strong>③ 운동장 (Sân vận động):</strong> Không có xe buýt chạy vào tận trong sân vận động để đón.</li>
                         <li><strong>④ 박물관 (Viện bảo tàng):</strong> Không liên quan đến bối cảnh đợi xe.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -827,31 +753,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 방이 몇 개예요?<br>
-                    <strong>여자:</strong> 두 개예요.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> (Nhà/Căn hộ) có mấy phòng vậy?<br>
-                    <strong>Nữ:</strong> Có hai phòng.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 방이 몇 개예요?</div><div class="tp-vi"><strong>Nam:</strong> (Nhà/Căn hộ) có mấy phòng vậy?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 두 개예요.
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nữ:</strong> Có hai phòng.
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Công việc<br>
                     ② Ngôi nhà<br>
                     ③ Thời gian<br>
                     ④ Gia đình
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>② 집 (Ngôi nhà)</strong>.<br>
                     Cuộc hội thoại xoay quanh từ khóa "방" (Căn phòng) và đang đếm số lượng phòng. Đếm số phòng là hành động diễn tả cấu trúc/đặc điểm của một ngôi nhà hoặc căn hộ (집).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -861,7 +780,7 @@
                         <li><strong>③ 시간 (Thời gian):</strong> Mặc dù có nhắc đến số đếm, nhưng lượng từ "개" (cái/chiếc/phòng) không dùng cho thời gian. Thời gian dùng "시" (giờ).</li>
                         <li><strong>④ 가족 (Gia đình):</strong> Nếu hỏi về số lượng thành viên gia đình, người ta dùng lượng từ "명" (người).</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -885,31 +804,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 저는 영화를 좋아해요. 민수 씨는요?<br>
-                    <strong>남자:</strong> 저는 운동을 좋아해요.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Tôi thích phim ảnh. Minsu thì sao?<br>
-                    <strong>Nam:</strong> Tôi thích thể thao.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 저는 영화를 좋아해요. 민수 씨는요?</div><div class="tp-vi"><strong>Nữ:</strong> Tôi thích phim ảnh. Minsu thì sao?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 저는 운동을 좋아해요.
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> Tôi thích thể thao.
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Sở thích<br>
                     ② Tên tuổi<br>
                     ③ Đồ ăn<br>
                     ④ Địa điểm
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>① 취미 (Sở thích)</strong>.<br>
                     Cả hai người đều sử dụng cấu trúc "Danh từ + 을/를 좋아해요" (Tôi thích...) để chia sẻ về niềm đam mê cá nhân của mình ("영화" - phim ảnh, "운동" - thể thao). Việc nói về thứ mình thích làm vào thời gian rảnh chính là nói về sở thích (취미).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -919,7 +831,7 @@
                         <li><strong>③ 음식 (Đồ ăn):</strong> Không có món ăn nào được nhắc đến.</li>
                         <li><strong>④ 장소 (Địa điểm):</strong> Không có địa điểm nào được nhắc đến.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -943,31 +855,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 여기 일요일에 쉬어요?<br>
-                    <strong>여자:</strong> 아니요. 저희는 월요일에 쉽니다.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Ở đây nghỉ vào Chủ nhật phải không ạ?<br>
-                    <strong>Nữ:</strong> Không ạ. Chúng tôi nghỉ vào thứ Hai cơ.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 여기 일요일에 쉬어요?</div><div class="tp-vi"><strong>Nam:</strong> Ở đây nghỉ vào Chủ nhật phải không ạ?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 아니요. 저희는 월요일에 쉽니다.
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nữ:</strong> Không ạ. Chúng tôi nghỉ vào thứ Hai cơ.
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Vị trí<br>
                     ② Ngày nghỉ lễ<br>
                     ③ Thời tiết<br>
                     ④ Tiết học
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>② 휴일 (Ngày nghỉ)</strong>.<br>
                     Từ khóa cực kỳ quan trọng là động từ "쉬다" (Nghỉ ngơi/Đóng cửa nghỉ bán). Cả hai đang thảo luận xem cửa hàng này chọn ngày nào trong tuần ("일요일" hay "월요일") làm ngày đóng cửa nghỉ ngơi (휴일).
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -977,7 +882,7 @@
                         <li><strong>③ 날씨 (Thời tiết):</strong> Sẽ nhắc đến mưa, nắng, nóng, lạnh.</li>
                         <li><strong>④ 수업 (Tiết học):</strong> Mặc dù trường học cũng có ngày nghỉ, nhưng trọng tâm câu hỏi là việc "đóng cửa nghỉ bán" của một cơ sở, không bàn về nội dung học tập.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -1001,31 +906,24 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 민수 씨는 계속 서울에 살았어요?<br>
-                    <strong>남자:</strong> 네. 저는 서울에서 태어났어요.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Minsu đã sống liên tục ở Seoul từ trước tới giờ à?<br>
-                    <strong>Nam:</strong> Vâng. Tôi sinh ra ở Seoul mà.
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 민수 씨는 계속 서울에 살았어요?</div><div class="tp-vi"><strong>Nữ:</strong> Minsu đã sống liên tục ở Seoul từ trước tới giờ à?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 네. 저는 서울에서 태어났어요.
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> Vâng. Tôi sinh ra ở Seoul mà.
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Sức khỏe<br>
                     ② Nghề nghiệp<br>
                     ③ Quê hương<br>
                     ④ Giao thông
-                    <span style="display:none;">[cite: 20]</span>
+                    <span style="display:none;"></span>
                 </p>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>③ 고향 (Quê hương)</strong>.<br>
                     Động từ "태어나다" (sinh ra) được dùng để xác định nơi chôn rau cắt rốn của một người. Việc khẳng định "sinh ra và tiếp tục sống ở Seoul" chứng tỏ Seoul chính là quê hương (고향) của người nam.
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -1035,7 +933,7 @@
                         <li><strong>② 직업 (Nghề nghiệp):</strong> Mặc dù sống ở Seoul có thể để làm việc, nhưng nội dung không hề đề cập anh ấy làm nghề gì.</li>
                         <li><strong>④ 교통 (Giao thông):</strong> Không bàn luận về phương tiện đi lại như xe buýt, tàu điện ngầm.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -1068,24 +966,17 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 이 수박 얼마예요?<br>
-                    <strong>남자:</strong> 만 원이에요. 하나 드릴까요?
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Quả dưa hấu này bao nhiêu tiền vậy ạ?<br>
-                    <strong>Nam:</strong> Một vạn won (10,000 won) ạ. Lấy cho chị một quả nhé?
-                    <span style="display:none;">[cite: 19]</span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 이 수박 얼마예요?</div><div class="tp-vi"><strong>Nữ:</strong> Quả dưa hấu này bao nhiêu tiền vậy ạ?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 만 원이에요. 하나 드릴까요?
+                    <span style="display:none;"></span></div><div class="tp-vi"><strong>Nam:</strong> Một vạn won (10,000 won) ạ. Lấy cho chị một quả nhé?
+                    <span style="display:none;"></span></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
                     Đáp án đúng là <strong>② (Bức tranh số 2)</strong>.<br>
                     Người nữ đóng vai trò là khách hàng đi mua trái cây, đang đứng chỉ tay vào quả dưa hỏi giá ("이 수박 얼마예요?"). Người nam là chủ sạp hàng, đang cầm dưa và tư vấn giá. Bức tranh số 2 diễn tả chính xác bối cảnh chỉ có 2 người (1 nam 1 nữ) tương tác mua bán tại sạp dưa hấu.
-                    <span style="display:none;">[cite: 19, 20, 21]</span>
+                    <span style="display:none;"></span>
                 </p>
                 
                 <div class="wrong-reason">
@@ -1095,7 +986,7 @@
                         <li><strong>Bức tranh 3:</strong> Người nữ ĐÃ MUA XONG (đang xách túi dưa hấu trên tay rời đi). Lời thoại thì cô ấy mới đang ĐỨNG HỎI GIÁ.</li>
                         <li><strong>Bức tranh 4:</strong> Cả hai người nam và nữ đều xách túi lưới đi cùng nhau, rời khỏi sạp hàng. Sai bối cảnh.</li>
                     </ul>
-                    <span style="display:none;">[cite: 19, 20]</span>
+                    <span style="display:none;"></span>
                 </div>
             </div>
         </div>
@@ -1123,18 +1014,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 수미 씨, 늦어서 미안해요.<br>
-                    <strong>여자:</strong> 아직 영화 시작 안 했어요. 들어가요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Sumi à, tôi đến muộn xin lỗi nhé.<br>
-                    <strong>Nữ:</strong> Phim vẫn chưa bắt đầu đâu. Mình vào trong thôi.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 수미 씨, 늦어서 미안해요.</div><div class="tp-vi"><strong>Nam:</strong> Sumi à, tôi đến muộn xin lỗi nhé.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 아직 영화 시작 안 했어요. 들어가요.</div><div class="tp-vi"><strong>Nữ:</strong> Phim vẫn chưa bắt đầu đâu. Mình vào trong thôi.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
 
                 <h4>🎯 Phân tích đáp án (Tại sao đúng?)</h4>
                 <p>
@@ -1186,20 +1068,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 민수 씨는 보통 저녁을 집에서 먹어요?<br>
-                    <strong>남자:</strong> 네. 요리하는 걸 좋아해서 만들어서 먹어요. 수미 씨는요?<br>
-                    <strong>여자:</strong> 저는 요리를 잘 못해요. 그래서 밖에서 자주 먹어요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Minsu thường ăn tối ở nhà à?<br>
-                    <strong>Nam:</strong> Vâng, tôi thích nấu ăn nên tự nấu ăn. Còn Sumi thì sao?<br>
-                    <strong>Nữ:</strong> Tôi nấu ăn không giỏi lắm. Nên tôi thường xuyên ăn ở ngoài.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 민수 씨는 보통 저녁을 집에서 먹어요?</div><div class="tp-vi"><strong>Nữ:</strong> Minsu thường ăn tối ở nhà à?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 네. 요리하는 걸 좋아해서 만들어서 먹어요. 수미 씨는요?</div><div class="tp-vi"><strong>Nam:</strong> Vâng, tôi thích nấu ăn nên tự nấu ăn. Còn Sumi thì sao?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 저는 요리를 잘 못해요. 그래서 밖에서 자주 먹어요.</div><div class="tp-vi"><strong>Nữ:</strong> Tôi nấu ăn không giỏi lắm. Nên tôi thường xuyên ăn ở ngoài.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Người nữ nấu ăn giỏi.<br>
                     ② Người nữ thường xuyên nấu ăn.<br>
@@ -1246,22 +1117,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 저, 어머니 선물을 좀 사려고 하는데요.<br>
-                    <strong>여자:</strong> 이 티셔츠는 어떠세요?<br>
-                    <strong>남자:</strong> 예쁘네요. 그걸로 주세요. 얼마예요?<br>
-                    <strong>여자:</strong> 삼만 원입니다.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> À, tôi muốn mua quà cho mẹ một chút.<br>
-                    <strong>Nữ:</strong> Chiếc áo thun này thì anh thấy thế nào ạ?<br>
-                    <strong>Nam:</strong> Đẹp nhỉ. Hãy lấy cho tôi chiếc đó đi. Bao nhiêu tiền vậy?<br>
-                    <strong>Nữ:</strong> Là 3 vạn won (30,000 won) ạ.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 저, 어머니 선물을 좀 사려고 하는데요.</div><div class="tp-vi"><strong>Nam:</strong> À, tôi muốn mua quà cho mẹ một chút.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 이 티셔츠는 어떠세요?</div><div class="tp-vi"><strong>Nữ:</strong> Chiếc áo thun này thì anh thấy thế nào ạ?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 예쁘네요. 그걸로 주세요. 얼마예요?</div><div class="tp-vi"><strong>Nam:</strong> Đẹp nhỉ. Hãy lấy cho tôi chiếc đó đi. Bao nhiêu tiền vậy?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 삼만 원입니다.</div><div class="tp-vi"><strong>Nữ:</strong> Là 3 vạn won (30,000 won) ạ.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Người nữ đã mặc thử bộ quần áo.<br>
                     ② Người nam đã nhận được 30,000 won.<br>
@@ -1308,22 +1166,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 수미 씨, 어제는 왜 학교에 안 왔어요?<br>
-                    <strong>여자:</strong> 몸이 안 좋아서 집에 있었어요.<br>
-                    <strong>남자:</strong> 그랬어요? 지금은 괜찮아요?<br>
-                    <strong>여자:</strong> 네, 푹 쉬어서 이제 괜찮아요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Sumi à, sao hôm qua bạn không đến trường vậy?<br>
-                    <strong>Nữ:</strong> Hôm qua mình thấy không khỏe nên đã ở nhà.<br>
-                    <strong>Nam:</strong> Thế à? Giờ bạn ổn rồi chứ?<br>
-                    <strong>Nữ:</strong> Ừ, được nghỉ ngơi thoải mái nên giờ mình ổn rồi.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 수미 씨, 어제는 왜 학교에 안 왔어요?</div><div class="tp-vi"><strong>Nam:</strong> Sumi à, sao hôm qua bạn không đến trường vậy?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 몸이 안 좋아서 집에 있었어요.</div><div class="tp-vi"><strong>Nữ:</strong> Hôm qua mình thấy không khỏe nên đã ở nhà.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 그랬어요? 지금은 괜찮아요?</div><div class="tp-vi"><strong>Nam:</strong> Thế à? Giờ bạn ổn rồi chứ?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 네, 푹 쉬어서 이제 괜찮아요.</div><div class="tp-vi"><strong>Nữ:</strong> Ừ, được nghỉ ngơi thoải mái nên giờ mình ổn rồi.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Hôm nay người nam nghỉ ngơi ở nhà.<br>
                     ② Hôm qua người nam bị ốm rất nặng.<br>
@@ -1370,22 +1215,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 민수 씨, 회의 준비 다 했어요?<br>
-                    <strong>남자:</strong> 네, 조금 전에 다 했습니다.<br>
-                    <strong>여자:</strong> 그럼 지금 회의 시작할까요?<br>
-                    <strong>남자:</strong> 네. 회의실로 가겠습니다.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Minsu, anh đã chuẩn bị xong cho cuộc họp chưa?<br>
-                    <strong>Nam:</strong> Dạ vâng, tôi vừa làm xong một lúc trước rồi ạ.<br>
-                    <strong>Nữ:</strong> Vậy bây giờ chúng ta bắt đầu họp luôn nhé?<br>
-                    <strong>Nam:</strong> Vâng, tôi sẽ đi đến phòng họp ạ.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 민수 씨, 회의 준비 다 했어요?</div><div class="tp-vi"><strong>Nữ:</strong> Minsu, anh đã chuẩn bị xong cho cuộc họp chưa?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 네, 조금 전에 다 했습니다.</div><div class="tp-vi"><strong>Nam:</strong> Dạ vâng, tôi vừa làm xong một lúc trước rồi ạ.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그럼 지금 회의 시작할까요?</div><div class="tp-vi"><strong>Nữ:</strong> Vậy bây giờ chúng ta bắt đầu họp luôn nhé?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 네. 회의실로 가겠습니다.</div><div class="tp-vi"><strong>Nam:</strong> Vâng, tôi sẽ đi đến phòng họp ạ.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Người nam không thể đi họp được.<br>
                     ② Người nữ định lùi lịch họp lại (họp trễ).<br>
@@ -1432,22 +1264,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 오랜만에 미술관에 오니까 좋네요. 같이 와 줘서 고마워요.<br>
-                    <strong>남자:</strong> 아니에요. 저도 오고 싶었어요.<br>
-                    <strong>여자:</strong> 그런데 혹시 그림을 배운 적이 있어요? 그림을 잘 아는 것 같아서요.<br>
-                    <strong>남자:</strong> 아니요. 그림을 좋아해서 평소에 많이 봐요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Đã lâu lắm rồi mới tới bảo tàng mỹ thuật, thấy thích quá. Cảm ơn vì đã đi cùng tôi nhé.<br>
-                    <strong>Nam:</strong> Không có chi đâu. Tôi cũng đang muốn đến đây mà.<br>
-                    <strong>Nữ:</strong> Mà hình như anh từng học vẽ tranh rồi phải không? Tôi thấy anh có vẻ am hiểu tranh lắm.<br>
-                    <strong>Nam:</strong> Không đâu. Chỉ là tôi rất thích tranh nên bình thường cũng hay ngắm tranh thôi.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 오랜만에 미술관에 오니까 좋네요. 같이 와 줘서 고마워요.</div><div class="tp-vi"><strong>Nữ:</strong> Đã lâu lắm rồi mới tới bảo tàng mỹ thuật, thấy thích quá. Cảm ơn vì đã đi cùng tôi nhé.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 아니에요. 저도 오고 싶었어요.</div><div class="tp-vi"><strong>Nam:</strong> Không có chi đâu. Tôi cũng đang muốn đến đây mà.</div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">그런데 혹시 그림을 배운 적이 있어요?</div><div class="tp-vi">Nhưng chị đã từng học vẽ chưa?</div></div><div class="tp-sub"><div class="tp-ko">그림을 잘 아는 것 같아서요.</div><div class="tp-vi">Vì có vẻ chị hiểu rõ về tranh.</div></div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 아니요. 그림을 좋아해서 평소에 많이 봐요.</div><div class="tp-vi"><strong>Nam:</strong> Không đâu. Chỉ là tôi rất thích tranh nên bình thường cũng hay ngắm tranh thôi.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Người nam đang học vẽ tranh.<br>
                     ② Dạo này người nữ thường xuyên đến bảo tàng mỹ thuật.<br>
@@ -1500,22 +1319,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 수미 씨는 회사에 차를 안 가지고 다녀요?<br>
-                    <strong>여자:</strong> 네. 저는 지하철로 다녀요.<br>
-                    <strong>남자:</strong> 운전해서 다니는 게 편하지 않아요?<br>
-                    <strong>여자:</strong> 아니요. 길이 막혀서 지하철을 타는 게 편해요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Sumi không lái xe ô tô đi làm à?<br>
-                    <strong>Nữ:</strong> Vâng, tôi toàn đi tàu điện ngầm thôi.<br>
-                    <strong>Nam:</strong> Tự lái xe đi không phải sẽ tiện hơn sao?<br>
-                    <strong>Nữ:</strong> Không đâu. Do đường hay tắc nghẽn nên đi tàu điện ngầm vẫn thoải mái (tiện) hơn.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 수미 씨는 회사에 차를 안 가지고 다녀요?</div><div class="tp-vi"><strong>Nam:</strong> Sumi không lái xe ô tô đi làm à?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 네. 저는 지하철로 다녀요.</div><div class="tp-vi"><strong>Nữ:</strong> Vâng, tôi toàn đi tàu điện ngầm thôi.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 운전해서 다니는 게 편하지 않아요?</div><div class="tp-vi"><strong>Nam:</strong> Tự lái xe đi không phải sẽ tiện hơn sao?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 아니요. 길이 막혀서 지하철을 타는 게 편해요.</div><div class="tp-vi"><strong>Nữ:</strong> Không đâu. Do đường hay tắc nghẽn nên đi tàu điện ngầm vẫn thoải mái (tiện) hơn.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Phải luyện tập lái xe nhiều hơn.<br>
                     ② Khi mệt mỏi thì không được lái xe.<br>
@@ -1562,22 +1368,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 손님, 두 분이세요? 저기 안쪽 자리 어떠세요?<br>
-                    <strong>여자:</strong> 창문 쪽은 오래 기다려야 돼요?<br>
-                    <strong>남자:</strong> 30분 정도 기다리셔야 합니다.<br>
-                    <strong>여자:</strong> 그럼 기다릴게요. 창문 밖 경치가 좋아서요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Quý khách đi 2 người đúng không ạ? Ghế ngồi phía bên trong kia có được không ạ?<br>
-                    <strong>Nữ:</strong> Nếu muốn ngồi dãy cửa sổ thì phải chờ lâu không?<br>
-                    <strong>Nam:</strong> Chắc phải chờ khoảng 30 phút ạ.<br>
-                    <strong>Nữ:</strong> Vậy chúng tôi sẽ đứng đợi. Do cảnh vật bên ngoài cửa sổ đẹp lắm.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 손님, 두 분이세요? 저기 안쪽 자리 어떠세요?</div><div class="tp-vi"><strong>Nam:</strong> Quý khách đi 2 người đúng không ạ? Ghế ngồi phía bên trong kia có được không ạ?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 창문 쪽은 오래 기다려야 돼요?</div><div class="tp-vi"><strong>Nữ:</strong> Nếu muốn ngồi dãy cửa sổ thì phải chờ lâu không?</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 30분 정도 기다리셔야 합니다.</div><div class="tp-vi"><strong>Nam:</strong> Chắc phải chờ khoảng 30 phút ạ.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그럼 기다릴게요. 창문 밖 경치가 좋아서요.</div><div class="tp-vi"><strong>Nữ:</strong> Vậy chúng tôi sẽ đứng đợi. Do cảnh vật bên ngoài cửa sổ đẹp lắm.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Muốn ngồi ở phía bên cạnh cửa sổ.<br>
                     ② Muốn ăn đồ ăn ở ngoài trời (bên ngoài).<br>
@@ -1624,22 +1417,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 우리 여행 가서 뭐 할까요? 이제 계획을 세워야죠.<br>
-                    <strong>남자:</strong> 가서 정하는 게 어때요? 다 정하고 가면 재미가 없을 것 같아요.<br>
-                    <strong>여자:</strong> 그렇지만 미리 계획을 하고 가면 시간을 잘 쓸 수 있잖아요.<br>
-                    <strong>남자:</strong> 거기에 가서 알아보면 더 좋은 곳이 있을 수도 있어요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Bọn mình đi du lịch sẽ làm gì đây nhỉ? Giờ phải lên kế hoạch thôi.<br>
-                    <strong>Nam:</strong> Đến nơi rồi tính thì sao? Vạch sẵn hết mọi thứ rồi mới đi thì chán lắm.<br>
-                    <strong>Nữ:</strong> Nhưng mà, nếu lên kế hoạch trước khi đi thì chúng ta sẽ quản lý (tiết kiệm) thời gian hiệu quả hơn mà.<br>
-                    <strong>Nam:</strong> Biết đâu tới nơi rồi tìm hiểu thì lại khám phá ra những địa điểm hay ho hơn cũng nên.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 우리 여행 가서 뭐 할까요? 이제 계획을 세워야죠.</div><div class="tp-vi"><strong>Nữ:</strong> Bọn mình đi du lịch sẽ làm gì đây nhỉ? Giờ phải lên kế hoạch thôi.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 가서 정하는 게 어때요? 다 정하고 가면 재미가 없을 것 같아요.</div><div class="tp-vi"><strong>Nam:</strong> Đến nơi rồi tính thì sao? Vạch sẵn hết mọi thứ rồi mới đi thì chán lắm.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그렇지만 미리 계획을 하고 가면 시간을 잘 쓸 수 있잖아요.</div><div class="tp-vi"><strong>Nữ:</strong> Nhưng mà, nếu lên kế hoạch trước khi đi thì chúng ta sẽ quản lý (tiết kiệm) thời gian hiệu quả hơn mà.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 거기에 가서 알아보면 더 좋은 곳이 있을 수도 있어요.</div><div class="tp-vi"><strong>Nam:</strong> Biết đâu tới nơi rồi tìm hiểu thì lại khám phá ra những địa điểm hay ho hơn cũng nên.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     ① Muốn đi du lịch một mình.<br>
                     ② Việc lên kế hoạch du lịch quá khó khăn.<br>
@@ -1693,16 +1473,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> (딩동댕) 학생회에서 알립니다. 다음 주 금요일에 열리는 '동아리 발표회' 행사가 올해는 체육관에서 열립니다. 작년보다 많은 동아리가 신청을 해서 발표회를 체육관에서 하게 되었습니다. 학생회관으로 가지 마시고, 체육관으로 와 주시기 바랍니다. 재미있는 공연도 볼 수 있으니까 많이 와 주세요. 감사합니다. (댕동딩)
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> (Ting tong teng) Hội học sinh xin thông báo. Sự kiện "Buổi thuyết trình Câu lạc bộ" diễn ra vào thứ Sáu tuần sau năm nay sẽ được tổ chức ở Nhà thi đấu thể thao. Vì năm nay số lượng câu lạc bộ đăng ký đông hơn so với năm ngoái, nên địa điểm làm lễ được chuyển sang Nhà thi đấu thể thao. Mong mọi người đừng đi nhầm qua Hội quán sinh viên, mà hãy đến Nhà thi đấu nhé. Mọi người sẽ được xem những tiết mục công diễn cực kỳ thú vị nên hãy đến dự thật đông nhé. Xin cảm ơn. (Teng dong ting)
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> (딩동댕) 학생회에서 알립니다.</div><div class="tp-vi"><strong>Nữ:</strong> (Ting tong teng) Hội học sinh xin thông báo.</div></div><div class="tp-row"><div class="tp-ko">다음 주 금요일에 열리는 '동아리 발표회' 행사가 올해는 체육관에서 열립니다.</div><div class="tp-vi">Sự kiện "Buổi thuyết trình Câu lạc bộ" diễn ra vào thứ Sáu tuần sau năm nay sẽ được tổ chức ở Nhà thi đấu thể thao.</div></div><div class="tp-row"><div class="tp-ko">작년보다 많은 동아리가 신청을 해서 발표회를 체육관에서 하게 되었습니다.</div><div class="tp-vi">Vì năm nay số lượng câu lạc bộ đăng ký đông hơn so với năm ngoái, nên địa điểm làm lễ được chuyển sang Nhà thi đấu thể thao.</div></div><div class="tp-row"><div class="tp-ko">학생회관으로 가지 마시고, 체육관으로 와 주시기 바랍니다.</div><div class="tp-vi">Mong mọi người đừng đi nhầm qua Hội quán sinh viên, mà hãy đến Nhà thi đấu nhé.</div></div><div class="tp-row"><div class="tp-ko">재미있는 공연도 볼 수 있으니까 많이 와 주세요.</div><div class="tp-vi">Mọi người sẽ được xem những tiết mục công diễn cực kỳ thú vị nên hãy đến dự thật đông nhé.</div></div><div class="tp-row"><div class="tp-ko">감사합니다.</div><div class="tp-vi">Xin cảm ơn.</div></div><div class="tp-row"><div class="tp-ko">(댕동딩)</div><div class="tp-vi">(Teng dong ting)</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     <strong>Câu hỏi:</strong> Người nữ tại sao lại phát đoạn thông báo này?<br>
                     ① Để hướng dẫn cách thức đăng ký.<br>
@@ -1751,7 +1524,10 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📖 Dịch nghĩa</h4>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> (딩동댕) 학생회에서 알립니다.</div><div class="tp-vi"><strong>Nữ:</strong> (Ting tong teng) Hội học sinh xin thông báo.</div></div><div class="tp-row"><div class="tp-ko">다음 주 금요일에 열리는 '동아리 발표회' 행사가 올해는 체육관에서 열립니다.</div><div class="tp-vi">Sự kiện "Buổi thuyết trình Câu lạc bộ" diễn ra vào thứ Sáu tuần sau năm nay sẽ được tổ chức ở Nhà thi đấu thể thao.</div></div><div class="tp-row"><div class="tp-ko">작년보다 많은 동아리가 신청을 해서 발표회를 체육관에서 하게 되었습니다.</div><div class="tp-vi">Vì năm nay số lượng câu lạc bộ đăng ký đông hơn so với năm ngoái, nên địa điểm làm lễ được chuyển sang Nhà thi đấu thể thao.</div></div><div class="tp-row"><div class="tp-ko">학생회관으로 가지 마시고, 체육관으로 와 주시기 바랍니다.</div><div class="tp-vi">Mong mọi người đừng đi nhầm qua Hội quán sinh viên, mà hãy đến Nhà thi đấu nhé.</div></div><div class="tp-row"><div class="tp-ko">재미있는 공연도 볼 수 있으니까 많이 와 주세요.</div><div class="tp-vi">Mọi người sẽ được xem những tiết mục công diễn cực kỳ thú vị nên hãy đến dự thật đông nhé.</div></div><div class="tp-row"><div class="tp-ko">감사합니다.</div><div class="tp-vi">Xin cảm ơn.</div></div><div class="tp-row"><div class="tp-ko">(댕동딩)</div><div class="tp-vi">(Teng dong ting)</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
+                
                 <p>
                     <strong>Câu hỏi:</strong> Chọn nội dung ĐÚNG với bài nghe.<br>
                     ① Nhận đăng ký tham gia sự kiện vào thứ Sáu.<br>
@@ -1806,26 +1582,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>남자:</strong> 나도 운동 좀 해야 하는데....... 수미 씨는 요즘 무슨 운동 하세요?<br>
-                    <strong>여자:</strong> 저는 인터넷으로 요가 수업을 듣고 있는데, 생각보다 괜찮아요.<br>
-                    <strong>남자:</strong> 아, 인터넷으로 운동을 하면 집에서 할 수 있으니까 좋겠네요.<br>
-                    <strong>여자:</strong> 네. 그리고 어려우면 화면을 멈추고 자세히 볼 수 있어서 좋아요.<br>
-                    <strong>남자:</strong> 필요하면 다시 봐도 되고요.<br>
-                    <strong>여자:</strong> 맞아요. 또 시간이 없으면 밤늦게 하거나 아침 일찍 해도 돼요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nam:</strong> Chắc tôi cũng phải tập thể thao mới được. Sumi dạo này tập môn gì thế?<br>
-                    <strong>Nữ:</strong> Tôi đang học lớp Yoga qua mạng Internet, thấy ok hơn tôi tưởng đấy.<br>
-                    <strong>Nam:</strong> À, nếu học thể dục qua mạng thì có thể tự tập ở nhà, tuyệt thật đấy.<br>
-                    <strong>Nữ:</strong> Vâng. Hơn nữa động tác nào khó thì có thể dừng video lại để quan sát kỹ nên rất tốt.<br>
-                    <strong>Nam:</strong> Cần thì xem đi xem lại cũng được nhỉ.<br>
-                    <strong>Nữ:</strong> Đúng rồi đó. Còn nếu không có thời gian thì tập vào tối khuya hay sáng sớm đều vô tư.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 나도 운동 좀 해야 하는데....... 수미 씨는 요즘 무슨 운동 하세요?</div><div class="tp-vi"><strong>Nam:</strong> Chắc tôi cũng phải tập thể thao mới được. Sumi dạo này tập môn gì thế?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 저는 인터넷으로 요가 수업을 듣고 있는데, 생각보다 괜찮아요.</div><div class="tp-vi"><strong>Nữ:</strong> Tôi đang học lớp Yoga qua mạng Internet, thấy ok hơn tôi tưởng đấy.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 아, 인터넷으로 운동을 하면 집에서 할 수 있으니까 좋겠네요.</div><div class="tp-vi"><strong>Nam:</strong> À, nếu học thể dục qua mạng thì có thể tự tập ở nhà, tuyệt thật đấy.</div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">네.</div><div class="tp-vi">Vâng.</div></div><div class="tp-sub"><div class="tp-ko">그리고 어려우면 화면을 멈추고 자세히 볼 수 있어서 좋아요.</div><div class="tp-vi">Và khó thì dừng màn hình lại xem kỹ được nên tốt.</div></div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 필요하면 다시 봐도 되고요.</div><div class="tp-vi"><strong>Nam:</strong> Cần thì xem đi xem lại cũng được nhỉ.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 맞아요. 또 시간이 없으면 밤늦게 하거나 아침 일찍 해도 돼요.</div><div class="tp-vi"><strong>Nữ:</strong> Đúng rồi đó. Còn nếu không có thời gian thì tập vào tối khuya hay sáng sớm đều vô tư.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     <strong>Câu hỏi:</strong> Hai người đang thảo luận về điều gì?<br>
                     ① Các môn thể thao đang được yêu thích.<br>
@@ -1874,7 +1633,10 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📖 Dịch nghĩa</h4>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 나도 운동 좀 해야 하는데....... 수미 씨는 요즘 무슨 운동 하세요?</div><div class="tp-vi"><strong>Nam:</strong> Chắc tôi cũng phải tập thể thao mới được. Sumi dạo này tập môn gì thế?</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 저는 인터넷으로 요가 수업을 듣고 있는데, 생각보다 괜찮아요.</div><div class="tp-vi"><strong>Nữ:</strong> Tôi đang học lớp Yoga qua mạng Internet, thấy ok hơn tôi tưởng đấy.</div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 아, 인터넷으로 운동을 하면 집에서 할 수 있으니까 좋겠네요.</div><div class="tp-vi"><strong>Nam:</strong> À, nếu học thể dục qua mạng thì có thể tự tập ở nhà, tuyệt thật đấy.</div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">네.</div><div class="tp-vi">Vâng.</div></div><div class="tp-sub"><div class="tp-ko">그리고 어려우면 화면을 멈추고 자세히 볼 수 있어서 좋아요.</div><div class="tp-vi">Và khó thì dừng màn hình lại xem kỹ được nên tốt.</div></div></div><div class="tp-row"><div class="tp-ko"><strong>남자:</strong> 필요하면 다시 봐도 되고요.</div><div class="tp-vi"><strong>Nam:</strong> Cần thì xem đi xem lại cũng được nhỉ.</div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 맞아요. 또 시간이 없으면 밤늦게 하거나 아침 일찍 해도 돼요.</div><div class="tp-vi"><strong>Nữ:</strong> Đúng rồi đó. Còn nếu không có thời gian thì tập vào tối khuya hay sáng sớm đều vô tư.</div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
+                
                 <p>
                     <strong>Câu hỏi:</strong> Chọn nội dung ĐÚNG với bài nghe.<br>
                     ① Người nữ hiện đang học Yoga.<br>
@@ -1929,26 +1691,9 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📝 Kịch bản (듣기 대본)</h4>
-                <p>
-                    <strong>여자:</strong> 작가님의 책이 외국인들에게 인기가 많습니다. 어떤 책인가요?<br>
-                    <strong>남자:</strong> 한국인의 재미있는 생활 모습에 대한 책이에요. 방에 신발을 벗고 들어가거나 음식을 자를 때 가위를 사용하는 것처럼요.<br>
-                    <strong>여자:</strong> 그런데 어떻게 이런 책을 쓰셨어요?<br>
-                    <strong>남자:</strong> 제가 호텔에서 일했는데, 그때 외국 손님들이 한국에 대한 질문을 많이 했어요. 그래서 이런 책을 생각하게 됐죠.<br>
-                    <strong>여자:</strong> 그렇군요. 두 번째 책도 준비하고 계세요?<br>
-                    <strong>남자:</strong> 네, 외국인들에게 알려 주고 싶은 것이 아직 많아요. 이번에는 한국의 아름다운 장소를 소개하는 책을 써 보려고요.
-                    <span style="display:none;"></span>
-                </p>
-                <h4>📖 Dịch nghĩa</h4>
-                <p>
-                    <strong>Nữ:</strong> Cuốn sách của nhà văn đang rất được người nước ngoài đón nhận. Cụ thể thì nó là sách về chủ đề gì vậy ạ?<br>
-                    <strong>Nam:</strong> Đó là cuốn sách nói về những khía cạnh sinh hoạt thường ngày thú vị của người Hàn Quốc. Ví dụ như phong tục cởi giày ra trước khi bước vào phòng, hay dùng kéo để cắt đồ ăn chẳng hạn.<br>
-                    <strong>Nữ:</strong> Cơ duyên nào mà anh lại quyết định viết một quyển sách như vậy?<br>
-                    <strong>Nam:</strong> Hồi tôi còn làm việc ở khách sạn, các vị khách Tây thường xuyên đặt câu hỏi cho tôi thắc mắc về Hàn Quốc. Chính vì thế mà tôi đã nảy ra ý định viết cuốn sách này.<br>
-                    <strong>Nữ:</strong> Ra là vậy. Thế anh có đang rục rịch chuẩn bị cho quyển sách thứ hai không?<br>
-                    <strong>Nam:</strong> Có chứ, vẫn còn rất nhiều thứ tôi muốn cho bạn bè quốc tế biết. Lần này tôi định sẽ viết một cuốn sách giới thiệu về những danh lam thắng cảnh tươi đẹp của Hàn Quốc.
-                    <span style="display:none;"></span>
-                </p>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk"><strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">작가님의 책이 외국인들에게 인기가 많습니다.</div><div class="tp-vi">Sách của tác giả đang được người nước ngoài yêu thích.</div></div><div class="tp-sub"><div class="tp-ko">어떤 책인가요?</div><div class="tp-vi">Đó là sách gì vậy?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">한국인의 재미있는 생활 모습에 대한 책이에요.</div><div class="tp-vi">Là sách về những nét sinh hoạt thú vị của người Hàn.</div></div><div class="tp-sub"><div class="tp-ko">방에 신발을 벗고 들어가거나 음식을 자를 때 가위를 사용하는 것처럼요.</div><div class="tp-vi">Như cởi giày khi vào phòng hay dùng kéo khi cắt đồ ăn.</div></div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그런데 어떻게 이런 책을 쓰셨어요?</div><div class="tp-vi"><strong>Nữ:</strong> Cơ duyên nào mà anh lại quyết định viết một quyển sách như vậy?</div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">제가 호텔에서 일했는데, 그때 외국 손님들이 한국에 대한 질문을 많이 했어요.</div><div class="tp-vi">Tôi từng làm ở khách sạn, lúc đó khách nước ngoài hỏi nhiều về Hàn Quốc.</div></div><div class="tp-sub"><div class="tp-ko">그래서 이런 책을 생각하게 됐죠.</div><div class="tp-vi">Vì vậy tôi nghĩ đến cuốn sách này.</div></div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그렇군요. 두 번째 책도 준비하고 계세요?</div><div class="tp-vi"><strong>Nữ:</strong> Ra là vậy. Thế anh có đang rục rịch chuẩn bị cho quyển sách thứ hai không?</div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">네, 외국인들에게 알려 주고 싶은 것이 아직 많아요.</div><div class="tp-vi">Vâng, tôi còn nhiều điều muốn cho người nước ngoài biết.</div></div><div class="tp-sub"><div class="tp-ko">이번에는 한국의 아름다운 장소를 소개하는 책을 써 보려고요.</div><div class="tp-vi">Lần này tôi định viết sách giới thiệu những nơi đẹp của Hàn Quốc.</div></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
                 <p>
                     <strong>Câu hỏi:</strong> Chọn lý do tại sao người nam lại viết nên cuốn sách này?<br>
                     ① Vì bản thân có sở thích viết lách.<br>
@@ -1997,7 +1742,10 @@
         <div class="action-area">
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content" style="display: none;">
-                <h4>📖 Dịch nghĩa</h4>
+                <h4>📝 Kịch bản &amp; 📖 Dịch nghĩa</h4>
+                <div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk"><strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">작가님의 책이 외국인들에게 인기가 많습니다.</div><div class="tp-vi">Sách của tác giả đang được người nước ngoài yêu thích.</div></div><div class="tp-sub"><div class="tp-ko">어떤 책인가요?</div><div class="tp-vi">Đó là sách gì vậy?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">한국인의 재미있는 생활 모습에 대한 책이에요.</div><div class="tp-vi">Là sách về những nét sinh hoạt thú vị của người Hàn.</div></div><div class="tp-sub"><div class="tp-ko">방에 신발을 벗고 들어가거나 음식을 자를 때 가위를 사용하는 것처럼요.</div><div class="tp-vi">Như cởi giày khi vào phòng hay dùng kéo khi cắt đồ ăn.</div></div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그런데 어떻게 이런 책을 쓰셨어요?</div><div class="tp-vi"><strong>Nữ:</strong> Cơ duyên nào mà anh lại quyết định viết một quyển sách như vậy?</div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">제가 호텔에서 일했는데, 그때 외국 손님들이 한국에 대한 질문을 많이 했어요.</div><div class="tp-vi">Tôi từng làm ở khách sạn, lúc đó khách nước ngoài hỏi nhiều về Hàn Quốc.</div></div><div class="tp-sub"><div class="tp-ko">그래서 이런 책을 생각하게 됐죠.</div><div class="tp-vi">Vì vậy tôi nghĩ đến cuốn sách này.</div></div></div><div class="tp-row"><div class="tp-ko"><strong>여자:</strong> 그렇군요. 두 번째 책도 준비하고 계세요?</div><div class="tp-vi"><strong>Nữ:</strong> Ra là vậy. Thế anh có đang rục rịch chuẩn bị cho quyển sách thứ hai không?</div></div><div class="tp-row tp-multi"><div class="tp-spk"><strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">네, 외국인들에게 알려 주고 싶은 것이 아직 많아요.</div><div class="tp-vi">Vâng, tôi còn nhiều điều muốn cho người nước ngoài biết.</div></div><div class="tp-sub"><div class="tp-ko">이번에는 한국의 아름다운 장소를 소개하는 책을 써 보려고요.</div><div class="tp-vi">Lần này tôi định viết sách giới thiệu những nơi đẹp của Hàn Quốc.</div></div></div></div>
+                <h4>📖 Dịch câu hỏi &amp; đáp án</h4>
+                
                 <p>
                     <strong>Câu hỏi:</strong> Chọn nội dung ĐÚNG với bài nghe.<br>
                     ① Người nam đã từng làm việc tại khách sạn.<br>

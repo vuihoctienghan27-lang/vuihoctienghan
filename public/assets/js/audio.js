@@ -18,6 +18,8 @@ let ytPlayer;
 let isAudioPlaying = false;
 let autoStopTimer;
 let progressInterval;
+let isScrubbing    = false; // đang kéo thanh tiến trình → không cho đồng hồ ghi đè
+let seekGuardUntil = 0;     // vừa tua → chờ player nhảy tới nơi rồi mới đọc lại thời gian
 
 // Snippet cho câu hỏi luyện tập (hiển thị thời gian tương đối)
 let practiceSnippetStart = 0;
@@ -79,11 +81,13 @@ function onPlayerReady(event) {
 
     // Kéo thanh tiến trình → cập nhật số
     progressBar.addEventListener('input', function () {
+        isScrubbing = true;
         document.getElementById('time-current').innerText = formatTime(this.value);
     });
 
     // Khi thả thanh tiến trình → tua (trong phạm vi snippet nếu đang khóa)
     progressBar.addEventListener('change', function () {
+        isScrubbing = false;
         if (isExamModeLocked) return;
         let seekTo;
         if (isPracticeLocked) {
@@ -95,6 +99,7 @@ function onPlayerReady(event) {
             seekTo = parseFloat(this.value);
         }
         ytPlayer.seekTo(seekTo, true);
+        showSeekPosition(seekTo);
         if (!isAudioPlaying) {
             if (isPracticeLocked) {
                 ytPlayer.playVideo();
@@ -106,6 +111,11 @@ function onPlayerReady(event) {
             // Đang phát, restart poller sau seek
             startPracticePoller();
         }
+    });
+
+    // Thả tay mà giá trị không đổi (hoặc bị hủy cảm ứng) thì 'change' không bắn
+    ['pointerup', 'pointercancel', 'blur'].forEach(type => {
+        progressBar.addEventListener(type, () => setTimeout(() => { isScrubbing = false; }, 0));
     });
 
     // KHÔNG tự phát khi player sẵn sàng — chờ người dùng chọn chế độ
@@ -142,7 +152,8 @@ function onPlayerStateChange(event) {
             }
         }
 
-        progressInterval = setInterval(updateProgressBar, 500);
+        clearInterval(progressInterval);
+        progressInterval = setInterval(updateProgressBar, 250);
 
     } else {
         isAudioPlaying = false;
@@ -155,6 +166,7 @@ function onPlayerStateChange(event) {
 // ===== 4. CẬP NHẬT THANH TIẾN TRÌNH =====
 function updateProgressBar() {
     if (!ytPlayer || !isAudioPlaying) return;
+    if (isScrubbing || Date.now() < seekGuardUntil) return;
     const cur = ytPlayer.getCurrentTime();
     if (isPracticeLocked) {
         let rel = cur - practiceSnippetStart;
@@ -165,6 +177,14 @@ function updateProgressBar() {
         document.getElementById('progress-bar').value = cur;
         document.getElementById('time-current').innerText = formatTime(cur);
     }
+}
+
+// Đưa thanh và đồng hồ tới vị trí vừa tua ngay, không đợi player
+function showSeekPosition(absoluteTime) {
+    const shown = Math.max(0, absoluteTime - (isPracticeLocked ? practiceSnippetStart : 0));
+    document.getElementById('progress-bar').value = shown;
+    document.getElementById('time-current').innerText = formatTime(shown);
+    seekGuardUntil = Date.now() + 600;
 }
 
 // ===== 5. PHÁT FILE TỔNG (Chế độ Luyện tập khi chọn mode) =====
@@ -202,8 +222,11 @@ window.togglePlayPause = function togglePlayPause() {
         // Không dừng poller — để nó tiếp tục giám sát khi resume
     } else {
         if (isPracticeLocked && practiceSnippetEnd > 0) {
-            // Snippet mode: luôn phát lại từ đầu timestamp của câu
-            ytPlayer.seekTo(practiceSnippetStart, true);
+            // Snippet mode: phát tiếp từ chỗ tạm dừng; chỉ về đầu câu nếu đang nằm ngoài đoạn
+            const cur = ytPlayer.getCurrentTime();
+            if (cur < practiceSnippetStart || cur >= practiceSnippetEnd - 0.2) {
+                ytPlayer.seekTo(practiceSnippetStart, true);
+            }
             ytPlayer.playVideo();
             startPracticePoller();
         } else {
@@ -224,6 +247,7 @@ window.seekAudio = function seekAudio(seconds) {
         if (newTime < practiceSnippetStart) newTime = practiceSnippetStart;
         if (newTime > practiceSnippetEnd - 0.2) newTime = practiceSnippetEnd - 0.2;
         ytPlayer.seekTo(newTime, true);
+        showSeekPosition(newTime);
         if (!isAudioPlaying) ytPlayer.playVideo();
         // Khởi động lại poller để đảm bảo biên được kiểm tra chính xác sau seek
         startPracticePoller();
@@ -232,6 +256,7 @@ window.seekAudio = function seekAudio(seconds) {
         if (newTime < 0)     newTime = 0;
         if (newTime > total) newTime = total;
         ytPlayer.seekTo(newTime, true);
+        showSeekPosition(newTime);
         if (!isAudioPlaying) ytPlayer.playVideo();
     }
 }
@@ -253,6 +278,21 @@ window.stopAudio = function stopAudio() {
     document.getElementById('time-current').innerText = '00:00';
     // Giữ isPracticeLocked để lần Play tiếp theo chạy snippet
 }
+
+// Bảng lời thoại: nghe tiếp từ một mốc bất kỳ (thoát chế độ nghe riêng từng câu)
+window.seekToLine = function (startSeconds) {
+    if (isExamModeLocked) return;
+    if (!ytPlayer || !ytPlayer.seekTo) return;
+    stopPracticePoller();
+    isPracticeLocked     = false;
+    practiceCurrentBlock = null;
+    const dur = ytPlayer.getDuration();
+    document.getElementById('progress-bar').max     = dur;
+    document.getElementById('time-total').innerText = formatTime(dur);
+    ytPlayer.seekTo(startSeconds, true);
+    showSeekPosition(startSeconds);
+    ytPlayer.playVideo();
+};
 
 // ===== 7. ICON LOA TỪNG CÂU — Chế độ Luyện tập =====
 window.playQuestionAudio = function playQuestionAudio(startSeconds, endSeconds, blockEl) {
@@ -488,6 +528,10 @@ function playNextExamQuestion() {
 window.lockAudioForExam = function () {
     isExamModeLocked = true;
 
+    // Ẩn phụ đề + nút CC để không đọc được lời thoại khi thi
+    document.getElementById('sticky-audio-player')?.classList.add('exam-locked');
+    document.body.classList.add('audio-exam-locked');
+
     // Disable thanh tiến trình
     const bar = document.getElementById('progress-bar');
     if (bar) { bar.disabled = true; bar.style.opacity = '0.4'; bar.style.cursor = 'not-allowed'; }
@@ -515,6 +559,8 @@ window.unlockAudioAfterExam = function () {
     practiceLoopActive = false;
     waitingForAnswer   = false;
     clearTimeout(autoStopTimer);
+    document.getElementById('sticky-audio-player')?.classList.remove('exam-locked');
+    document.body.classList.remove('audio-exam-locked');
 
     // Enable thanh tiến trình
     const bar = document.getElementById('progress-bar');
@@ -548,7 +594,8 @@ window.unlockAudioAfterExam = function () {
 // ===== 11. PHÍM TẮT =====
 document.addEventListener('keydown', function (event) {
     const tag = event.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    // Thanh tiến trình giữ focus sau khi bấm → phím tắt vẫn phải chạy (tua 5 giây)
+    if ((tag === 'INPUT' && event.target.id !== 'progress-bar') || tag === 'TEXTAREA') return;
     if (!ytPlayer || !ytPlayer.seekTo) return;
     if (isExamModeLocked) return; // Không điều khiển khi đang thi
 
@@ -583,3 +630,40 @@ document.addEventListener('DOMContentLoaded', () => {
         window.lockAudioForExam();
     }
 });
+
+// ===== 13. TỐC ĐỘ PHÁT (0.75× / 1× / 1.25×) =====
+(function () {
+    const SPEEDS = [0.75, 1, 1.25];
+    let idx = 1;
+    try { const v = parseFloat(localStorage.getItem('listenSpeed')); if (SPEEDS.indexOf(v) >= 0) idx = SPEEDS.indexOf(v); } catch (_) {}
+    function apply() {
+        const sp = SPEEDS[idx];
+        try { if (ytPlayer && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(sp); } catch (_) {}
+        const b = document.getElementById('btn-speed');
+        if (b) { b.textContent = sp + '×'; b.classList.toggle('active', sp !== 1); b.title = 'Tốc độ phát: ' + sp + '× (phím [ và ])'; }
+        try { localStorage.setItem('listenSpeed', sp); } catch (_) {}
+    }
+    window.cycleSpeed = function (dir) {
+        if (isExamModeLocked) return;
+        idx = typeof dir === 'number' ? Math.max(0, Math.min(SPEEDS.length - 1, idx + dir)) : (idx + 1) % SPEEDS.length;
+        apply();
+    };
+    function mount() {
+        const loop = document.getElementById('btn-loop');
+        if (!loop || document.getElementById('btn-speed')) return;
+        const b = document.createElement('button');
+        b.id = 'btn-speed'; b.className = 'btn-ctrl'; b.type = 'button';
+        b.style.cssText = 'min-width:44px;font-weight:700;font-size:13px;';
+        b.addEventListener('click', function () { window.cycleSpeed(); });
+        loop.parentNode.insertBefore(b, loop.nextSibling);
+        apply();
+        setInterval(function () {
+            try { if (ytPlayer && ytPlayer.getPlaybackRate && ytPlayer.getPlaybackRate() !== SPEEDS[idx]) ytPlayer.setPlaybackRate(SPEEDS[idx]); } catch (_) {}
+        }, 1500);
+    }
+    document.addEventListener('DOMContentLoaded', mount);
+    document.addEventListener('keydown', function (e) {
+        const t = e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === '[') window.cycleSpeed(-1); else if (e.key === ']') window.cycleSpeed(1);
+    });
+})();

@@ -98,9 +98,10 @@
     flex-grow: 1;
     -webkit-appearance: none;
     appearance: none;
-    height: 6px; 
-    background: #e2e8f0;
+    height: 22px; /* vùng bấm/kéo; vạch nhìn thấy chỉ 6px */
+    background: linear-gradient(#e2e8f0, #e2e8f0) center / 100% 6px no-repeat;
     border-radius: 3px;
+    touch-action: none;
     outline: none;
     cursor: pointer;
     transition: height 0.1s;
@@ -108,7 +109,7 @@
 }
 
 #progress-bar:hover {
-    height: 8px; 
+    background-size: 100% 8px;
 }
 
 /* Cục tròn để cầm kéo (Thumb) */
@@ -195,9 +196,10 @@
     flex-grow: 1;
     -webkit-appearance: none;
     appearance: none;
-    height: 6px; 
-    background: #e2e8f0;
+    height: 22px; /* vùng bấm/kéo; vạch nhìn thấy chỉ 6px */
+    background: linear-gradient(#e2e8f0, #e2e8f0) center / 100% 6px no-repeat;
     border-radius: 3px;
+    touch-action: none;
     outline: none;
     cursor: pointer;
     transition: height 0.1s;
@@ -205,7 +207,7 @@
 }
 
 #progress-bar:hover {
-    height: 8px; 
+    background-size: 100% 8px;
 }
 
 /* Cục tròn để cầm kéo (Thumb) */
@@ -266,7 +268,7 @@
 @media (max-width: 600px) {
     .player-inner { 
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(7, 1fr);
         gap: 6px 0px; 
         width: 100%;
         align-items: center;
@@ -291,9 +293,15 @@
     .time-display { min-width: unset; font-size: 0.8em; margin-top: 0px; line-height: normal; }
     
     /* Ép cưỡng bức rớt nguyên vẹn xuống hàng 2 */
-    #time-current { grid-column: span 1; width: 100%; text-align: left; margin: 0; }
-    #progress-bar { grid-column: span 4; width: 100%; margin: 0; justify-self: stretch; }
+    #time-current { grid-column: 1; width: 100%; text-align: left; margin: 0; }
+    #progress-bar { grid-column: span 5; width: 100%; margin: 0; justify-self: stretch; }
     #time-total   { grid-column: span 1; width: 100%; text-align: right; margin: 0; }
+}
+
+/* Đang thi (hoặc chưa chọn chế độ): ẩn phụ đề và nút CC */
+#sticky-audio-player.exam-locked .transcript-line,
+#sticky-audio-player.exam-locked #btn-cc {
+    display: none !important;
 }
 
 /* ========== INTEGRATED PLAYER ========== */
@@ -323,3 +331,17 @@ body.dark-mode #sticky-audio-player.integrated-player {
         padding: 5px 8px !important;
     }
 }
+
+/* ===== Kịch bản + dịch nghĩa theo từng ô: tiếng Hàn ở trên, tiếng Việt nhỏ hơn ở dưới ===== */
+.trans-pairs { display: flex; flex-direction: column; gap: 8px; }
+.trans-pairs .tp-row { padding: 8px 12px; border-radius: 10px; background: rgba(148,163,184,.12); border-left: 3px solid #93c5fd; }
+.trans-pairs .tp-ko { font-size: 1.02em; line-height: 1.6; font-weight: 500; }
+.trans-pairs .tp-vi { margin-top: 3px; font-size: .84em; line-height: 1.5; color: #64748b; }
+body.dark-mode .trans-pairs .tp-row { background: rgba(148,163,184,.1); border-left-color: #60a5fa; }
+body.dark-mode .trans-pairs .tp-vi { color: #94a3b8; }
+
+/* Lượt nói dài: một nhãn người nói, rồi từng đoạn ngắn (Hàn trên – Việt dưới) */
+.trans-pairs .tp-multi { display: flex; flex-direction: column; gap: 6px; }
+.trans-pairs .tp-spk { font-size: .9em; font-weight: 700; opacity: .85; }
+.trans-pairs .tp-sub { padding-left: 10px; border-left: 2px solid rgba(147,197,253,.7); }
+.trans-pairs .tp-sub + .tp-sub { margin-top: 2px; }

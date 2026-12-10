@@ -25,12 +25,12 @@
     <script src="../../assets/js/navbar.js"></script>
     <script src="../../assets/js/exam.js"></script>
     <script src="../../assets/js/audio.js"></script>
-    <script src="../../assets/js/transcript.js"></script>
     <script src="../../assets/js/transcript-data-52.js"></script>
     <script src="../../assets/js/activity-tracker.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../../assets/js/block.js"></script>
     <script src="../../assets/js/navigator.js"></script>
+    <script src="../../assets/js/transcript-panel.js"></script>
 </head>
 
 <body>
@@ -84,14 +84,10 @@
                     <path d="M3 3v5h5" />
                 </svg>
             </button>
-            <button id="btn-cc" class="btn-ctrl btn-cc active" title="Ẩn phụ đề (CC)">CC</button>
+            <button id="btn-cc" class="btn-ctrl btn-cc" title="Xem lời thoại (CC)">CC</button>
             <span class="time-display" id="time-current">00:00</span>
             <input type="range" id="progress-bar" value="0" step="1" title="Tua âm thanh">
             <span class="time-display" id="time-total">00:00</span>
-        </div>
-        <div class="transcript-line" id="transcript-line">
-            <span class="transcript-chapter" id="transcript-chapter"></span>
-            <span class="transcript-text" id="transcript-text">🎧 Phụ đề sẽ hiện khi audio phát...</span>
         </div>
     </div>
 
@@ -132,18 +128,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👩 <strong>여자:</strong> 어디가 아파서 오셨어요?<br>
-                            👨 <strong>남자:</strong> 배가 아파서 왔는데요.<br>
-                            👩 <strong>여자:</strong> 그럼 여기 이름과 생년월일을 쓰시고 잠깐 기다리세요.<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👩 <strong>Nữ:</strong> Xin hỏi anh đến khám vì có triệu chứng đau ở vị trí nào ạ?<br>
-                            👨 <strong>Nam:</strong> Tôi đến khám vì bị đau vùng bụng.<br>
-                            👩 <strong>Nữ:</strong> Nếu vậy, anh vui lòng điền họ tên và ngày tháng năm sinh vào biểu mẫu này rồi ngồi chờ một lát nhé.<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 어디가 아파서 오셨어요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Chị đến vì đau chỗ nào ạ?</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 배가 아파서 왔는데요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Tôi đến vì đau bụng.</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 그럼 여기 이름과 생년월일을 쓰시고 잠깐 기다리세요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Vậy chị ghi tên và ngày sinh vào đây rồi chờ một lát.</div></div></div></div>
                     </div>
                     <div class="explain-box">
                         <h4>🎯 Phân tích đáp án</h4>
@@ -181,18 +167,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👨 <strong>남자:</strong> 청소 다 했는데 설거지 좀 도와줄까요?<br>
-                            👩 <strong>여자:</strong> 괜찮아요. 거의 다 했으니까 앉아서 좀 쉬어요.<br>
-                            👨 <strong>남자:</strong> 그럼 설거지 끝나면 차 한 잔 같이 마셔요.<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👨 <strong>Nam:</strong> Anh dọn dẹp nhà cửa xong hết rồi, có cần anh phụ em công việc rửa bát không?<br>
-                            👩 <strong>Nữ:</strong> Không cần đâu anh. Em cũng rửa gần xong rồi, anh cứ ngồi nghỉ ngơi một chút đi.<br>
-                            👨 <strong>Nam:</strong> Vậy rửa bát xong thì vợ chồng mình cùng dùng một tách trà nhé.<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 청소 다 했는데 설거지 좀 도와줄까요?</div><div class="tp-vi">👨 <strong>Nam:</strong> Dọn dẹp xong rồi, em giúp rửa bát nhé?</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 괜찮아요. 거의 다 했으니까 앉아서 좀 쉬어요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Không sao. Gần xong rồi nên em ngồi nghỉ đi.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 그럼 설거지 끝나면 차 한 잔 같이 마셔요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Vậy rửa bát xong mình cùng uống trà nhé.</div></div></div></div>
                     </div>
                     <div class="explain-box">
                         <h4>🎯 Phân tích đáp án</h4>
@@ -230,14 +206,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👨 <strong>남자:</strong> 여러분은 운동을 자주 하십니까? 문화체육관광부 조사 결과에 따르면 우리 국민이 주 1회 이상 생활체육에 참여하는 비율이 <strong>2014년 이후 계속해서 증가</strong>한 것으로 나타났습니다. 가장 많이 하는 운동은 <strong>'걷기'였으며 그 다음은 '등산', 그리고 '헬스'가 그 뒤를 이었습니다.</strong><span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👨 <strong>Nam:</strong> Quý vị có thường xuyên tham gia tập luyện thể dục không ạ? Dựa theo kết quả khảo sát của Bộ Văn hóa, Thể thao và Du lịch, tỷ lệ người dân tham gia vào các hoạt động thể dục thể thao sinh hoạt từ 1 lần/tuần trở lên đã <strong>liên tục gia tăng kể từ năm 2014</strong>. Bộ môn thể thao được tập luyện phổ biến nhất là <strong>'Đi bộ', tiếp theo đó là 'Leo núi' và bám sát phía sau là 'Tập gym'</strong>.<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 여러분은 운동을 자주 하십니까?</div><div class="tp-vi">👨 <strong>Nam:</strong> Các bạn có tập thể dục thường xuyên không?</div></div><div class="tp-row"><div class="tp-ko">문화체육관광부 조사 결과에 따르면 우리 국민이 주 1회 이상 생활체육에 참여하는 비율이 <strong>2014년 이후 계속해서 증가</strong>한 것으로 나타났습니다.</div><div class="tp-vi">Theo kết quả khảo sát của Bộ Văn hóa, Thể thao và Du lịch, tỷ lệ người dân tham gia thể thao phong trào từ 1 lần mỗi tuần trở lên liên tục tăng từ năm 2014.</div></div><div class="tp-row"><div class="tp-ko">가장 많이 하는 운동은 <strong>'걷기'였으며 그 다음은 '등산', 그리고 '헬스'가 그 뒤를 이었습니다.</strong></div><div class="tp-vi">Môn được tập nhiều nhất là đi bộ, tiếp theo là leo núi, rồi đến tập gym.</div></div></div></div>
                     </div>
                     <div class="explain-box">
                         <h4>🎯 Phân tích đáp án</h4>
@@ -270,18 +240,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👨 <strong>남자:</strong> 왜 그래요? 뭐 잃어버렸어요?<br>
-                            👩 <strong>여자:</strong> 제 가방이 어디에 있는지 모르겠어요.<br>
-                            👨 <strong>남자:</strong> _____________________________<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👨 <strong>Nam:</strong> Có chuyện gì vậy? Cô đánh mất đồ vật gì à?<br>
-                            👩 <strong>Nữ:</strong> Tôi không biết chiếc túi xách của mình đang nằm ở đâu nữa.<br>
-                            👨 <strong>Nam:</strong> ( Cô hãy bình tĩnh tìm kỹ lại xem sao. )<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 왜 그래요? 뭐 잃어버렸어요?</div><div class="tp-vi">👨 <strong>Nam:</strong> Sao thế? Chị làm mất gì à?</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 제 가방이 어디에 있는지 모르겠어요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Tôi không biết túi của tôi ở đâu.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> _____________________________</div><div class="tp-vi">👨 <strong>Nam:</strong></div></div></div></div>
                         <span class="trans-title">📝 Dịch đáp án:</span>
                         <div class="opt-trans">
                             <ul>
@@ -322,18 +282,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👨 <strong>남자:</strong> 점심시간이 지났는데도 식당에 사람이 많네요.<br>
-                            👩 <strong>여자:</strong> 그러네요. 밥 먹으려면 한참 기다려야겠어요.<br>
-                            👨 <strong>남자:</strong> _____________________________<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👨 <strong>Nam:</strong> Dù đã bước qua giờ nghỉ trưa rồi mà bên trong nhà hàng vẫn còn đông nghịt người quá nhỉ.<br>
-                            👩 <strong>Nữ:</strong> Đúng vậy thật. Chắc chúng ta sẽ phải kiên nhẫn chờ đợi một khoảng thời gian khá lâu nữa thì mới tới lượt ăn cơm đấy.<br>
-                            👨 <strong>Nam:</strong> ( Hay là chúng ta chuyển sang một địa điểm khác để dùng bữa nhé? )<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 점심시간이 지났는데도 식당에 사람이 많네요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Qua giờ nghỉ trưa rồi mà quán ăn vẫn đông nhỉ.</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 그러네요. 밥 먹으려면 한참 기다려야겠어요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Ừ nhỉ. Muốn ăn cơm chắc phải chờ khá lâu.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> _____________________________</div><div class="tp-vi">👨 <strong>Nam:</strong></div></div></div></div>
                         <span class="trans-title">📝 Dịch đáp án:</span>
                         <div class="opt-trans">
                             <ul>
@@ -374,18 +324,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👨 <strong>남자:</strong> 수미 씨, 면접시험은 어땠어요? 잘 본 것 같아요?<br>
-                            👩 <strong>여자:</strong> 잘할 수 있었는데 떨려서 잘 못 본 것 같아요.<br>
-                            👨 <strong>남자:</strong> _____________________________<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👨 <strong>Nam:</strong> Sumi à, kỳ thi phỏng vấn diễn ra như thế nào rồi? Cô có làm bài tốt không?<br>
-                            👩 <strong>Nữ:</strong> Đáng lý ra tôi đã có thể thể hiện xuất sắc, nhưng do tâm lý quá hồi hộp căng thẳng nên dường như tôi đã làm không được tốt cho lắm.<br>
-                            👨 <strong>Nam:</strong> ( Cô đã nỗ lực chuẩn bị rất chăm chỉ rồi nên chắc chắn mọi chuyện sẽ suôn sẻ thôi. )<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 수미 씨, 면접시험은 어땠어요? 잘 본 것 같아요?</div><div class="tp-vi">👨 <strong>Nam:</strong> Su-mi, buổi phỏng vấn thế nào? Chị làm tốt chứ?</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 잘할 수 있었는데 떨려서 잘 못 본 것 같아요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Tôi có thể làm tốt nhưng vì run nên có vẻ làm chưa tốt.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> _____________________________</div><div class="tp-vi">👨 <strong>Nam:</strong></div></div></div></div>
                         <span class="trans-title">📝 Dịch đáp án:</span>
                         <div class="opt-trans">
                             <ul>
@@ -425,18 +365,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👨 <strong>남자:</strong> 수미 씨, 다음 주까지 교환 학생 신청 기간이라던데 신청할 거예요?<br>
-                            👩 <strong>여자:</strong> 그래요? 어떻게 알았어요?<br>
-                            👨 <strong>남자:</strong> _____________________________<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👨 <strong>Nam:</strong> Sumi à, tôi nghe đồn là thời hạn đăng ký tham gia chương trình sinh viên trao đổi kéo dài đến tận tuần sau đấy, cô có dự định nộp đơn đăng ký không?<br>
-                            👩 <strong>Nữ:</strong> Sự thật là vậy sao? Bằng cách nào mà anh lại nắm bắt được nguồn thông tin đó thế?<br>
-                            👨 <strong>Nam:</strong> ( Thông tin đó được đăng tải công khai trên trang chủ của nhà trường đấy. )<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 수미 씨, 다음 주까지 교환 학생 신청 기간이라던데 신청할 거예요?</div><div class="tp-vi">👨 <strong>Nam:</strong> Su-mi, nghe nói đến tuần sau là hạn đăng ký sinh viên trao đổi, chị đăng ký chứ?</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 그래요? 어떻게 알았어요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Vậy à? Sao anh biết?</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> _____________________________</div><div class="tp-vi">👨 <strong>Nam:</strong></div></div></div></div>
                         <span class="trans-title">📝 Dịch đáp án:</span>
                         <div class="opt-trans">
                             <ul>
@@ -476,18 +406,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👩 <strong>여자:</strong> 저, 화장품을 주문했었는데요. 제가 주문한 제품과 다른 게 와서요.<br>
-                            👨 <strong>남자:</strong> 아, 죄송합니다 고객님. 물건을 저희에게 보내 주시면 확인하고 주문하신 제품으로 다시 보내 드리겠습니다.<br>
-                            👩 <strong>여자:</strong> _____________________________<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👩 <strong>Nữ:</strong> Chào anh, trước đó tôi có đặt mua một đơn mỹ phẩm. Tuy nhiên, sản phẩm được giao đến tay tôi lại hoàn toàn khác biệt so với mã hàng mà tôi đã đặt.<br>
-                            👨 <strong>Nam:</strong> Ồ, chúng tôi thành thật cúi đầu xin lỗi quý khách vì sự cố đáng tiếc này. Nếu quý khách gửi hoàn trả lại món hàng cho phía công ty, chúng tôi sẽ tiến hành xác minh và khẩn trương gửi lại đúng sản phẩm mà quý khách đã đặt ạ.<br>
-                            👩 <strong>Nữ:</strong> ( Vậy thì khoảng thời gian nào tôi mới có thể nhận lại được món hàng của mình ạ? )<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 저, 화장품을 주문했었는데요. 제가 주문한 제품과 다른 게 와서요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> À, tôi đã đặt mỹ phẩm. Hàng gửi đến khác với sản phẩm tôi đặt.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 아, 죄송합니다 고객님. 물건을 저희에게 보내 주시면 확인하고 주문하신 제품으로 다시 보내 드리겠습니다.</div><div class="tp-vi">👨 <strong>Nam:</strong> Ồ, xin lỗi quý khách. Quý khách gửi hàng cho chúng tôi, chúng tôi kiểm tra rồi gửi lại đúng sản phẩm quý khách đặt.</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> _____________________________</div><div class="tp-vi">👩 <strong>Nữ:</strong></div></div></div></div>
                         <span class="trans-title">📝 Dịch đáp án:</span>
                         <div class="opt-trans">
                             <ul>
@@ -531,20 +451,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👩 <strong>여자:</strong> 민수 씨, 지난번에 산 내 검은색 코트 못 봤어요?<br>
-                            👨 <strong>남자:</strong> 그거 월요일에 세탁소에 맡겼잖아요. 내가 찾아다 줄까요?<br>
-                            👩 <strong>여자:</strong> 괜찮아요. <strong>그냥 내가 가서 찾아올게요.</strong><br>
-                            👨 <strong>남자:</strong> 그럼 들어올 때 우편물도 좀 갖다 줘요.<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👩 <strong>Nữ:</strong> Minsu à, anh có nhìn thấy chiếc áo khoác màu đen mà em mua dạo trước để ở đâu không?<br>
-                            👨 <strong>Nam:</strong> Chiếc áo đó hồi thứ Hai tuần này em đã tự tay mang ra tiệm giặt ủi để gửi giặt rồi cơ mà. Có cần anh chạy ra đó lấy về giúp em không?<br>
-                            👩 <strong>Nữ:</strong> Không sao đâu anh. <strong>Cứ để em tự đi ra tiệm lấy về cũng được.</strong><br>
-                            👨 <strong>Nam:</strong> Vậy thì lát nữa trên đường quay về nhà, em nhớ tiện tay cầm giúp anh ít bưu phẩm vào luôn nhé.<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 민수 씨, 지난번에 산 내 검은색 코트 못 봤어요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Min-su, anh có thấy cái áo khoác đen tôi mua lần trước không?</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 그거 월요일에 세탁소에 맡겼잖아요. 내가 찾아다 줄까요?</div><div class="tp-vi">👨 <strong>Nam:</strong> Cái đó thứ Hai mình đưa tiệm giặt rồi mà. Để anh lấy về cho em nhé?</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 괜찮아요. <strong>그냥 내가 가서 찾아올게요.</strong></div><div class="tp-vi">👩 <strong>Nữ:</strong> Không sao. Để em tự đi lấy.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 그럼 들어올 때 우편물도 좀 갖다 줘요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Vậy lúc về em mang thư từ về giúp anh.</div></div></div></div>
                         <span class="trans-title">📝 Dịch đáp án:</span>
                         <div class="opt-trans">
                             <ul>
@@ -586,20 +494,8 @@
                 <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
                 <div class="explanation-content">
                     <div class="trans-box">
-                        <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                        <div class="trans-content">
-                            👩 <strong>여자:</strong> 여보세요? 민수 씨, 옆 사무실에서 안내 책자 받으러 왔는데요.<br>
-                            👨 <strong>남자:</strong> 아, 네. 제가 밖에서 거래처 직원을 만나고 있어서요. 미안하지만 <strong>수미 씨가 상자에서 좀 꺼내서 주시겠어요?</strong><br>
-                            👩 <strong>여자:</strong> <strong>네, 그럴게요.</strong> 그런데 상자는 어디에 있어요?<br>
-                            👨 <strong>남자:</strong> 제 책상 밑에 뒀어요.<span style="display:none;"></span>
-                        </div>
-                        <span class="trans-title">📖 Dịch kịch bản:</span>
-                        <div class="trans-content">
-                            👩 <strong>Nữ:</strong> Alo? Minsu à, hiện đang có người từ văn phòng bên cạnh sang tìm anh để lấy sách hướng dẫn này.<br>
-                            👨 <strong>Nam:</strong> À vâng. Khổ nỗi hiện tôi lại đang có lịch hẹn gặp gỡ nhân viên của đối tác ở bên ngoài mất rồi. Thật phiền cô quá nhưng <strong>Sumi có thể giúp tôi lấy sách từ trong thùng giấy ra đưa cho họ được không?</strong><br>
-                            👩 <strong>Nữ:</strong> <strong>Vâng, để tôi làm cho.</strong> Thế nhưng chiếc thùng giấy đó anh đang cất ở đâu vậy?<br>
-                            👨 <strong>Nam:</strong> Tôi nhét nó ở dưới gầm bàn làm việc của tôi đấy.<span style="display:none;"></span>
-                        </div>
+                        <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 여보세요? 민수 씨, 옆 사무실에서 안내 책자 받으러 왔는데요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Alo? Minsu à, hiện đang có người từ văn phòng bên cạnh sang tìm anh để lấy sách hướng dẫn này.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 아, 네. 제가 밖에서 거래처 직원을 만나고 있어서요. 미안하지만 <strong>수미 씨가 상자에서 좀 꺼내서 주시겠어요?</strong></div><div class="tp-vi">👨 <strong>Nam:</strong> À vâng. Khổ nỗi hiện tôi lại đang có lịch hẹn gặp gỡ nhân viên của đối tác ở bên ngoài mất rồi. Thật phiền cô quá nhưng <strong>Sumi có thể giúp tôi lấy sách từ trong thùng giấy ra đưa cho họ được không?</strong></div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> <strong>네, 그럴게요.</strong> 그런데 상자는 어디에 있어요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> <strong>Vâng, để tôi làm cho.</strong> Thế nhưng chiếc thùng giấy đó anh đang cất ở đâu vậy?</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 제 책상 밑에 뒀어요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Tôi nhét nó ở dưới gầm bàn làm việc của tôi đấy.</div></div></div></div>
                         <span class="trans-title">📝 Dịch đáp án:</span>
                         <div class="opt-trans">
                             <ul>
@@ -643,20 +539,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 여보, 욕실 전등을 좀 바꿔야겠어요.<br>
-                        👨 <strong>남자:</strong> 그래요? 집에 전등 사다 놓은 거 있으면 가져와 봐요.<br>
-                        👩 <strong>여자:</strong> 잠깐만요. <strong>어디 있는지 찾아볼게요.</strong><br>
-                        👨 <strong>남자:</strong> 없으면 말해요. 내가 사러 갈게요.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ:</strong> Mình ơi, có lẽ chúng ta cần phải thay bóng đèn trong phòng tắm rồi.<br>
-                        👨 <strong>Nam:</strong> Vậy sao? Nếu trong nhà có sẵn bóng đèn mua dự trữ thì em hãy mang ra đây xem.<br>
-                        👩 <strong>Nữ:</strong> Đợi em một lát. <strong>Để em đi tìm xem nó nằm ở đâu đã.</strong><br>
-                        👨 <strong>Nam:</strong> Nếu không tìm thấy thì báo anh nhé. Anh sẽ đi mua.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 여보, 욕실 전등을 좀 바꿔야겠어요.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Mình ơi, em phải đổi bóng đèn phòng tắm.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 그래요? 집에 전등 사다 놓은 거 있으면 가져와 봐요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Vậy à? Nếu nhà có sẵn bóng đèn mua rồi thì lấy ra xem.</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 잠깐만요. <strong>어디 있는지 찾아볼게요.</strong></div><div class="tp-vi">👩 <strong>Nữ:</strong> Chờ chút. Em tìm xem nó ở đâu.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 없으면 말해요. 내가 사러 갈게요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Không có thì nói nhé. Anh đi mua.</div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -698,20 +582,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 과장님, 여기 해외 파견 근무 지원자 명단입니다. 한번 보시겠어요?<br>
-                        👨 <strong>남자:</strong> 아, 네. 이번에는 지원 현황이 어떻게 되지요?<br>
-                        👩 <strong>여자:</strong> 확인해 봤는데 생각보다 지원자가 적습니다.<br>
-                        👨 <strong>남자:</strong> 그거 큰일이군요. <strong>그럼 인사과에 연락해서 추가 지원을 받을 수 있는지 알아보세요.</strong> 전 부장님께 말씀드릴게요.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ:</strong> Thưa Trưởng phòng, đây là danh sách ứng viên cho vị trí phái cử công tác nước ngoài. Anh xem qua một chút nhé?<br>
-                        👨 <strong>Nam:</strong> À vâng. Tình hình ứng tuyển đợt này như thế nào rồi cô?<br>
-                        👩 <strong>Nữ:</strong> Tôi đã kiểm tra, số lượng người ứng tuyển ít hơn so với dự kiến ạ.<br>
-                        👨 <strong>Nam:</strong> Quả là một vấn đề lớn. <strong>Vậy cô hãy liên lạc với Phòng Nhân sự để tìm hiểu xem chúng ta có thể tiếp nhận thêm ứng viên bổ sung được không nhé.</strong> Về phần tôi, tôi sẽ báo cáo lại tình hình này cho Giám đốc.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 과장님, 여기 해외 파견 근무 지원자 명단입니다. 한번 보시겠어요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Trưởng phòng, đây là danh sách người đăng ký đi công tác nước ngoài. Anh xem thử nhé?</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 아, 네. 이번에는 지원 현황이 어떻게 되지요?</div><div class="tp-vi">👨 <strong>Nam:</strong> À vâng. Lần này tình hình đăng ký thế nào?</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 확인해 봤는데 생각보다 지원자가 적습니다.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Tôi kiểm tra thì số người đăng ký ít hơn tôi nghĩ.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 그거 큰일이군요. <strong>그럼 인사과에 연락해서 추가 지원을 받을 수 있는지 알아보세요.</strong> 전 부장님께 말씀드릴게요.</div><div class="tp-vi">👨 <strong>Nam:</strong> Vậy là to chuyện rồi. Chị liên lạc phòng nhân sự xem có nhận đăng ký thêm được không. Tôi sẽ báo giám đốc Jeon.</div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -754,20 +626,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 어제 모임에 왜 안 왔어? 연락도 없어서 궁금했잖아.<br>
-                        👨 <strong>남자:</strong> 응, 어제 가벼운 교통사고가 나서 처리하느라 시간이 오래 걸렸거든.<br>
-                        👩 <strong>여자:</strong> 정말? <strong>자동차 산 지 얼마 안 됐는데</strong> 속상하겠다. 어디 다친 데는 없고?<br>
-                        👨 <strong>남자:</strong> 응. 다행히 다친 데는 없어.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ:</strong> Hôm qua sao cậu không đến dự buổi họp mặt vậy? Không thấy cậu báo lại gì nên mọi người tò mò lắm.<br>
-                        👨 <strong>Nam:</strong> Ừ, hôm qua tớ gặp phải một vụ va chạm giao thông nhẹ nên mất khá nhiều thời gian để xử lý.<br>
-                        👩 <strong>Nữ:</strong> Thật á? <strong>Cậu mới mua ô tô cách đây chưa lâu mà</strong>, chắc là buồn lắm. Cậu có bị thương ở đâu không?<br>
-                        👨 <strong>Nam:</strong> Ừ. Rất may là tớ không bị thương ở đâu cả.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 어제 모임에 왜 안 왔어? 연락도 없어서 궁금했잖아.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Hôm qua sao cậu không đến buổi họp mặt? Không liên lạc nên tớ thắc mắc.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 응, 어제 가벼운 교통사고가 나서 처리하느라 시간이 오래 걸렸거든.</div><div class="tp-vi">👨 <strong>Nam:</strong> Ừ, hôm qua tớ bị tai nạn giao thông nhẹ nên giải quyết mất nhiều thời gian.</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 정말? <strong>자동차 산 지 얼마 안 됐는데</strong> 속상하겠다. 어디 다친 데는 없고?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Thật à? Mới mua xe chưa lâu nên chắc buồn lắm. Cậu có bị thương chỗ nào không?</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 응. 다행히 다친 데는 없어.</div><div class="tp-vi">👨 <strong>Nam:</strong> Ừ. Không, may là không bị thương.</div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -808,14 +668,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> (딩동댕) 고객님들께 쇼핑 안내드립니다. <strong>행사장에서는 청바지를 만 원에 세일하고 있습니다.</strong> 이 행사는 오늘 하루만 진행되니 고객 여러분들의 많은 관심 부탁드립니다. 또한 오늘 저희 쇼핑몰에서 5만 원 이상 구매하신 분들께는 양말을 드립니다. 영수증을 가지고 고객센터로 오십시오. 그럼 즐거운 쇼핑하시기 바랍니다. 감사합니다. (딩동댕)<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (Loa thông báo):</strong> (Bính boong) Kính thưa quý khách hàng. <strong>Hiện tại, ở khu vực sự kiện đang tiến hành chương trình giảm giá quần jeans với mức giá 10.000 won.</strong> Sự kiện khuyến mãi này chỉ diễn ra duy nhất trong ngày hôm nay, rất mong nhận được sự quan tâm từ quý vị. Bên cạnh đó, trong hôm nay, những vị khách có hóa đơn mua sắm từ 50.000 won trở lên tại trung tâm thương mại của chúng tôi sẽ được tặng kèm một đôi tất. Quý khách vui lòng mang theo biên lai đến Trung tâm chăm sóc khách hàng để nhận quà. Kính chúc quý khách có một trải nghiệm mua sắm vui vẻ. Xin cảm ơn. (Bính boong)<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">(딩동댕) 고객님들께 쇼핑 안내드립니다.</div><div class="tp-vi">Xin thông báo mua sắm đến quý khách.</div></div><div class="tp-sub"><div class="tp-ko">행사장에서는 청바지를 만 원에 세일하고 있습니다.</div><div class="tp-vi">Tại khu vực sự kiện, quần jean đang giảm giá còn 10.000 won.</div></div><div class="tp-sub"><div class="tp-ko">이 행사는 오늘 하루만 진행되니 고객 여러분들의 많은 관심 부탁드립니다.</div><div class="tp-vi">Sự kiện này chỉ diễn ra trong hôm nay, mong quý khách quan tâm.</div></div><div class="tp-sub"><div class="tp-ko">또한 오늘 저희 쇼핑몰에서 5만 원 이상 구매하신 분들께는 양말을 드립니다.</div><div class="tp-vi">Ngoài ra, khách mua từ 50.000 won trở lên tại trung tâm mua sắm hôm nay sẽ được tặng tất.</div></div><div class="tp-sub"><div class="tp-ko">영수증을 가지고 고객센터로 오십시오.</div><div class="tp-vi">Xin mang hóa đơn đến quầy chăm sóc khách hàng.</div></div><div class="tp-sub"><div class="tp-ko">그럼 즐거운 쇼핑하시기 바랍니다. 감사합니다. (딩동댕)</div><div class="tp-vi">Chúc quý khách mua sắm vui vẻ. Xin cảm ơn.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -856,14 +710,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 날씨 소식입니다. 현재 전국에 비가 내리고 제주도에는 폭우가 쏟아지고 있는데요. 이 비는 내일 아침에 대부분 그치겠고, 낮부터는 점차 맑아지겠습니다. <strong>모레 아침에는 꽃샘추위가 찾아와 전국이 일시적으로 영하의 날씨를 보이겠는데요.</strong> 외출하실 때 따뜻하게 입으시는 것이 좋겠습니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam (Bản tin):</strong> Sau đây là bản tin thời tiết. Hiện tại, mưa đang bao phủ trên phạm vi toàn quốc, đặc biệt tại khu vực đảo Jeju đang ghi nhận hiện tượng mưa lớn. Dự báo đợt mưa này sẽ tạnh phần lớn vào sáng ngày mai, và từ trưa trở đi bầu trời sẽ dần quang đãng trở lại. <strong>Tuy nhiên, vào buổi sáng ngày mốt, một đợt rét muộn (rét nàng Bân) sẽ ập đến, khiến cho nhiệt độ trên toàn quốc sẽ tạm thời sụt giảm xuống mức âm độ C.</strong> Quý vị khi ra ngoài nên chú ý trang phục ấm áp để đảm bảo sức khỏe.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">날씨 소식입니다.</div><div class="tp-vi">Tin thời tiết.</div></div><div class="tp-sub"><div class="tp-ko">현재 전국에 비가 내리고 제주도에는 폭우가 쏟아지고 있는데요.</div><div class="tp-vi">Hiện cả nước đang có mưa và Jeju mưa như trút.</div></div><div class="tp-sub"><div class="tp-ko">이 비는 내일 아침에 대부분 그치겠고, 낮부터는 점차 맑아지겠습니다.</div><div class="tp-vi">Mưa này sẽ tạnh phần lớn vào sáng mai và từ trưa dần quang đãng.</div></div><div class="tp-sub"><div class="tp-ko">모레 아침에는 꽃샘추위가 찾아와 전국이 일시적으로 영하의 날씨를 보이겠는데요.</div><div class="tp-vi">Sáng ngày kia có đợt rét nàng Bân nên cả nước tạm thời có nhiệt độ dưới 0.</div></div><div class="tp-sub"><div class="tp-ko">외출하실 때 따뜻하게 입으시는 것이 좋겠습니다.</div><div class="tp-vi">Khi ra ngoài nên mặc ấm.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -905,16 +753,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> <strong>국내 배구 선수로는 처음으로 해외 무대에 진출한 김미경 선수</strong> 나와 계시는데요. 지난 1년 어떠셨는지 말씀 좀 해 주시죠.<br>
-                        👩 <strong>여자:</strong> 처음에 말이 잘 안 통해서 힘들었는데요. 팀 동료들이 잘 챙겨 줘서 금방 적응할 수 있었습니다. 초반에 다리 부상으로 한 달간 경기에 못 나갔을 때 많이 답답했는데요. 복귀 후에는 팀이 우승하는 데 조금이나마 힘이 된 것 같아 기뻤습니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam (MC):</strong> Đang có mặt tại trường quay cùng chúng ta lúc này là <strong>vận động viên Kim Mi-kyung - cầu thủ bóng chuyền quốc nội đầu tiên xuất ngoại thi đấu tại các giải đấu quốc tế.</strong> Xin chị hãy chia sẻ đôi chút về những trải nghiệm trong 1 năm thi đấu vừa qua được không ạ?<br>
-                        👩 <strong>Nữ (Vận động viên):</strong> Thú thật thì khoảng thời gian đầu, do rào cản ngôn ngữ nên tôi đã gặp khá nhiều khó khăn. Rất may là các đồng đội trong câu lạc bộ đã quan tâm hỗ trợ vô cùng nhiệt tình nên tôi đã có thể thích nghi một cách nhanh chóng. Vào giai đoạn đầu mùa giải, khi phải ngồi ngoài sân cỏ suốt 1 tháng do chấn thương ở chân, tôi đã cảm thấy vô cùng bế tắc. Tuy nhiên, tôi rất tự hào vì sau khi bình phục, bản thân tôi cũng đã đóng góp một phần công sức giúp đội bóng giành được chức vô địch.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko"><strong>국내 배구 선수로는 처음으로 해외 무대에 진출한 김미경 선수</strong> 나와 계시는데요.</div><div class="tp-vi">Có mặt tại đây là vận động viên Kim Mi-kyung, người đầu tiên của bóng chuyền Hàn Quốc vươn ra sân khấu nước ngoài.</div></div><div class="tp-sub"><div class="tp-ko">지난 1년 어떠셨는지 말씀 좀 해 주시죠.</div><div class="tp-vi">Xin chị cho biết một năm qua thế nào.</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">처음에 말이 잘 안 통해서 힘들었는데요. 팀 동료들이 잘 챙겨 줘서 금방 적응할 수 있었습니다.</div><div class="tp-vi">Ban đầu khó giao tiếp nên vất vả nhưng được mọi người chăm sóc nên tôi thích nghi nhanh.</div></div><div class="tp-sub"><div class="tp-ko">초반에 다리 부상으로 한 달간 경기에 못 나갔을 때 많이 답답했는데요.</div><div class="tp-vi">Đầu mùa tôi bị thương ở chân nên một tháng không ra sân, lúc đó rất bực bội.</div></div><div class="tp-sub"><div class="tp-ko">복귀 후에는 팀이 우승하는 데 조금이나마 힘이 된 것 같아 기뻤습니다.</div><div class="tp-vi">Sau khi trở lại, tôi vui vì mình góp được chút sức để đội vô địch.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -958,18 +798,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 내 친구 민수 알지? 다음 달에 결혼하는데 가족들하고 친한 친구들 몇 명만 부른다고 하더라고. <strong>결혼식은 사람들을 많이 초대하는 게 좋은 거 아냐?</strong><br>
-                        👩 <strong>여자:</strong> 아니. 정말 가까운 사람들만 초대하는 거, 나는 좋은 것 같은데. 비용 부담도 적을 거고, 요즘 그런 작은 결혼식이 유행이거든.<br>
-                        👨 <strong>남자:</strong> <strong>그래도 평생에 한 번뿐인 결혼식인데 너무 작게 하면 서운할 것 같아.</strong><span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam:</strong> Cậu biết Minsu bạn tớ chứ? Nghe bảo tháng sau cậu ấy kết hôn nhưng chỉ dự định mời gia đình và một vài người bạn thân thiết thôi. <strong>Tớ cho rằng đám cưới thì phải mời thật nhiều khách khứa đến dự thì mới tốt chứ nhỉ?</strong><br>
-                        👩 <strong>Nữ:</strong> Tớ thì lại không nghĩ vậy. Việc tổ chức ấm cúng chỉ mời những người thực sự thân thiết tớ lại thấy rất hay. Vừa giảm thiểu được gánh nặng chi phí, mà dạo này xu hướng tổ chức đám cưới quy mô nhỏ cũng đang rất thịnh hành nữa.<br>
-                        👨 <strong>Nam:</strong> <strong>Dẫu biết là vậy, nhưng cả đời người mới có một lần kết hôn, nếu tổ chức với quy mô quá nhỏ tớ e là sẽ cảm thấy hụt hẫng và buồn tẻ lắm.</strong><span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">내 친구 민수 알지? 다음 달에 결혼하는데 가족들하고 친한 친구들 몇 명만 부른다고 하더라고.</div><div class="tp-vi">Cậu biết Min-su bạn mình chứ? Tháng sau cậu ấy cưới, nghe nói chỉ mời gia đình và vài người bạn thân.</div></div><div class="tp-sub"><div class="tp-ko">결혼식은 사람들을 많이 초대하는 게 좋은 거 아냐?</div><div class="tp-vi">Đám cưới mời nhiều người thì tốt hơn chứ?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">아니. 정말 가까운 사람들만 초대하는 거, 나는 좋은 것 같은데. 비용 부담도 적을 거고,</div><div class="tp-vi">Không, tớ thấy chỉ mời những người thật sự thân cũng tốt. Chi phí cũng đỡ gánh nặng.</div></div><div class="tp-sub"><div class="tp-ko">요즘 그런 작은 결혼식이 유행이거든.</div><div class="tp-vi">Dạo này đám cưới nhỏ như vậy đang thịnh hành.</div></div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> <strong>그래도 평생에 한 번뿐인 결혼식인데 너무 작게 하면 서운할 것 같아.</strong></div><div class="tp-vi">👨 <strong>Nam:</strong> Nhưng đám cưới chỉ có một lần trong đời, làm quá nhỏ tớ nghĩ sẽ tiếc.</div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1011,18 +841,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 수미 씨, 내일 신제품 발표 자료는 다 만들었지요?<br>
-                        👩 <strong>여자:</strong> 네, 여기 있습니다. 지난번에 말씀해 주신 부분 보충해서 준비했습니다. 과장님께서 먼저 한번 봐 주시겠어요?<br>
-                        👨 <strong>남자:</strong> 음, 내용이 너무 길고 복잡하네요. <strong>제품의 특징을 짧지만 명확하게 소개해야 소비자들이 제품을 잘 이해할 수 있어요.</strong><span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam:</strong> Su-mi à, tài liệu dùng cho buổi thuyết trình ra mắt sản phẩm mới vào ngày mai cô đã soạn thảo xong xuôi hết rồi chứ?<br>
-                        👩 <strong>Nữ:</strong> Vâng thưa Trưởng phòng, tài liệu đây ạ. Tôi đã cẩn thận chèn thêm và bổ sung đầy đủ những nội dung mà anh đã góp ý vào lần trước. Phiền Trưởng phòng xem xét qua giúp tôi trước một lượt nhé?<br>
-                        👨 <strong>Nam:</strong> Ừm, nội dung của bản tài liệu này có phần hơi dài và phức tạp quá. <strong>Khi giới thiệu về các đặc tính của sản phẩm, chúng ta bắt buộc phải trình bày một cách thật ngắn gọn nhưng phải rõ ràng, có như vậy thì người tiêu dùng mới có thể tiếp thu và hiểu rõ về sản phẩm được.</strong><span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 수미 씨, 내일 신제품 발표 자료는 다 만들었지요?</div><div class="tp-vi">👨 <strong>Nam:</strong> Su-mi, tài liệu giới thiệu sản phẩm mới ngày mai chị làm xong chưa?</div></div><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">네, 여기 있습니다. 지난번에 말씀해 주신 부분 보충해서 준비했습니다.</div><div class="tp-vi">Vâng, đây ạ. Tôi đã bổ sung phần trưởng phòng nói lần trước.</div></div><div class="tp-sub"><div class="tp-ko">과장님께서 먼저 한번 봐 주시겠어요?</div><div class="tp-vi">Trưởng phòng xem trước giúp tôi được không?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">음, 내용이 너무 길고 복잡하네요.</div><div class="tp-vi">Ừm, nội dung dài và phức tạp quá.</div></div><div class="tp-sub"><div class="tp-ko">제품의 특징을 짧지만 명확하게 소개해야 소비자들이 제품을 잘 이해할 수 있어요.</div><div class="tp-vi">Phải giới thiệu đặc điểm sản phẩm ngắn gọn nhưng rõ ràng thì người tiêu dùng mới hiểu rõ sản phẩm.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1063,20 +883,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 어, 이 빵 지금 할인하네. 7개 묶어서 만 원밖에 안 하잖아. 우리도 사자.<br>
-                        👨 <strong>남자:</strong> 글쎄, 나는 마트에서 이렇게 파는 게 정말 싼 건지 잘 모르겠어.<br>
-                        👩 <strong>여자:</strong> 왜? 한 개씩 사면 비싼데 이럴 때 사면 싸게 살 수 있잖아.<br>
-                        👨 <strong>남자:</strong> 지난번에도 묶음으로 샀다가 다 못 먹고 반이나 버렸잖아. <strong>그냥 먹고 싶을 때 조금씩 사서 먹는 게 오히려 돈을 아끼는 거라고.</strong><span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ:</strong> Ái chà, loại bánh mì này hiện đang được giảm giá này anh. Họ đóng gói chung 7 cái mà giá chỉ có 10.000 won thôi. Nhà mình cũng mua đi anh.<br>
-                        👨 <strong>Nam:</strong> Chà, anh thì lại cảm thấy nghi ngờ không biết phương thức bán hàng theo lốc này của siêu thị có thực sự là rẻ hay không nữa.<br>
-                        👩 <strong>Nữ:</strong> Tại sao lại không? Nếu mua lẻ từng cái thì sẽ rất đắt, nhân lúc họ đang khuyến mãi thế này thì chúng ta có thể mua được với giá hời mà.<br>
-                        👨 <strong>Nam:</strong> Em quên mất bài học đợt trước chúng ta cũng hám rẻ mua cả một gói to, rồi cuối cùng ăn không kịp dẫn đến việc phải vứt bỏ đi cả một nửa hay sao. <strong>Anh cho rằng, cứ khi nào có nhu cầu thì mới đi mua một lượng nhỏ về dùng, đó mới thực sự là bài toán tiết kiệm tiền khôn ngoan nhất.</strong><span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 어, 이 빵 지금 할인하네. 7개 묶어서 만 원밖에 안 하잖아. 우리도 사자.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Ồ, bánh mì này đang giảm giá. Gói 7 cái chỉ 10.000 won. Mình mua đi.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 글쎄, 나는 마트에서 이렇게 파는 게 정말 싼 건지 잘 모르겠어.</div><div class="tp-vi">👨 <strong>Nam:</strong> Tớ không chắc bán kiểu này ở siêu thị có thật sự rẻ không.</div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 왜? 한 개씩 사면 비싼데 이럴 때 사면 싸게 살 수 있잖아.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Sao? Mua từng cái thì đắt, mua lúc này thì được giá rẻ mà.</div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">지난번에도 묶음으로 샀다가 다 못 먹고 반이나 버렸잖아.</div><div class="tp-vi">Lần trước cũng mua gói rồi ăn không hết, vứt mất một nửa còn gì.</div></div><div class="tp-sub"><div class="tp-ko">그냥 먹고 싶을 때 조금씩 사서 먹는 게 오히려 돈을 아끼는 거라고.</div><div class="tp-vi">Cứ mua ít một khi muốn ăn mới thật là tiết kiệm tiền.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1118,16 +926,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 이번 정규 앨범의 곡들 중 <strong>악기 없이 목소리만으로 노래한 곡</strong>들이 주목을 받고 있는데요. 이렇게 만드신 특별한 이유가 있나요?<br>
-                        👨 <strong>남자:</strong> 다양한 악기도 좋지만 <strong>저는 가수가 가진 목소리가 최고의 악기라고 생각합니다.</strong> 저희 4명만 모이면 악기가 없어도 말씀하신 곡들을 언제 어디서나 사람들에게 들려 줄 수 있는데요. <strong>저는 이렇게 가수들의 목소리만으로도 아름다운 음악을 만들 수 있다고 생각합니다.</strong><span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (MC):</strong> Thưa anh, trong số các ca khúc thuộc album chính thức lần này, <strong>những nhạc phẩm được thể hiện hoàn toàn bằng giọng hát mộc mà không sử dụng bất kỳ nhạc cụ đệm nào</strong> hiện đang thu hút được sự chú ý rất lớn từ công chúng. Không biết có nguyên do đặc biệt nào đằng sau quyết định theo đuổi phong cách âm nhạc này không ạ?<br>
-                        👨 <strong>Nam (Ca sĩ):</strong> Tôi thừa nhận rằng việc kết hợp các loại nhạc cụ đa dạng cũng mang lại những trải nghiệm tuyệt vời, thế nhưng đối với cá nhân tôi, <strong>tôi luôn tâm niệm rằng chất giọng thiên phú của người ca sĩ mới chính là loại nhạc cụ vĩ đại nhất.</strong> Chỉ cần 4 thành viên chúng tôi tụ họp lại, thì dẫu không có sự hỗ trợ của nhạc cụ, chúng tôi vẫn hoàn toàn có thể tự tin truyền tải những giai điệu đó đến với khán giả ở bất kỳ đâu và bất cứ lúc nào. <strong>Tôi có một niềm tin mãnh liệt rằng, chỉ cần sự hòa quyện của những thanh âm phát ra từ giọng hát của ca sĩ thôi cũng đã đủ để có thể kiến tạo nên một tác phẩm âm nhạc tuyệt đẹp rồi.</strong><span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">이번 정규 앨범의 곡들 중 <strong>악기 없이 목소리만으로 노래한 곡</strong>들이 주목을 받고 있는데요.</div><div class="tp-vi">Trong các bài của album chính thức thứ hai, những bài chỉ hát bằng giọng không dùng nhạc cụ đang được chú ý.</div></div><div class="tp-sub"><div class="tp-ko">이렇게 만드신 특별한 이유가 있나요?</div><div class="tp-vi">Có lý do đặc biệt nào khi làm như vậy không?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">다양한 악기도 좋지만 <strong>저는 가수가 가진 목소리가 최고의 악기라고 생각합니다.</strong></div><div class="tp-vi">Nhạc cụ đa dạng cũng tốt nhưng tôi cho rằng giọng hát của ca sĩ là nhạc cụ tuyệt vời nhất.</div></div><div class="tp-sub"><div class="tp-ko">저희 4명만 모이면 악기가 없어도 말씀하신 곡들을 언제 어디서나 사람들에게 들려 줄 수 있는데요.</div><div class="tp-vi">Chỉ cần bốn người chúng tôi tụ lại thì dù không có nhạc cụ cũng có thể cho mọi người nghe những bài đó ở mọi nơi, mọi lúc.</div></div><div class="tp-sub"><div class="tp-ko">저는 이렇게 가수들의 목소리만으로도 아름다운 음악을 만들 수 있다고 생각합니다.</div><div class="tp-vi">Tôi nghĩ chỉ bằng giọng hát của các ca sĩ cũng tạo ra được âm nhạc tuyệt đẹp.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1151,9 +951,7 @@
             </div>
         </div>
     </div>
-</div>
 
-<div class="header-wrapper">
     <div class="instruction">※ [21~22] 다음을 듣고 물음에 답하십시오.</div>
 
     <!-- CÂU 21 -->
@@ -1172,20 +970,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 김 선생님, 올해 학교 홍보 용품은 뭐가 좋을까요? 작년처럼 우리 학교 이름이 들어간 수첩으로 할까요?<br>
-                        👨 <strong>남자:</strong> 글쎄요. 수첩은 학생들이 잘 사용하지 않아서 학교 홍보에 효과가 없는 것 같아요. 작년에 학생들 반응도 별로였고요. <strong>이번에는 우산이 어떨까요? 우산은 자주 사용하는 거니까 우산에 학교 이름을 새기면 학교를 알리는 데 좋을 거예요.</strong><br>
-                        👩 <strong>여자:</strong> 네, 알겠습니다. 그런데 무슨 색깔로 하는 게 좋을까요?<br>
-                        👨 <strong>남자:</strong> 글쎄요. 그건 다음에 다른 선생님들과 같이 결정하도록 하죠.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ:</strong> Thầy Kim, vật phẩm quảng bá của trường chúng ta năm nay nên chọn loại nào thì phù hợp nhỉ? Chúng ta có nên tiếp tục làm sổ tay có in tên trường giống như năm ngoái không?<br>
-                        👨 <strong>Nam:</strong> Tôi không cho là như vậy. Học sinh thường rất ít khi sử dụng sổ tay, do đó nó dường như không mang lại hiệu quả trong việc quảng bá hình ảnh của trường. Phản ứng của học sinh vào năm ngoái cũng không mấy khả quan. <strong>Lần này chúng ta chuyển sang dùng ô (dù) thì sao? Vì ô là vật dụng được sử dụng thường xuyên, nên nếu khắc tên trường lên ô, điều đó sẽ rất hữu ích trong việc đưa hình ảnh của trường tiếp cận rộng rãi hơn.</strong><br>
-                        👩 <strong>Nữ:</strong> Vâng, tôi hiểu rồi. Nhưng chúng ta nên chọn màu sắc nào thì tốt nhất ạ?<br>
-                        👨 <strong>Nam:</strong> Vấn đề này có lẽ chúng ta nên thảo luận và quyết định cùng với các giáo viên khác vào dịp sau.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">김 선생님, 올해 학교 홍보 용품은 뭐가 좋을까요? 작년처럼 우리 학교 이름이 들어간 수첩으로 할까요?</div><div class="tp-vi">Thầy Kim, năm nay vật phẩm quảng bá của trường nên chọn gì? Làm sổ tay in tên trường như năm ngoái nhé?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">글쎄요. 수첩은 학생들이 잘 사용하지 않아서 학교 홍보에 효과가 없는 것 같아요.</div><div class="tp-vi">Ừm. Học sinh ít dùng sổ tay nên có vẻ không hiệu quả cho quảng bá trường.</div></div><div class="tp-sub"><div class="tp-ko">작년에 학생들 반응도 별로였고요.</div><div class="tp-vi">Năm ngoái phản ứng của học sinh cũng không mấy tốt.</div></div><div class="tp-sub"><div class="tp-ko">이번에는 우산이 어떨까요? 우산은 자주 사용하는 거니까 우산에 학교 이름을 새기면 학교를 알리는 데 좋을 거예요.</div><div class="tp-vi">Lần này làm ô thì sao? Ô dùng thường xuyên nên in tên trường lên ô sẽ tốt cho việc quảng bá trường.</div></div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 네, 알겠습니다. 그런데 무슨 색깔로 하는 게 좋을까요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Vâng, tôi hiểu rồi. Nhưng nên chọn màu gì?</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 글쎄요. 그건 다음에 다른 선생님들과 같이 결정하도록 하죠.</div><div class="tp-vi">👨 <strong>Nam:</strong> Ừm. Việc đó để lần sau quyết định cùng các thầy cô khác.</div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1268,20 +1054,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 여보세요. 어린이박물관이죠? 오늘 2시 표 예매했는데요. <strong>혹시 일찍 도착하면 1시에도 들어갈 수 있는지 해서요.</strong><br>
-                        👩 <strong>여자:</strong> 네, 안녕하세요? 그러시면 입구에서 2시 관람권은 환불 받으시고 1시 관람권을 새로 사시면 됩니다.<br>
-                        👨 <strong>남자:</strong> 네, 알겠습니다. <strong>그런데 혹시 박물관 안에 식사가 가능한 곳이 있나요?</strong><br>
-                        👩 <strong>여자:</strong> 따로 식당은 마련되어 있지 않습니다. 대신 3층에 가족 쉼터가 있는데요. 거기에서 준비해 오신 음식을 드실 수 있습니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam:</strong> Xin chào, đây là Bảo tàng Trẻ em đúng không ạ? Tôi đã đặt trước vé tham quan lúc 2 giờ chiều nay. <strong>Tôi gọi đến là để hỏi xem nếu tôi đến sớm hơn thì có thể vào cửa lúc 1 giờ được không ạ.</strong><br>
-                        👩 <strong>Nữ:</strong> Vâng, xin chào quý khách. Nếu vậy, quý khách vui lòng tiến hành hoàn trả vé 2 giờ tại khu vực lối vào và mua vé mới cho khung giờ 1 giờ là được ạ.<br>
-                        👨 <strong>Nam:</strong> Vâng, tôi đã hiểu. <strong>Vậy xin hỏi thêm, bên trong bảo tàng có khu vực nào cho phép dùng bữa không ạ?</strong><br>
-                        👩 <strong>Nữ:</strong> Chúng tôi không bố trí khu vực nhà hàng riêng biệt. Tuy nhiên, thay vào đó có một khu vực nghỉ ngơi dành cho gia đình nằm ở tầng 3. Quý khách có thể mang theo đồ ăn đã chuẩn bị sẵn và dùng bữa tại đó ạ.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">여보세요. 어린이박물관이죠? 오늘 2시 표 예매했는데요.</div><div class="tp-vi">A lô? Có phải bảo tàng thiếu nhi không ạ? Tôi đã đặt vé 2 giờ hôm nay.</div></div><div class="tp-sub"><div class="tp-ko">혹시 일찍 도착하면 1시에도 들어갈 수 있는지 해서요.</div><div class="tp-vi">Nếu tôi đến sớm thì vào lúc 1 giờ được không ạ?</div></div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 네, 안녕하세요? 그러시면 입구에서 2시 관람권은 환불 받으시고 1시 관람권을 새로 사시면 됩니다.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Vâng, xin chào. Vậy ở cửa ra vào chị hoàn lại vé 2 giờ rồi mua vé 1 giờ mới là được.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 네, 알겠습니다. <strong>그런데 혹시 박물관 안에 식사가 가능한 곳이 있나요?</strong></div><div class="tp-vi">👨 <strong>Nam:</strong> Vâng, tôi hiểu. Mà trong bảo tàng có chỗ nào ăn uống được không?</div></div><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">따로 식당은 마련되어 있지 않습니다.</div><div class="tp-vi">Chúng tôi không có nhà ăn riêng.</div></div><div class="tp-sub"><div class="tp-ko">대신 3층에 가족 쉼터가 있는데요. 거기에서 준비해 오신 음식을 드실 수 있습니다.</div><div class="tp-vi">Thay vào đó tầng 3 có phòng nghỉ gia đình, chị có thể ăn đồ mang theo ở đó.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1365,16 +1139,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 사장님께서는 어려운 이웃을 돕고 가난한 학생들을 지원하는 등 훌륭한 일을 많이 하고 계시는데요. 최근에는 '시민 영웅상'을 만드셨다고 들었습니다. 그게 어떤 상인가요?<br>
-                        👨 <strong>남자:</strong> 네, 우리 주변에는 알려지지 않았지만 사회에 모범이 되는 분들이 있는데요. 그런 분들을 찾아서 상을 드리는 것입니다. 수상자가 원하지 않으면 시상식은 언론에 공개하지 않고 조용하게 진행합니다. 그동안 총 31명의 시민 영웅을 찾아 상장과 상금을 드렸는데요. 상금을 이웃을 위해 다시 기부하는 분도 계셨습니다. 또 화재 현장에서 아이를 구조한 대학생 수상자도 있었는데 졸업 후에 저희가 채용하기도 했습니다. <strong>이렇게 사회로부터 받은 이익을 다시 사회로 돌려주는 것이 기업의 책임이라고 생각합니다.</strong><span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ:</strong> Thưa Giám đốc, được biết ông vẫn luôn đóng góp tích cực vào các hoạt động thiện nguyện mang ý nghĩa cao cả như hỗ trợ những hoàn cảnh khó khăn hay tiếp sức cho các học sinh nghèo. Gần đây, tôi có nghe thông tin ông vừa sáng lập ra một hạng mục mang tên 'Giải thưởng Anh hùng Công dân'. Xin ông chia sẻ cụ thể hơn về bản chất của giải thưởng này được không ạ?<br>
-                        👨 <strong>Nam:</strong> Vâng. Xung quanh chúng ta vẫn luôn tồn tại những cá nhân thầm lặng cống hiến, trở thành những tấm gương sáng mực thước cho xã hội. Giải thưởng này được lập ra nhằm mục đích tìm kiếm và vinh danh những cá nhân xuất chúng đó. Dựa trên nguyện vọng tôn trọng sự riêng tư của người nhận giải, chúng tôi có thể tiến hành buổi lễ một cách khép kín, không phô trương trước truyền thông. Tính đến nay, chúng tôi đã vinh dự trao tặng bằng khen và tiền thưởng cho tổng cộng 31 vị Anh hùng Công dân. Trong số đó, có những vị đã dùng chính số tiền thưởng này để tái quyên góp cho cộng đồng. Điển hình như trường hợp một sinh viên đại học đã dũng cảm cứu sống một em nhỏ khỏi đám cháy, chúng tôi đã đặc cách tuyển dụng em ấy vào làm việc sau khi tốt nghiệp. <strong>Tôi luôn tâm niệm một triết lý sâu sắc rằng, việc hoàn trả lại những giá trị lợi ích đã thu nhận được từ xã hội về lại cho chính xã hội, đó mới là trách nhiệm và nghĩa vụ tối thượng của một doanh nghiệp.</strong><span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">사장님께서는 어려운 이웃을 돕고 가난한 학생들을 지원하는 등 훌륭한 일을 많이 하고 계시는데요.</div><div class="tp-vi">Ông chủ đang làm nhiều việc tốt như giúp đỡ hàng xóm khó khăn và hỗ trợ học sinh nghèo.</div></div><div class="tp-sub"><div class="tp-ko">최근에는 '시민 영웅상'을 만드셨다고 들었습니다. 그게 어떤 상인가요?</div><div class="tp-vi">Gần đây nghe nói ông lập ra giải thưởng Anh hùng công dân. Đó là giải gì vậy?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">네, 우리 주변에는 알려지지 않았지만 사회에 모범이 되는 분들이 있는데요. 그런 분들을 찾아서 상을 드리는 것입니다.</div><div class="tp-vi">Vâng, quanh ta có những người không được biết đến nhưng là tấm gương cho xã hội. Chúng tôi tìm họ và trao giải.</div></div><div class="tp-sub"><div class="tp-ko">수상자가 원하지 않으면 시상식은 언론에 공개하지 않고 조용하게 진행합니다.</div><div class="tp-vi">Nếu người nhận giải không muốn thì lễ trao giải không công khai với báo chí mà tổ chức lặng lẽ.</div></div><div class="tp-sub"><div class="tp-ko">그동안 총 31명의 시민 영웅을 찾아 상장과 상금을 드렸는데요.</div><div class="tp-vi">Đến nay chúng tôi đã tìm được 31 anh hùng công dân và trao bằng khen, tiền thưởng.</div></div><div class="tp-sub"><div class="tp-ko">상금을 이웃을 위해 다시 기부하는 분도 계셨습니다.</div><div class="tp-vi">Cũng có người lại quyên tiền thưởng cho hàng xóm.</div></div><div class="tp-sub"><div class="tp-ko">또 화재 현장에서 아이를 구조한 대학생 수상자도 있었는데 졸업 후에 저희가 채용하기도 했습니다.</div><div class="tp-vi">Còn có sinh viên nhận giải vì cứu một đứa trẻ ở hiện trường hỏa hoạn, sau khi tốt nghiệp chúng tôi đã tuyển dụng.</div></div><div class="tp-sub"><div class="tp-ko">이렇게 사회로부터 받은 이익을 다시 사회로 돌려주는 것이 기업의 책임이라고 생각합니다.</div><div class="tp-vi">Tôi nghĩ trách nhiệm của doanh nghiệp là trả lại cho xã hội lợi ích đã nhận từ xã hội như vậy.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1458,22 +1224,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 뉴스를 보니까 정부에서 다음 달 6일을 임시 공휴일로 지정했다던데.<br>
-                        👩 <strong>여자:</strong> 그래? 5일하고 7일이 쉬는 날이라서 그런 모양이구나. 그날 쉬는 사람들은 좋겠다. 지난번 임시 공휴일에도 놀러 가는 사람이 많았대.<br>
-                        👨 <strong>남자:</strong> 우리 회사도 쉬면 좋을 텐데. <strong>임시 공휴일에는 우리도 쉬어야 하는 거 아냐?</strong><br>
-                        👩 <strong>여자:</strong> 맞아. 그날 회사에 나와야 하는데 아이 유치원이 쉬니까 당장 아이 맡길 데를 알아봐야 해.<br>
-                        👨 <strong>남자:</strong> <strong>우리처럼 못 쉬는 사람한테는 임시 공휴일이 별 소용이 없는 것 같아.</strong><span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam:</strong> Tôi vừa theo dõi trên bản tin tức, nghe nói chính phủ đã chính thức ấn định ngày mùng 6 tháng sau là ngày nghỉ lễ tạm thời (kỳ nghỉ bổ sung) đấy.<br>
-                        👩 <strong>Nữ:</strong> Sự thật là vậy sao? Chắc là do ngày mùng 5 và mùng 7 vốn đã là ngày nghỉ lễ rồi nên họ mới sắp xếp chèn thêm vào giữa như vậy. Những ai được hưởng chế độ nghỉ vào ngày đó chắc hẳn sẽ sung sướng lắm. Nghe đồn vào đợt nghỉ lễ bổ sung lần trước, số lượng người đổ xô đi du lịch cũng tăng đột biến.<br>
-                        👨 <strong>Nam:</strong> Giá như công ty của chúng ta cũng áp dụng chính sách nghỉ phép thì tuyệt biết mấy. <strong>Đã gọi là ngày nghỉ lễ bổ sung do nhà nước quy định thì những người lao động như chúng ta cũng phải được quyền nghỉ ngơi chứ nhỉ?</strong><br>
-                        👩 <strong>Nữ:</strong> Anh nói hoàn toàn chính xác. Ngày hôm đó tôi vẫn bắt buộc phải đi làm bình thường, trong khi trường mẫu giáo của con tôi lại đóng cửa nghỉ lễ, dẫn đến tình cảnh hiện tại tôi phải cuống cuồng tìm chỗ gửi trẻ đây.<br>
-                        👨 <strong>Nam:</strong> <strong>Tôi cảm thấy đối với những người lao động vẫn phải cày cuốc đi làm như chúng ta, thì cái gọi là 'ngày nghỉ lễ tạm thời' này dường như chẳng mang lại bất kỳ một giá trị ý nghĩa hay lợi ích thiết thực nào cả.</strong><span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 뉴스를 보니까 정부에서 다음 달 6일을 임시 공휴일로 지정했다던데.</div><div class="tp-vi">👨 <strong>Nam:</strong> Xem tin tức thấy chính phủ chỉ định ngày 6 tháng sau là ngày nghỉ lễ tạm thời.</div></div><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">그래? 5일하고 7일이 쉬는 날이라서 그런 모양이구나.</div><div class="tp-vi">Thế à? Chắc vì ngày 5 và 7 là ngày nghỉ.</div></div><div class="tp-sub"><div class="tp-ko">그날 쉬는 사람들은 좋겠다. 지난번 임시 공휴일에도 놀러 가는 사람이 많았대.</div><div class="tp-vi">Người được nghỉ hôm đó thích thật. Nghe nói lần nghỉ lễ tạm thời trước cũng nhiều người đi chơi.</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">우리 회사도 쉬면 좋을 텐데.</div><div class="tp-vi">Giá mà công ty mình cũng nghỉ.</div></div><div class="tp-sub"><div class="tp-ko">임시 공휴일에는 우리도 쉬어야 하는 거 아냐?</div><div class="tp-vi">Ngày nghỉ lễ tạm thời thì mình cũng phải được nghỉ chứ?</div></div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 맞아. 그날 회사에 나와야 하는데 아이 유치원이 쉬니까 당장 아이 맡길 데를 알아봐야 해.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Đúng. Hôm đó phải đi làm mà trường mầm non của con nghỉ nên phải tìm ngay chỗ gửi con.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> <strong>우리처럼 못 쉬는 사람한테는 임시 공휴일이 별 소용이 없는 것 같아.</strong></div><div class="tp-vi">👨 <strong>Nam:</strong> Với người không được nghỉ như chúng ta, ngày nghỉ lễ tạm thời có vẻ chẳng có ích gì.</div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1557,20 +1309,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 정원의 꽃들이 참 예쁘네요. 선생님은 여기에서 어떤 일을 하시나요?<br>
-                        👨 <strong>남자:</strong> 이곳은 제가 작년부터 <strong>환자들에게 정원 가꾸기를 가르치고 있는 곳</strong>인데요. 저는 약을 사용하지 않고 <strong>식물을 이용해 그분들의 몸과 마음의 회복을 돕는 활동</strong>을 하고 있어요. 식물을 재배하면서 자연스럽게 <strong>치료 효과</strong>를 얻게 하는 거죠.<br>
-                        👩 <strong>여자:</strong> 구체적으로 어떤 활동을 통해서 치료가 이루어지나요?<br>
-                        👨 <strong>남자:</strong> 정원 가꾸기, 식물 재배하기, 꽃을 이용한 작품 만들기 등의 활동이 대표적인데요. 이런 크고 작은 신체 활동은 운동 능력을 향상시킬 수 있어요. 또한 <strong>식물의 향기를 맡으면서 느끼는 기쁨을 치료에 이용하는 것이죠.</strong> 정원에서 함께 재배한 식물을 판매함으로써 경제적으로 어려움을 겪고 있는 환자들에게 작은 도움도 드리고 있고요.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (Phóng viên):</strong> Những khóm hoa trong khu vườn này thực sự được chăm chút rất rực rỡ và lộng lẫy. Xin hỏi thầy đảm nhận công việc mang tính chuyên môn gì tại cơ sở này ạ?<br>
-                        👨 <strong>Nam (Chuyên gia):</strong> Bắt đầu từ năm ngoái, tôi đã <strong>sử dụng khuôn viên này làm địa điểm để hướng dẫn bệnh nhân các kỹ năng làm vườn liệu pháp.</strong> Thay vì phụ thuộc vào các loại thuốc hóa học thông thường, phương pháp của tôi tập trung vào việc <strong>khai thác năng lượng từ thực vật nhằm xúc tác và hỗ trợ quá trình phục hồi các thương tổn về cả thể chất lẫn tinh thần của bệnh nhân.</strong> Thông qua các hoạt động tương tác vật lý như trồng trọt và chăm sóc cây cối, chúng tôi hướng tới việc giúp bệnh nhân đạt được <strong>hiệu quả trị liệu</strong> một cách thuận tự nhiên nhất.<br>
-                        👩 <strong>Nữ:</strong> Thầy có thể cung cấp thêm thông tin chi tiết về những hình thức hoạt động cụ thể nào được tích hợp trong phác đồ trị liệu này không ạ?<br>
-                        👨 <strong>Nam:</strong> Các hoạt động nòng cốt thường bao gồm: chăm sóc bảo dưỡng sân vườn, kỹ thuật gieo trồng cây xanh, và nghệ thuật cắm hoa tạo hình tác phẩm. Những chuỗi vận động thể chất từ vi mô đến vĩ mô này đóng vai trò quan trọng trong việc phục hồi và nâng cao năng lực vận động của người bệnh. Hơn thế nữa, <strong>chúng tôi còn ứng dụng liệu pháp mùi hương, biến sự thư thái khi tiếp xúc với hương thơm tự nhiên của thực vật thành một công cụ trị liệu tâm lý.</strong> Bên cạnh các giá trị về mặt y khoa, thông qua việc thương mại hóa những sản phẩm cây trồng do chính tay bệnh nhân vun xới, chúng tôi còn hướng tới mục tiêu cung cấp một khoản trợ cấp tài chính nhỏ để hỗ trợ những cá nhân đang phải đối mặt với hoàn cảnh kinh tế khó khăn.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 정원의 꽃들이 참 예쁘네요. 선생님은 여기에서 어떤 일을 하시나요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Hoa trong vườn đẹp thật. Cô làm công việc gì ở đây?</div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">이곳은 제가 작년부터 <strong>환자들에게 정원 가꾸기를 가르치고 있는 곳</strong>인데요.</div><div class="tp-vi">Đây là nơi từ năm ngoái tôi dạy bệnh nhân làm vườn.</div></div><div class="tp-sub"><div class="tp-ko">저는 약을 사용하지 않고 <strong>식물을 이용해 그분들의 몸과 마음의 회복을 돕는 활동</strong>을 하고 있어요.</div><div class="tp-vi">Tôi không dùng thuốc mà dùng thực vật để giúp họ hồi phục cả thể chất lẫn tinh thần.</div></div><div class="tp-sub"><div class="tp-ko">식물을 재배하면서 자연스럽게 <strong>치료 효과</strong>를 얻게 하는 거죠.</div><div class="tp-vi">Qua việc trồng cây, họ tự nhiên đạt hiệu quả điều trị.</div></div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 구체적으로 어떤 활동을 통해서 치료가 이루어지나요?</div><div class="tp-vi">👩 <strong>Nữ:</strong> Cụ thể việc điều trị được thực hiện qua hoạt động nào?</div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">정원 가꾸기, 식물 재배하기, 꽃을 이용한 작품 만들기 등의 활동이 대표적인데요.</div><div class="tp-vi">Tiêu biểu là các hoạt động như làm vườn, trồng cây, làm tác phẩm từ hoa.</div></div><div class="tp-sub"><div class="tp-ko">이런 크고 작은 신체 활동은 운동 능력을 향상시킬 수 있어요.</div><div class="tp-vi">Những hoạt động thể chất lớn nhỏ này có thể nâng cao khả năng vận động.</div></div><div class="tp-sub"><div class="tp-ko">또한 <strong>식물의 향기를 맡으면서 느끼는 기쁨을 치료에 이용하는 것이죠.</strong></div><div class="tp-vi">Ngoài ra còn dùng niềm vui khi ngửi hương thơm của cây vào điều trị.</div></div><div class="tp-sub"><div class="tp-ko">정원에서 함께 재배한 식물을 판매함으로써 경제적으로 어려움을 겪고 있는 환자들에게 작은 도움도 드리고 있고요.</div><div class="tp-vi">Bán cây cùng trồng trong vườn cũng giúp đỡ chút ít cho những bệnh nhân khó khăn về kinh tế.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1636,7 +1376,6 @@
     </div>
 
 
-<div class="header-wrapper">
     <div class="instruction">※ [31~32] 다음을 듣고 물음에 답하십시오.</div>
 
     <!-- CÂU 31 -->
@@ -1656,20 +1395,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 같은 커피 전문점의 커피가 지역별로 가격이 다른 것에 소비자들이 불만을 표하고 있습니다. <strong>동일한 재료와 방법으로 만드는데 왜 가격이 다른지 이해할 수가 없습니다.</strong><br>
-                        👩 <strong>여자:</strong> 커피 값은 임대료 등 매장의 여건에 따라 가격이 다를 수 있다고 생각합니다.<br>
-                        👨 <strong>남자:</strong> 그렇다면 임대료가 낮은 지역의 커피 값이 비싼 이유는 뭡니까?<br>
-                        👩 <strong>여자:</strong> 임대료만이 커피 값의 가장 중요한 기준이 되는 건 아닙니다. 시설이나 관리 비용 등 다양한 요인이 있는 거지요. 예를 들어 휴게소처럼 커피를 매장에서 마시지 않고 그냥 사 가는 손님이 많은 곳은 다른 곳에 비해 커피 값을 싸게 받을 수 있는 것처럼요.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam:</strong> Hiện nay, người tiêu dùng đang bày tỏ sự bất bình trước hiện tượng cùng một thương hiệu chuỗi cà phê nhưng mức giá bán lại có sự chênh lệch tùy theo từng khu vực địa lý. <strong>Tôi thực sự không thể lý giải nổi tại sao cùng sử dụng một nguồn nguyên liệu và phương pháp pha chế đồng nhất mà mức giá bán ra lại có sự khác biệt như vậy.</strong><br>
-                        👩 <strong>Nữ:</strong> Dưới góc độ cá nhân, tôi cho rằng giá cà phê hoàn toàn có thể biến động phụ thuộc vào các điều kiện khách quan của từng cửa hàng, điển hình như chi phí thuê mặt bằng.<br>
-                        👨 <strong>Nam:</strong> Nếu lý luận như vậy, thì cô giải thích thế nào về việc có những khu vực chi phí thuê mặt bằng rất thấp nhưng giá cà phê bán ra lại vô cùng đắt đỏ?<br>
-                        👩 <strong>Nữ:</strong> Chi phí thuê mặt bằng không phải là thước đo duy nhất và tuyệt đối quyết định giá thành của một ly cà phê. Chúng ta cần xem xét đến hàng loạt các yếu tố đa chiều khác như chi phí khấu hao cơ sở vật chất hay chi phí quản lý vận hành. Lấy một ví dụ đơn cử, tại các trạm dừng chân trên đường cao tốc, do đặc thù phần lớn khách hàng chỉ mua mang đi chứ không lưu lại sử dụng không gian quán, nên mức giá cà phê ở đó hoàn toàn có thể được định giá thấp hơn so với các khu vực khác.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">같은 커피 전문점의 커피가 지역별로 가격이 다른 것에 소비자들이 불만을 표하고 있습니다.</div><div class="tp-vi">Người tiêu dùng đang bất mãn vì cà phê của cùng một chuỗi cà phê có giá khác nhau theo khu vực.</div></div><div class="tp-sub"><div class="tp-ko">동일한 재료와 방법으로 만드는데 왜 가격이 다른지 이해할 수가 없습니다.</div><div class="tp-vi">Làm bằng cùng nguyên liệu, cùng cách mà sao giá khác nhau, tôi không hiểu được.</div></div></div><div class="tp-row"><div class="tp-ko">👩 <strong>여자:</strong> 커피 값은 임대료 등 매장의 여건에 따라 가격이 다를 수 있다고 생각합니다.</div><div class="tp-vi">👩 <strong>Nữ:</strong> Tôi cho rằng giá cà phê có thể khác nhau theo điều kiện cửa hàng như tiền thuê mặt bằng.</div></div><div class="tp-row"><div class="tp-ko">👨 <strong>남자:</strong> 그렇다면 임대료가 낮은 지역의 커피 값이 비싼 이유는 뭡니까?</div><div class="tp-vi">👨 <strong>Nam:</strong> Vậy vì sao khu vực tiền thuê thấp lại có giá cà phê đắt?</div></div><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">임대료만이 커피 값의 가장 중요한 기준이 되는 건 아닙니다.</div><div class="tp-vi">Tiền thuê không phải tiêu chí quan trọng nhất của giá cà phê.</div></div><div class="tp-sub"><div class="tp-ko">시설이나 관리 비용 등 다양한 요인이 있는 거지요.</div><div class="tp-vi">Còn nhiều yếu tố khác như chi phí cơ sở vật chất và quản lý.</div></div><div class="tp-sub"><div class="tp-ko">예를 들어 휴게소처럼 커피를 매장에서 마시지 않고 그냥 사 가는 손님이 많은 곳은 다른 곳에 비해 커피 값을 싸게 받을 수 있는 것처럼요.</div><div class="tp-vi">Chẳng hạn như ở trạm dừng chân, nơi nhiều khách mua mang đi chứ không uống tại quán, có thể bán cà phê rẻ hơn nơi khác.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1751,14 +1478,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 제 고향에 소목이라고 부르는 곳이 있습니다. 좀 독특한 지명이죠? 지형이 소가 누워 있는 형상인데, 소의 목 부분에 있는 마을이라고 해서 그렇게 불린다고 하네요. <strong>이렇게 지명을 들여다보면 그 마을의 특징을 알 수 있는 경우가 있습니다.</strong> 동네 뒷산에 토끼가 많이 산다고 해서 토끼실이라 불리는 곳도 있습니다. 땅끝마을은 우리나라의 육지 중 가장 남쪽 끝에 있는 마을이라서 붙여진 이름이고요. 그럼 두물머리라는 지명은 왜 나온 것일까요? (잠시 후) 네, 그렇습니다. 그곳은 한강의 두 물길이 하나로 만나는 곳에 위치한 마을이라서 그렇게 불립니다. 여러분이 사는 곳의 이름에는 어떤 의미가 있는지 한번 찾아보시죠.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (Diễn giả):</strong> Ở quê hương tôi có một địa danh được gọi là 'Somok' (Cổ Bò). Quý vị có thấy đây là một tên gọi khá độc đáo không ạ? Nguyên cớ là do địa hình khu vực này mang hình dáng tựa như một con bò đang nằm nghỉ, và ngôi làng tọa lạc ngay tại vị trí tương ứng với phần cổ của con bò, do đó cái tên này mới được ra đời. <strong>Thông qua việc đi sâu vào phân tích các địa danh như vậy, chúng ta hoàn toàn có thể nắm bắt được những đặc tính địa lý hoặc lịch sử đặc thù của chính ngôi làng đó.</strong> Chẳng hạn, có một địa danh mang tên 'Tokkisil' (Thung lũng Thỏ) chỉ vì ngọn núi phía sau làng là quần thể sinh sống của một số lượng lớn loài thỏ hoang dã. Hay như địa danh 'Ttangkkeut Maeul' (Làng Tận cùng Đất mũi), tên gọi này được ban tặng dựa trên vị thế địa lý của nó, khi đây là ngôi làng tọa lạc tại cực Nam xa xôi nhất trên phần đất liền của đất nước chúng ta. Vậy theo quý vị, danh xưng 'Dumulmeori' (Nơi giao thoa của hai dòng nước) bắt nguồn từ đâu ạ? (Ngập ngừng một lát) Vâng, hoàn toàn chính xác. Nơi đó được gọi bằng cái tên như vậy là bởi vì ngôi làng tọa lạc ngay tại vị trí giao thủy, nơi mà hai nhánh sông của sông Hán hợp lưu hòa quyện làm một. Thưa quý vị, nhân cơ hội này, quý vị hãy thử tìm hiểu xem tên gọi của khu vực nơi mình đang sinh sống ẩn chứa những ý nghĩa sâu xa nào nhé.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">제 고향에 소목이라고 부르는 곳이 있습니다. 좀 독특한 지명이죠?</div><div class="tp-vi">Quê tôi có chỗ gọi là Somok. Tên địa danh hơi độc đáo.</div></div><div class="tp-sub"><div class="tp-ko">지형이 소가 누워 있는 형상인데, 소의 목 부분에 있는 마을이라고 해서 그렇게 불린다고 하네요.</div><div class="tp-vi">Nghe nói địa hình giống con bò nằm và là làng nằm ở phần cổ bò nên được gọi như vậy.</div></div><div class="tp-sub"><div class="tp-ko">이렇게 지명을 들여다보면 그 마을의 특징을 알 수 있는 경우가 있습니다.</div><div class="tp-vi">Nhìn vào tên địa danh như thế có khi biết được đặc điểm của làng đó.</div></div><div class="tp-sub"><div class="tp-ko">동네 뒷산에 토끼가 많이 산다고 해서 토끼실이라 불리는 곳도 있습니다.</div><div class="tp-vi">Có nơi gọi là Tokkisil vì núi sau làng có nhiều thỏ.</div></div><div class="tp-sub"><div class="tp-ko">땅끝마을은 우리나라의 육지 중 가장 남쪽 끝에 있는 마을이라서 붙여진 이름이고요.</div><div class="tp-vi">Làng Ttangkkeut (땅끝마을) có tên như vậy vì là làng ở cực nam trên đất liền của nước ta.</div></div><div class="tp-sub"><div class="tp-ko">그럼 두물머리라는 지명은 왜 나온 것일까요? (잠시 후)</div><div class="tp-vi">Vậy địa danh Dumulmeori có từ đâu?</div></div><div class="tp-sub"><div class="tp-ko">네, 그렇습니다. 그곳은 한강의 두 물길이 하나로 만나는 곳에 위치한 마을이라서 그렇게 불립니다.</div><div class="tp-vi">Vâng, đúng vậy. Đó là làng nằm ở nơi hai dòng sông Hàn hội lại thành một nên được gọi như vậy.</div></div><div class="tp-sub"><div class="tp-ko">여러분이 사는 곳의 이름에는 어떤 의미가 있는지 한번 찾아보시죠.</div><div class="tp-vi">Các bạn hãy thử tìm xem tên nơi mình sống có ý nghĩa gì.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1840,14 +1561,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 신입생 여러분, 입학을 축하합니다. 우리 대학은 지난 40여 년간 과학 기술 발전을 선도해 왔고, 작년에 생명과학 분야에서 세계 10위권에 진입하는 쾌거를 이뤘습니다. 이곳에서 여러분은 학업과 기업 현장 실습을 병행하며 전문성을 키워 사회적 역할을 다하는 인재로 성장할 겁니다. <strong>하지만 저는 훌륭한 인격을 갖추는 것이 전문 지식이나 실력보다 더 중요하다는 말씀을 드리고 싶습니다. 이 사회의 구성원으로서 기본적으로 갖추어야 할 도덕성과 타인을 배려하고 존중하는 마음을 갖춘 사람이 먼저 되십시오.</strong> 그리고 그 인격을 바탕으로 전문가로서의 역량을 키워 간다면 여러분들도 분명히 선배 졸업생들처럼 국내외에서 활발히 활동하며 각자의 분야에서 존경받는 전문가로 성장할 수 있을 겁니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam (Hiệu trưởng):</strong> Thân ái gửi tới toàn thể các bạn tân sinh viên, xin gửi lời chúc mừng nồng nhiệt nhất nhân dịp các bạn chính thức bước chân vào cánh cửa đại học. Ngôi trường của chúng ta trong suốt 40 năm qua đã luôn giữ vững vị thế tiên phong trong công cuộc phát triển khoa học công nghệ, và đặc biệt vào năm ngoái, trường đã lập nên một kỳ tích vang dội khi chính thức chen chân lọt vào top 10 bảng xếp hạng thế giới trong lĩnh vực Khoa học Sự sống. Tại chính nơi đây, thông qua việc dung hòa song song giữa công tác học thuật trên bục giảng và các kỳ thực tập cọ xát trực tiếp tại doanh nghiệp, các bạn sẽ được bồi đắp và rèn giũa chuyên môn để vươn mình trở thành những nhân tài gánh vác các trọng trách lớn lao của xã hội. <strong>Thế nhưng, vượt lên trên tất cả những điều đó, điều cốt lõi nhất mà tôi muốn răn dạy các bạn ngày hôm nay chính là: Việc tu dưỡng và sở hữu một nhân cách cao đẹp mang tầm vóc quan trọng và sống còn hơn bất kỳ một mớ kiến thức chuyên môn hay kỹ năng nghề nghiệp xuất chúng nào. Xin các bạn hãy ưu tiên tu dưỡng để trở thành một con người được trang bị đầy đủ những nền tảng đạo đức cơ bản nhất của một công dân trong xã hội, một con người mang trong mình trái tim biết thấu cảm, quan tâm và tôn trọng những người xung quanh.</strong> Và một khi các bạn đã xây dựng thành công bộ khung nhân cách vững chắc đó làm nền tảng để phát triển năng lực chuyên môn, tôi có một niềm tin mãnh liệt rằng, các bạn cũng sẽ nối gót những thế hệ cựu sinh viên đi trước, tự tin tung hoành trên cả đấu trường quốc nội lẫn quốc tế và khẳng định vị thế của mình như những chuyên gia được vạn người kính trọng trong lĩnh vực mà mình theo đuổi.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">신입생 여러분, 입학을 축하합니다.</div><div class="tp-vi">Xin chúc mừng các tân sinh viên nhập học.</div></div><div class="tp-sub"><div class="tp-ko">우리 대학은 지난 40여 년간 과학 기술 발전을 선도해 왔고,</div><div class="tp-vi">Trường chúng tôi hơn 40 năm qua đã dẫn đầu sự phát triển khoa học kỹ thuật,</div></div><div class="tp-sub"><div class="tp-ko">작년에 생명과학 분야에서 세계 10위권에 진입하는 쾌거를 이뤘습니다.</div><div class="tp-vi">và năm ngoái đã đạt thành tích lọt vào top 10 thế giới về khoa học sự sống.</div></div><div class="tp-sub"><div class="tp-ko">이곳에서 여러분은 학업과 기업 현장 실습을 병행하며 전문성을 키워 사회적 역할을 다하는 인재로 성장할 겁니다.</div><div class="tp-vi">Tại đây các bạn vừa học vừa thực tập tại doanh nghiệp để nâng cao chuyên môn và trưởng thành thành nhân tài làm tròn vai trò xã hội.</div></div><div class="tp-sub"><div class="tp-ko">하지만 저는 훌륭한 인격을 갖추는 것이 전문 지식이나 실력보다 더 중요하다는 말씀을 드리고 싶습니다.</div><div class="tp-vi">Nhưng tôi muốn nói rằng có nhân cách tốt quan trọng hơn kiến thức chuyên môn hay năng lực.</div></div><div class="tp-sub"><div class="tp-ko">이 사회의 구성원으로서 기본적으로 갖추어야 할 도덕성과 타인을 배려하고 존중하는 마음을 갖춘 사람이 먼저 되십시오.</div><div class="tp-vi">Trước hết hãy trở thành người có đạo đức cơ bản của một thành viên xã hội và có tấm lòng quan tâm, tôn trọng người khác.</div></div><div class="tp-sub"><div class="tp-ko">그리고 그 인격을 바탕으로 전문가로서의 역량을 키워 간다면</div><div class="tp-vi">Và nếu dựa trên nhân cách đó mà nâng cao năng lực chuyên gia,</div></div><div class="tp-sub"><div class="tp-ko">여러분들도 분명히 선배 졸업생들처럼 국내외에서 활발히 활동하며 각자의 분야에서 존경받는 전문가로 성장할 수 있을 겁니다.</div><div class="tp-vi">thì các bạn chắc chắn cũng sẽ như các anh chị khóa trước hoạt động sôi nổi trong và ngoài nước và trưởng thành thành chuyên gia được kính trọng trong lĩnh vực của mình.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -1929,16 +1644,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> 요즘 수면 산업이 빠른 성장세를 보이고 있습니다. 입욕제나 수면 안대 같은 숙면을 도와주는 제품들도 많이 나오고 있는데요. 이런 제품들이 수면 장애의 진정한 해법이 될 수 있을까요?<br>
-                        👩 <strong>여자:</strong> 네, 불면증에 시달리는 사람들이 수면 보조 제품을 찾는 경우가 많죠. <strong>그런데 무작정 이런 제품을 사용하기보다는 수면 장애가 왜 생겼는지 그 원인을 먼저 생각해 봐야 합니다. 그리고 그에 맞는 방법을 찾아 해결하려는 노력이 필요합니다.</strong> 수면 장애는 심리적인 상태나 생활 습관 같은 여러 가지 요인에 의해 발생하기 때문인데요. <strong>문제의 근원을 모른 채 이런 제품에 의지하는 건 장기적으로 봤을 때는 의미가 없습니다.</strong><span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam (MC):</strong> Thưa quý vị, dạo gần đây ngành công nghiệp xoay quanh giấc ngủ đang cho thấy một quỹ đạo tăng trưởng vô cùng chóng mặt. Hàng loạt các sản phẩm hỗ trợ giấc ngủ chuyên sâu như viên sủi bồn tắm thảo mộc hay mặt nạ ngủ cách ly ánh sáng đang được tung ra thị trường ồ ạt. Thế nhưng, liệu rằng những công cụ hỗ trợ bề nổi này có thực sự đủ sức gánh vác vai trò làm 'phương thuốc giải phẫu tận gốc' cho căn bệnh rối loạn giấc ngủ hay không?<br>
-                        👩 <strong>Nữ (Chuyên gia):</strong> Đúng là trên thực tế, việc những nạn nhân bị đày đọa bởi căn bệnh mất ngủ tìm đến sự cứu rỗi của các sản phẩm hỗ trợ giấc ngủ đang ngày một trở nên phổ biến. <strong>Thế nhưng, tôi cho rằng thay vì cứ nhắm mắt nhắm mũi sử dụng vô tội vạ những sản phẩm này một cách mù quáng, thì bước đi tiên quyết bắt buộc phải làm là chúng ta phải đào sâu truy vấn xem cái cội nguồn nguyên nhân sinh ra chứng rối loạn giấc ngủ này rốt cuộc nằm ở đâu. Và dựa trên bản chẩn đoán đó, chúng ta mới bắt tay vào nỗ lực rèn giũa những phác đồ giải quyết mang tính tương thích và triệt để nhất.</strong> Bởi lẽ, căn bệnh rối loạn giấc ngủ vốn dĩ là một mớ bòng bong được cấu thành và kích hoạt bởi vô vàn các biến số phức tạp, từ những bất ổn ngầm trong trạng thái tâm lý thần kinh cho đến những sai lệch độc hại trong thói quen sinh hoạt thường nhật. <strong>Việc nhắm mắt làm ngơ trước cội nguồn của vấn đề (문제의 근원) mà chỉ biết bấu víu lệ thuộc vào dăm ba cái sản phẩm hỗ trợ phù phiếm này, nếu xét trên một chặng đường dài hạn, thì đó hoàn toàn là một nỗ lực tuyệt vọng vô tri và không mang lại bất kỳ một giá trị chữa lành thực tiễn nào cả.</strong><span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">요즘 수면 산업이 빠른 성장세를 보이고 있습니다.</div><div class="tp-vi">Dạo này ngành công nghiệp giấc ngủ đang tăng trưởng nhanh.</div></div><div class="tp-sub"><div class="tp-ko">입욕제나 수면 안대 같은 숙면을 도와주는 제품들도 많이 나오고 있는데요.</div><div class="tp-vi">Nhiều sản phẩm giúp ngủ ngon cũng xuất hiện, như muối tắm hay bịt mắt ngủ.</div></div><div class="tp-sub"><div class="tp-ko">이런 제품들이 수면 장애의 진정한 해법이 될 수 있을까요?</div><div class="tp-vi">Liệu những sản phẩm này có thể là giải pháp thật sự cho rối loạn giấc ngủ?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">네, 불면증에 시달리는 사람들이 수면 보조 제품을 찾는 경우가 많죠.</div><div class="tp-vi">Vâng, nhiều người bị mất ngủ tìm đến sản phẩm hỗ trợ giấc ngủ.</div></div><div class="tp-sub"><div class="tp-ko">그런데 무작정 이런 제품을 사용하기보다는 수면 장애가 왜 생겼는지 그 원인을 먼저 생각해 봐야 합니다.</div><div class="tp-vi">Nhưng thay vì dùng bừa các sản phẩm này, trước hết phải nghĩ xem vì sao bị rối loạn giấc ngủ, tức là nguyên nhân.</div></div><div class="tp-sub"><div class="tp-ko">그리고 그에 맞는 방법을 찾아 해결하려는 노력이 필요합니다.</div><div class="tp-vi">Và cần nỗ lực tìm cách phù hợp để giải quyết.</div></div><div class="tp-sub"><div class="tp-ko">수면 장애는 심리적인 상태나 생활 습관 같은 여러 가지 요인에 의해 발생하기 때문인데요.</div><div class="tp-vi">Vì rối loạn giấc ngủ phát sinh do nhiều yếu tố như trạng thái tâm lý hay thói quen sinh hoạt.</div></div><div class="tp-sub"><div class="tp-ko">문제의 근원을 모른 채 이런 제품에 의지하는 건 장기적으로 봤을 때는 의미가 없습니다.</div><div class="tp-vi">Dựa vào các sản phẩm này mà không biết nguồn gốc vấn đề thì về lâu dài là vô nghĩa.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -2020,16 +1727,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> <strong>초기에 서울시에서 이 사업을 시작할 때에는</strong> 차량 정체 등의 이유로 주민들의 반대도 있었는데요. 지금은 어떤가요?<br>
-                        👨 <strong>남자:</strong> <strong>앞에서 말씀드린 것과 같이 서울시는 2차선이었던 차도를 1차선으로 줄이고</strong> 차들이 한 방향으로만 통행하도록 바꿨습니다. 그렇게 해서 남는 공간은 주차장으로 활용해 주차 공간 부족 문제를 해결했습니다. 그동안 도로에 불법 주차된 차로 인해 막히던 도로 상황도 이를 통해서 크게 나아졌지요. 또한 <strong>인도를 넓히고</strong> 도로의 제한 속도도 낮추면서 사고도 줄어들었습니다. 사전 설명회에서 나온 주민들의 의견을 사업에 적극 반영한 것도 큰 호응을 얻었고요. 그래서 지금은 처음 우려했던 것과는 달리 주민 만족도가 상당히 높습니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (MC):</strong> Vâng thưa ông, quay ngược lại thời điểm <strong>khi chính quyền Thành phố Seoul mới rục rịch khởi động dự án này ở giai đoạn sơ khai,</strong> thì một bộ phận không nhỏ cư dân địa phương đã phất cờ đứng lên phản đối kịch liệt vì những nỗi ám ảnh lo sợ liên quan đến tình trạng kẹt cứng giao thông và ách tắc xe cộ. Vậy xin hỏi ông, tình hình dư luận tại thời điểm hiện tại đang diễn biến theo chiều hướng nào rồi ạ?<br>
-                        👨 <strong>Nam (Chuyên gia):</strong> <strong>Đúng như những phân tích mà tôi đã trình bày cặn kẽ ở phần trước của chương trình, đòn bẩy cốt lõi của chiến dịch này nằm ở việc chính quyền Thành phố Seoul đã mạnh tay cắt gọt bóp hẹp lại làn đường dành cho xe cộ vốn dĩ là đường 2 làn xuống chỉ còn 1 làn duy nhất,</strong> đồng thời thiết quân luật ép buộc các phương tiện chỉ được phép di chuyển lưu thông theo một chiều cố định. Bằng việc thực hiện cú nắn gân táo bạo đó, phần diện tích mặt đường dư dả ra đã được sung công và trưng dụng triệt để để quy hoạch thành các bãi đỗ xe công cộng, qua đó chính thức nhổ tận gốc rễ bài toán đau đầu về tình trạng khát bãi đỗ xe vốn đã nhức nhối bao lâu nay. Không những thế, tình trạng giao thông tê liệt ngắc ngoải vì đại dịch đỗ xe sai quy định trên lòng đường suốt thời gian qua cũng đã được tháo gỡ và cải thiện một cách ngoạn mục nhờ vào nước cờ này. Hơn thế nữa, song song với việc <strong>nới rộng thênh thang khu vực vỉa hè dành riêng cho người đi bộ</strong>, thì việc siết chặt và kéo giảm trần tốc độ cho phép của xe cộ trên đường cũng đã góp công lớn lao trong việc kìm hãm và kéo sập biểu đồ tai nạn giao thông. Việc ban quản lý dự án có một thái độ vô cùng cầu thị, mở rộng vòng tay tiếp thu và tích cực nhào nặn đưa những ý kiến đóng góp từ phía người dân tại các buổi tọa đàm tiền trạm vào trong thực tiễn thi công dự án cũng đã ghi điểm tuyệt đối và thu về một cơn mưa lời khen ngợi. Chính nhờ những nỗ lực bẻ lái đó, mà lật ngược lại hoàn toàn so với những sự quan ngại dè bỉu của dư luận thuở ban đầu, mức độ hài lòng và hân hoan của người dân lúc này đây đang bay cao trên đỉnh điểm chạm nóc.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">초기에 <strong> 서울시에서 이 사업을 시작할 때에는</strong> 차량 정체 등의 이유로 주민들의 반대도 있었는데요. 지금은 어떤가요?</div><div class="tp-vi">Ban đầu khi Seoul bắt đầu dự án này cũng có sự phản đối của người dân vì tắc xe v.v. Hiện nay thế nào?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko"><strong>앞에서 말씀드린 것과 같이 서울시는 2차선이었던 차도를 1차선으로 줄이고</strong> 차들이 한 방향으로만 통행하도록 바꿨습니다.</div><div class="tp-vi">Như đã nói, Seoul giảm đường 2 làn xuống 1 làn và đổi sang cho xe chỉ đi một chiều.</div></div><div class="tp-sub"><div class="tp-ko">그렇게 해서 남는 공간은 주차장으로 활용해 주차 공간 부족 문제를 해결했습니다.</div><div class="tp-vi">Phần không gian còn lại được dùng làm bãi đỗ xe, giải quyết vấn đề thiếu chỗ đỗ.</div></div><div class="tp-sub"><div class="tp-ko">그동안 도로에 불법 주차된 차로 인해 막히던 도로 상황도 이를 통해서 크게 나아졌지요.</div><div class="tp-vi">Qua đó tình trạng đường bị tắc do xe đỗ trái phép trên đường cũng cải thiện rõ rệt.</div></div><div class="tp-sub"><div class="tp-ko">또한 <strong>인도를 넓히고</strong> 도로의 제한 속도도 낮추면서 사고도 줄어들었습니다.</div><div class="tp-vi">Ngoài ra mở rộng vỉa hè và hạ tốc độ giới hạn trên đường cũng làm giảm tai nạn.</div></div><div class="tp-sub"><div class="tp-ko">사전 설명회에서 나온 주민들의 의견을 사업에 적극 반영한 것도 큰 호응을 얻었고요.</div><div class="tp-vi">Việc tích cực đưa ý kiến người dân tại buổi giải thích trước vào dự án cũng nhận được sự đồng tình lớn.</div></div><div class="tp-sub"><div class="tp-ko">그래서 지금은 처음 우려했던 것과는 달리 주민 만족도가 상당히 높습니다.</div><div class="tp-vi">Vì vậy hiện nay mức độ hài lòng của người dân khá cao, khác với lo ngại ban đầu.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -2094,7 +1793,6 @@
     </div>
 
 
-<div class="header-wrapper">
     <div class="instruction">※ [41~42] 다음은 강연입니다. 잘 듣고 물음에 답하십시오.</div>
 
     <!-- CÂU 41 -->
@@ -2114,14 +1812,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 자, 그럼 이 화면을 보시죠. 배우가 무대에서 관객들을 향해 혼잣말을 하고 있죠? 다른 배우들은 마치 이 배우의 말이 들리지 않는 것처럼 무대에서 자신의 연기를 계속하고요. 이렇게 무대 위의 다른 인물에게는 들리지 않고 관객만 들을 수 있도록 약속된 대사가 방백입니다. <strong>방백은 연극 공연 중에 배우가 관객에게 극의 흐름이나 등장인물의 의도를 알려 주기 위해 사용되는데요. 방백만큼 등장인물의 숨겨진 심리를 분명하게 보여 주는 것은 없습니다. 그래서 관객은 방백을 통해 등장인물을 더 깊이 이해하게 되죠.</strong> 로마 시대부터 발달한 방백은 19세기 말에는 사용되지 않았습니다. 자연스럽지 못하다는 이유로요. 그러나 현대극에서는 필요에 따라 사용되며 등장인물에 대한 공감을 이끌어 내고 있습니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (Diễn giả):</strong> Nào, bây giờ xin mời quý vị cùng nhìn lên màn hình. Người diễn viên trên sân khấu đang hướng về phía khán giả và độc thoại đúng không ạ? Trong khi đó, các diễn viên khác trên sân khấu vẫn tiếp tục diễn xuất như thể họ hoàn toàn không nghe thấy lời nói của diễn viên này. Những lời thoại được quy ước ngầm sao cho các nhân vật khác trên sân khấu không nghe thấy mà chỉ có khán giả mới có thể nghe được như thế này, được gọi là thuật ngữ "Bàng bạch" (Aside - Độc thoại hướng khán giả). <strong>Bàng bạch được các diễn viên sử dụng trong vở kịch nhằm mục đích truyền đạt cho khán giả về mạch diễn biến của vở kịch hoặc ý đồ của nhân vật. Có thể nói, không có hình thức biểu đạt nào lột tả tâm lý ẩn giấu của nhân vật một cách rõ nét như bàng bạch. Chính vì vậy, thông qua bàng bạch, khán giả có thể thấu hiểu sâu sắc hơn về nhân vật.</strong> Bàng bạch vốn rất phát triển từ thời La Mã, nhưng đến cuối thế kỷ 19 thì lại không được ưa chuộng sử dụng nữa, với lý do là nó thiếu đi tính tự nhiên. Tuy nhiên, trong các vở kịch hiện đại ngày nay, bàng bạch lại được sử dụng linh hoạt tùy theo nhu cầu để góp phần khơi gợi sự đồng cảm của khán giả đối với các nhân vật.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">자, 그럼 이 화면을 보시죠.</div><div class="tp-vi">Nào, hãy xem màn hình này.</div></div><div class="tp-sub"><div class="tp-ko">배우가 무대에서 관객들을 향해 혼잣말을 하고 있죠?</div><div class="tp-vi">Diễn viên đang độc thoại hướng về khán giả trên sân khấu.</div></div><div class="tp-sub"><div class="tp-ko">다른 배우들은 마치 이 배우의 말이 들리지 않는 것처럼 무대에서 자신의 연기를 계속하고요.</div><div class="tp-vi">Các diễn viên khác thì vẫn tiếp tục diễn trên sân khấu như thể không nghe thấy lời diễn viên này.</div></div><div class="tp-sub"><div class="tp-ko">이렇게 무대 위의 다른 인물에게는 들리지 않고 관객만 들을 수 있도록 약속된 대사가 방백입니다.</div><div class="tp-vi">Lời thoại được quy ước là các nhân vật khác trên sân khấu không nghe thấy mà chỉ khán giả nghe được như vậy là "bang-baek".</div></div><div class="tp-sub"><div class="tp-ko">방백은 연극 공연 중에 배우가 관객에게 극의 흐름이나 등장인물의 의도를 알려 주기 위해 사용되는데요.</div><div class="tp-vi">Bang-baek được diễn viên dùng khi biểu diễn kịch để cho khán giả biết diễn biến vở kịch hay ý đồ của nhân vật.</div></div><div class="tp-sub"><div class="tp-ko">방백만큼 등장인물의 숨겨진 심리를 분명하게 보여 주는 것은 없습니다.</div><div class="tp-vi">Không gì cho thấy rõ tâm lý ẩn giấu của nhân vật bằng bang-baek.</div></div><div class="tp-sub"><div class="tp-ko">그래서 관객은 방백을 통해 등장인물을 더 깊이 이해하게 되죠.</div><div class="tp-vi">Vì vậy qua bang-baek khán giả hiểu nhân vật sâu hơn.</div></div><div class="tp-sub"><div class="tp-ko">로마 시대부터 발달한 방백은 19세기 말에는 사용되지 않았습니다. 자연스럽지 못하다는 이유로요.</div><div class="tp-vi">Bang-baek phát triển từ thời La Mã nhưng cuối thế kỷ 19 không còn được dùng, vì lý do không tự nhiên.</div></div><div class="tp-sub"><div class="tp-ko">그러나 현대극에서는 필요에 따라 사용되며 등장인물에 대한 공감을 이끌어 내고 있습니다.</div><div class="tp-vi">Tuy nhiên trong kịch hiện đại nó được dùng khi cần và tạo sự đồng cảm với nhân vật.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -2203,14 +1895,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👨 <strong>남자:</strong> (다큐멘터리 톤으로) 어두운 밤, 나방들이 빛을 향해 모여든다. 나비와 비슷하지만 나비와는 다른 대접을 받아 온 나방. 사람들은 나방이 밤에만 나온다고 <strong>생각하지만</strong> 꽃에 앉아 꽃가루를 모으고 있는 이 나방처럼 낮에 활동하는 것들도 있다. 색깔이 칙칙하다는 것도 <strong>우리의 편견이다.</strong> 나비보다 색이 다양하고 무늬가 화려한 경우도 많다. 나방의 몸에 붙어 있는 가루들도 사람들이 나방을 싫어하는 이유 중의 하나이다. 인체에 해로운 성분이라는 <strong>오해 때문이다. 그러나 이것이 병을 유발하거나 특별한 화학 작용을 일으키는 경우는 없다.</strong> 나방의 애벌레는 식물의 잎을 먹어 해충으로 <strong>인식된다. 하지만 사실</strong> 숲의 생태계에서 보면 그들은 없어서는 안 될 존재이다. 대량 번식하는 나방의 애벌레는 새들의 가장 중요한 먹이인 것이다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👨 <strong>Nam (Thuyết minh viên):</strong> Trong màn đêm tăm tối, những con bướm đêm (ngài) tụ tập hướng về phía ánh sáng. Dù mang hình dáng tương đồng với loài bướm ngày, nhưng bướm đêm lại phải chịu sự hắt hủi và đối xử hoàn toàn khác biệt. Mọi người thường lầm tưởng rằng bướm đêm chỉ xuất hiện vào ban đêm, thế nhưng trên thực tế vẫn có những loài bướm đêm hoạt động vào ban ngày, giống như chú bướm đêm đang đậu trên bông hoa để thu thập phấn hoa này. Việc cho rằng màu sắc của bướm đêm luôn xỉn màu tối tăm cũng là một thành kiến của chúng ta. Thậm chí có nhiều trường hợp bướm đêm sở hữu màu sắc đa dạng và hoa văn sặc sỡ hơn cả bướm ngày. Lớp phấn bám trên cơ thể bướm đêm cũng là một trong những lý do khiến loài người chán ghét chúng. Đó là do sự hiểu lầm rằng lớp phấn này chứa các thành phần gây hại cho cơ thể con người. Tuy nhiên, việc lớp phấn này gây ra bệnh tật hay tạo ra phản ứng hóa học đặc biệt là điều không bao giờ xảy ra. Ấu trùng của bướm đêm thường ăn lá cây nên bị gắn mác là loài côn trùng gây hại. Tuy nhiên, nếu xét trên bình diện hệ sinh thái rừng rậm, chúng lại là những sinh thể không thể thiếu. Bởi lẽ, ấu trùng bướm đêm sinh sản với số lượng lớn chính là nguồn thức ăn quan trọng bậc nhất của các loài chim.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">(다큐멘터리 톤으로) 어두운 밤, 나방들이 빛을 향해 모여든다.</div><div class="tp-vi">Đêm tối, những con bướm đêm tụ lại hướng về ánh sáng.</div></div><div class="tp-sub"><div class="tp-ko">나비와 비슷하지만 나비와는 다른 대접을 받아 온 나방.</div><div class="tp-vi">Giống bướm nhưng bướm đêm từ lâu bị đối xử khác với bướm.</div></div><div class="tp-sub"><div class="tp-ko">사람들은 나방이 밤에만 나온다고 <strong>생각하지만</strong> 꽃에 앉아 꽃가루를 모으고 있는 이 나방처럼 낮에 활동하는 것들도 있다.</div><div class="tp-vi">Người ta nghĩ bướm đêm chỉ xuất hiện ban đêm nhưng cũng có loài hoạt động ban ngày như con này đang đậu trên hoa gom phấn hoa.</div></div><div class="tp-sub"><div class="tp-ko">색깔이 칙칙하다는 것도 <strong>우리의 편견이다.</strong> 나비보다 색이 다양하고 무늬가 화려한 경우도 많다.</div><div class="tp-vi">Việc màu sắc xám xịt cũng là định kiến của chúng ta. Nhiều loài có màu đa dạng và hoa văn rực rỡ hơn bướm.</div></div><div class="tp-sub"><div class="tp-ko">나방의 몸에 붙어 있는 가루들도 사람들이 나방을 싫어하는 이유 중의 하나이다.</div><div class="tp-vi">Lớp phấn bám trên thân bướm đêm cũng là một lý do người ta ghét bướm đêm.</div></div><div class="tp-sub"><div class="tp-ko">인체에 해로운 성분이라는 <strong>오해 때문이다.</strong></div><div class="tp-vi">Đó là do hiểu lầm rằng nó là thành phần có hại cho cơ thể.</div></div><div class="tp-sub"><div class="tp-ko">그러나 이것이 병을 유발하거나 특별한 화학 작용을 일으키는 경우는 없다.</div><div class="tp-vi">Nhưng không có trường hợp nó gây bệnh hay gây phản ứng hóa học đặc biệt.</div></div><div class="tp-sub"><div class="tp-ko">나방의 애벌레는 식물의 잎을 먹어 해충으로 인식된다.</div><div class="tp-vi">Sâu của bướm đêm ăn lá cây nên bị coi là sâu hại.</div></div><div class="tp-sub"><div class="tp-ko"><strong> 하지만 사실</strong> 숲의 생태계에서 보면 그들은 없어서는 안 될 존재이다.</div><div class="tp-vi">Nhưng thật ra xét theo hệ sinh thái rừng thì chúng là sự tồn tại không thể thiếu.</div></div><div class="tp-sub"><div class="tp-ko">대량 번식하는 나방의 애벌레는 새들의 가장 중요한 먹이인 것이다.</div><div class="tp-vi">Sâu bướm đêm sinh sản hàng loạt là thức ăn quan trọng nhất của loài chim.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -2292,14 +1978,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 비닐 포장재도 환경오염의 원인 중 하나입니다. 그래서 과학 기술 분야에서는 친환경적인 소재 개발에 몰두해 왔는데요. 그중 하나가 음식 성분을 이용한 포장재입니다. <strong>먼저 시도됐던 것은 탄수화물로 만든 포장재인데요.</strong> 미세 구멍이 많은 이 포장재는 산소를 제대로 막아 내기 어려워 기존 포장재를 대체하기에는 역부족이었죠. 최근에는 <strong>우유에 들어 있는 단백질로 포장재를 만드는 데 성공했습니다. 이건 먹어도 해롭지 않고, 버려도 잘 썩을 뿐만 아니라 산소도 더 잘 차단합니다.</strong> 앞으로 대량으로 생산할 수 있는 기술력이 확보된다면 비닐 포장재로 인한 심각한 환경오염 문제가 크게 개선될 겁니다. 이렇게 과학 기술은 생활의 편리함을 가져올 뿐만 아니라 환경 문제를 해결하는 데도 적극 활용되고 있습니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (Diễn giả):</strong> Vật liệu bao bì túi nilon cũng là một trong những tác nhân hàng đầu gây nên vấn nạn ô nhiễm môi trường. Do đó, giới khoa học công nghệ đã và đang dốc toàn lực tập trung nghiên cứu phát triển các vật liệu thân thiện với môi trường. Một trong những thành tựu nổi bật là vật liệu bao bì tận dụng các thành phần từ thực phẩm. <strong>Phép thử đầu tiên từng được tiến hành chính là loại bao bì được chế tạo từ carbohydrate.</strong> Tuy nhiên, do sở hữu quá nhiều lỗ thủng vi mô, loại bao bì này rất khó có thể ngăn chặn hiệu quả sự xâm nhập của oxy, dẫn đến việc nó đã hoàn toàn bất lực trong việc thay thế các loại bao bì hiện tại. Thế nhưng gần đây, <strong>giới khoa học đã gặt hái thành công vang dội trong việc chế tạo ra vật liệu bao bì từ protein có trong sữa bò. Vật liệu tân tiến này không chỉ an toàn vô hại nếu vô tình ăn phải, phân hủy sinh học vô cùng dễ dàng khi bị thải ra môi trường, mà còn sở hữu khả năng cản oxy vượt trội hơn hẳn.</strong> Nếu trong tương lai, chúng ta nắm giữ được công nghệ cho phép sản xuất hàng loạt loại bao bì này, thì bài toán ô nhiễm môi trường nghiêm trọng do bao bì nilon gây ra sẽ được tháo gỡ và cải thiện đáng kể. Như vậy, có thể thấy khoa học công nghệ không chỉ mang lại sự tiện nghi cho đời sống mà còn đang được ứng dụng một cách vô cùng tích cực vào công cuộc giải quyết các vấn nạn nhức nhối về môi trường.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">비닐 포장재도 환경오염의 원인 중 하나입니다.</div><div class="tp-vi">Bao bì ni lông cũng là một nguyên nhân gây ô nhiễm môi trường.</div></div><div class="tp-sub"><div class="tp-ko">그래서 과학 기술 분야에서는 친환경적인 소재 개발에 몰두해 왔는데요.</div><div class="tp-vi">Vì vậy lĩnh vực khoa học kỹ thuật đã dốc sức phát triển vật liệu thân thiện môi trường.</div></div><div class="tp-sub"><div class="tp-ko">그중 하나가 음식 성분을 이용한 포장재입니다.</div><div class="tp-vi">Một trong số đó là bao bì làm từ thành phần thực phẩm.</div></div><div class="tp-sub"><div class="tp-ko">먼저 시도됐던 것은 탄수화물로 만든 포장재인데요.</div><div class="tp-vi">Thứ được thử trước là bao bì làm từ carbohydrate.</div></div><div class="tp-sub"><div class="tp-ko">미세 구멍이 많은 이 포장재는 산소를 제대로 막아 내기 어려워 기존 포장재를 대체하기에는 역부족이었죠.</div><div class="tp-vi">Bao bì này có nhiều lỗ nhỏ li ti nên khó chặn oxy tốt, chưa đủ sức thay thế bao bì hiện có.</div></div><div class="tp-sub"><div class="tp-ko">최근에는 <strong>우유에 들어 있는 단백질로 포장재를 만드는 데 성공했습니다.</strong></div><div class="tp-vi">Gần đây đã thành công làm bao bì từ protein trong sữa.</div></div><div class="tp-sub"><div class="tp-ko">이건 먹어도 해롭지 않고, 버려도 잘 썩을 뿐만 아니라 산소도 더 잘 차단합니다.</div><div class="tp-vi">Loại này ăn vào không hại, vứt đi cũng dễ phân hủy và còn chặn oxy tốt hơn.</div></div><div class="tp-sub"><div class="tp-ko">앞으로 대량으로 생산할 수 있는 기술력이 확보된다면 비닐 포장재로 인한 심각한 환경오염 문제가 크게 개선될 겁니다.</div><div class="tp-vi">Nếu sau này có công nghệ sản xuất hàng loạt thì vấn đề ô nhiễm môi trường nghiêm trọng do bao bì ni lông sẽ được cải thiện nhiều.</div></div><div class="tp-sub"><div class="tp-ko">이렇게 과학 기술은 생활의 편리함을 가져올 뿐만 아니라 환경 문제를 해결하는 데도 적극 활용되고 있습니다.</div><div class="tp-vi">Như vậy khoa học kỹ thuật không chỉ mang lại tiện lợi cho cuộc sống mà còn được tích cực dùng để giải quyết vấn đề môi trường.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -2381,16 +2061,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 요즘 양극화를 해소하고 국가 경제에 활력을 불어넣기 위한 방안으로 기본 소득이 언급되고 있습니다. 국가가 조건 없이 모든 국민에게 매달 일정한 생활비를 준다는 건데요. 이게 효과가 있을까요?<br>
-                        👨 <strong>남자:</strong> <strong>노동 없이 돈을 주면 사람들의 노동 의욕이 감소할 거라는 우려가 있는데요. 하지만 오히려 노동 의욕을 촉진할 거라고 보는 입장도 있습니다.</strong> 최소한의 소득이 보장되면 생계에 대한 부담을 덜 수 있으니까 자기가 하고 싶은 일을 열심히 할 거라는 거죠. 그리고 소비가 촉진되면서 경제를 활성화시키는 데 도움이 될 수도 있습니다. 최근 국가 단위로는 최초로 기본 소득 실험을 진행하고 있는 나라가 있는데요. 이 실험이 인간의 게으른 본성을 확인하는 계기가 될지 새로운 복지 모델을 찾는 계기가 될지 결과를 지켜봐야 할 것 같습니다.<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (MC):</strong> Dạo gần đây, khái niệm 'Thu nhập cơ bản' đang nổi lên và được đưa ra bàn thảo rầm rộ như một giải pháp cứu cánh nhằm xóa bỏ sự phân hóa 양 cực và bơm thêm sinh khí vào nền kinh tế quốc gia. Ý tưởng cốt lõi của chính sách này là nhà nước sẽ hào phóng chu cấp cho toàn thể người dân một khoản sinh hoạt phí cố định hàng tháng mà không hề đính kèm bất kỳ một điều kiện ràng buộc nào. Thưa ông, liệu một chính sách nghe có vẻ không tưởng này có thực sự mang lại hiệu quả thực tiễn hay không?<br>
-                        👨 <strong>Nam (Chuyên gia):</strong> Quả thực hiện nay, <strong>đang tồn tại những luồng ý kiến bày tỏ sự quan ngại sâu sắc rằng việc chu cấp tiền bạc một cách dễ dãi mà không đòi hỏi sức lao động sẽ bào mòn và làm sụt giảm động lực làm việc của con người. Thế nhưng, ở một chiến tuyến hoàn toàn trái ngược, cũng có những lập trường kiên định cho rằng chính sách này sẽ đóng vai trò như một chất xúc tác thúc đẩy ý chí làm việc mạnh mẽ hơn.</strong> Luận điểm này biện luận rằng, một khi con người đã được bảo chứng một mức thu nhập tối thiểu, gánh nặng lo toan về mưu sinh cơm áo gạo tiền sẽ được trút bỏ phần nào, từ đó họ sẽ dốc toàn tâm toàn ý cống hiến cho những công việc mà họ thực sự đam mê. Hơn thế nữa, thông qua việc kích cầu tiêu dùng, nó cũng có thể trở thành một đòn bẩy hữu ích để vực dậy nền kinh tế. Gần đây, đã có một quốc gia tiên phong trên thế giới bắt đầu triển khai thử nghiệm mô hình thu nhập cơ bản ở quy mô cấp quốc gia. Cá nhân tôi cho rằng, chúng ta cần phải bình tâm quan sát kết quả thực tiễn xem liệu cuộc thử nghiệm lịch sử này sẽ trở thành tấm gương phản chiếu bản tính lười biếng ỷ lại của con người, hay sẽ là bước đệm mở ra một mô hình phúc lợi xã hội hoàn toàn mới cho nhân loại.<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">요즘 양극화를 해소하고 국가 경제에 활력을 불어넣기 위한 방안으로 기본 소득이 언급되고 있습니다.</div><div class="tp-vi">Dạo này thu nhập cơ bản được nhắc đến như phương án giải quyết phân hóa giàu nghèo và tiếp thêm sức sống cho kinh tế quốc gia.</div></div><div class="tp-sub"><div class="tp-ko">국가가 조건 없이 모든 국민에게 매달 일정한 생활비를 준다는 건데요. 이게 효과가 있을까요?</div><div class="tp-vi">Đó là nhà nước vô điều kiện cấp cho mọi người dân một khoản sinh hoạt phí nhất định mỗi tháng. Liệu có hiệu quả không?</div></div></div><div class="tp-row tp-multi"><div class="tp-spk">👨 <strong>남자:</strong></div><div class="tp-sub"><div class="tp-ko">노동 없이 돈을 주면 사람들의 노동 의욕이 감소할 거라는 우려가 있는데요.</div><div class="tp-vi">Có lo ngại rằng nếu cho tiền mà không cần lao động thì ý chí lao động của người dân sẽ giảm.</div></div><div class="tp-sub"><div class="tp-ko">하지만 오히려 노동 의욕을 촉진할 거라고 보는 입장도 있습니다.</div><div class="tp-vi">Nhưng cũng có quan điểm cho rằng ngược lại nó sẽ thúc đẩy ý chí lao động.</div></div><div class="tp-sub"><div class="tp-ko">최소한의 소득이 보장되면 생계에 대한 부담을 덜 수 있으니까 자기가 하고 싶은 일을 열심히 할 거라는 거죠.</div><div class="tp-vi">Vì khi thu nhập tối thiểu được bảo đảm thì giảm gánh nặng sinh kế nên mọi người sẽ chăm chỉ làm việc mình muốn.</div></div><div class="tp-sub"><div class="tp-ko">그리고 소비가 촉진되면서 경제를 활성화시키는 데 도움이 될 수도 있습니다.</div><div class="tp-vi">Ngoài ra tiêu dùng được thúc đẩy cũng có thể giúp kích hoạt kinh tế.</div></div><div class="tp-sub"><div class="tp-ko">최근 국가 단위로는 최초로 기본 소득 실험을 진행하고 있는 나라가 있는데요.</div><div class="tp-vi">Gần đây có một nước đang tiến hành thí nghiệm thu nhập cơ bản ở quy mô quốc gia lần đầu tiên.</div></div><div class="tp-sub"><div class="tp-ko">이 실험이 인간의 게으른 본성을 확인하는 계기가 될지 새로운 복지 모델을 찾는 계기가 될지 결과를 지켜봐야 할 것 같습니다.</div><div class="tp-vi">Cần theo dõi kết quả xem thí nghiệm này sẽ là cơ hội xác nhận bản tính lười biếng của con người hay là cơ hội tìm ra mô hình phúc lợi mới.</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>
@@ -2472,14 +2144,8 @@
             <button class="btn-explain" onclick="toggleExplain(this)">📖 Xem giải thích chi tiết</button>
             <div class="explanation-content">
                 <div class="trans-box">
-                    <span class="trans-title">🎙️ Kịch bản 듣기 대본:</span>
-                    <div class="trans-content">
-                        👩 <strong>여자:</strong> 조선 시대에는 탕평책이라는 정책이 있었는데요. 조선 시대에도 오늘날의 정당 정치처럼 서로 입장을 같이 하는 사람들끼리 정치 세력을 형성하고, 반대되는 집단과 대립하기도 하는 정치 형태가 있었습니다. 이런 정치 세력을 붕당이라고 하는데요. 초반에는 붕당을 중심으로 여론을 모으고 서로를 견제하면서 효율적인 국정 운영이 이루어졌습니다. <strong>그런데 갈수록 붕당 간의 갈등이 심화되면서 폐단이 생겨났죠. 이런 상황에서 모든 붕당이 정치에 골고루 참여할 수 있도록 한 것이 탕평책입니다.</strong> 특정한 정치적 이념과 이해관계를 떠나 인재를 고르게 등용함으로써 정치 세력의 균형을 이루고자 했던 것이죠. 불필요한 언쟁을 일삼고, 각자의 이익만을 추구하는 오늘날의 정치 상황에도 이런 균형을 위한 제도가 시행되어야 하지 않을까요?<span style="display:none;"></span>
-                    </div>
-                    <span class="trans-title">📖 Dịch kịch bản:</span>
-                    <div class="trans-content">
-                        👩 <strong>Nữ (Diễn giả):</strong> Vào thời kỳ triều đại Joseon, đã từng tồn tại một đường lối chính sách mang tên là 'Đảng bình sách' (Tangpyeongchaek - Chính sách điều hòa, dẹp bỏ bè phái). Trên thực tế, ngay từ thời đại Joseon, đã nhen nhóm xuất hiện một mô hình chính trị khá tương đồng với hệ thống chính đảng đa nguyên ngày nay, nơi mà những con người có chung lập trường tư tưởng sẽ liên kết lại tạo thành một thế lực chính trị, và tiến hành đối đầu gay gắt với các phe nhóm đối lập. Những thế lực chính trị bè phái mọc lên như nấm này được gọi bằng thuật ngữ 'Bằng đảng' (Bungdang). Ở giai đoạn khởi thủy sơ khai, việc tập hợp thu hút dư luận xoay quanh các bằng đảng và thiết lập cơ chế kìm kẹp 견제 lẫn nhau đã giúp cho công tác điều hành quốc gia diễn ra một cách tương đối hiệu quả và minh bạch. <strong>Tuy nhiên, sự biến chất thối nát bắt đầu xuất hiện khi những xung đột quyền lực giữa các bằng đảng ngày càng leo thang và trở nên cực đoan, làm nảy sinh ra vô vàn những tệ nạn nhức nhối trong triều đình. Đứng trước tình cảnh dầu sôi lửa bỏng đó, 'Đảng bình sách' đã được sinh ra như một phương án giải quyết nhằm phá vỡ sự độc quyền, tạo cơ hội cho tất cả các bằng đảng đều được tham gia vào vũ đài chính trị một cách bình đẳng và đồng đều.</strong> Chính sách này mang trong mình khát vọng vĩ đại là thiết lập lại thế cân bằng giữa các thế lực chính trị, thông qua việc gạt bỏ mọi ranh giới về hệ tư tưởng hay lợi ích cục bộ để trọng dụng nhân tài một cách công tâm. Trước một bối cảnh chính trị hiện đại đang ngập chìm trong những cuộc đấu khẩu vô nghĩa và chỉ nhăm nhăm bòn rút tư lợi cá nhân như ngày nay, thiết nghĩ chẳng phải chúng ta cũng đang vô cùng khát khao cần đến một cơ chế điều hòa cân bằng quyền lực tương tự như vậy hay sao?<span style="display:none;"></span>
-                    </div>
+                    <span class="trans-title">🎙️ Kịch bản &amp; 📖 Dịch nghĩa:</span>
+                    <div class="trans-content"><div class="trans-pairs"><div class="tp-row tp-multi"><div class="tp-spk">👩 <strong>여자:</strong></div><div class="tp-sub"><div class="tp-ko">조선 시대에는 탕평책이라는 정책이 있었는데요.</div><div class="tp-vi">Thời Joseon có chính sách gọi là Tangpyeongchaek.</div></div><div class="tp-sub"><div class="tp-ko">조선 시대에도 오늘날의 정당 정치처럼 서로 입장을 같이 하는 사람들끼리 정치 세력을 형성하고,</div><div class="tp-vi">Thời Joseon cũng có hình thức chính trị giống chính trị đảng phái ngày nay, những người cùng lập trường tập hợp thành thế lực chính trị</div></div><div class="tp-sub"><div class="tp-ko">반대되는 집단과 대립하기도 하는 정치 형태가 있었습니다.</div><div class="tp-vi">và đối lập với nhóm phản đối.</div></div><div class="tp-sub"><div class="tp-ko">이런 정치 세력을 붕당이라고 하는데요.</div><div class="tp-vi">Thế lực chính trị như vậy gọi là bungdang.</div></div><div class="tp-sub"><div class="tp-ko">초반에는 붕당을 중심으로 여론을 모으고 서로를 견제하면서 효율적인 국정 운영이 이루어졌습니다.</div><div class="tp-vi">Thời đầu, tập hợp dư luận quanh các bungdang và kiềm chế lẫn nhau đã giúp điều hành quốc gia hiệu quả.</div></div><div class="tp-sub"><div class="tp-ko">그런데 갈수록 붕당 간의 갈등이 심화되면서 폐단이 생겨났죠.</div><div class="tp-vi">Nhưng càng về sau mâu thuẫn giữa các bungdang càng sâu sắc và nảy sinh tệ nạn.</div></div><div class="tp-sub"><div class="tp-ko">이런 상황에서 모든 붕당이 정치에 골고루 참여할 수 있도록 한 것이 탕평책입니다.</div><div class="tp-vi">Trong tình hình đó, Tangpyeongchaek là chính sách để mọi bungdang đều tham gia chính trị một cách đồng đều.</div></div><div class="tp-sub"><div class="tp-ko">특정한 정치적 이념과 이해관계를 떠나 인재를 고르게 등용함으로써 정치 세력의 균형을 이루고자 했던 것이죠.</div><div class="tp-vi">Bằng cách sử dụng nhân tài đồng đều, không phân biệt tư tưởng chính trị và lợi ích đặc thù, họ muốn đạt được sự cân bằng giữa các thế lực chính trị.</div></div><div class="tp-sub"><div class="tp-ko">불필요한 언쟁을 일삼고, 각자의 이익만을 추구하는 오늘날의 정치 상황에도 이런 균형을 위한 제도가 시행되어야 하지 않을까요?</div><div class="tp-vi">Trong tình hình chính trị ngày nay, nơi người ta tranh cãi vô ích và chỉ theo đuổi lợi ích riêng, chẳng phải cũng nên thực hiện chế độ vì sự cân bằng như vậy sao?</div></div></div></div></div>
                     <span class="trans-title">📝 Dịch đáp án:</span>
                     <div class="opt-trans">
                         <ul>

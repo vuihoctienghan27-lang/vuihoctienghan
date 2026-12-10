@@ -697,6 +697,324 @@ function updateTimerDisplay() {
 
 window.lastScrollPositionBeforeExplain = window.lastScrollPositionBeforeExplain || 0;
 
+// Bản chỉ-xem của câu hỏi (kèm yêu cầu "※ [..]" và đoạn văn dùng chung của nhóm)
+function questionPreviewHtml(block) {
+    const parts = [];
+    for (let el = block.previousElementSibling; el; el = el.previousElementSibling) {
+        if (el.matches('.question-block')) continue;
+        parts.unshift(el);
+        if (el.matches('.instruction')) break;
+    }
+    parts.push(block);
+
+    const box = document.createElement('div');
+    parts.forEach(el => box.appendChild(el.cloneNode(true)));
+    box.querySelectorAll('.action-area, script').forEach(el => el.remove());
+    box.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    // Giữ nút loa để nghe lại; các thao tác khác (chọn đáp án) bị gỡ
+    box.querySelectorAll('[onclick]:not(.speaker-icon)').forEach(el => el.removeAttribute('onclick'));
+    // Không để bộ chấm điểm / audio tính bản sao là một câu hỏi nữa
+    box.querySelectorAll('.question-block').forEach(el => el.classList.remove('question-block'));
+    return box.innerHTML;
+}
+
+function injectExplainStyles() {
+    if (document.getElementById('explain-tabs-style')) return;
+    const style = document.createElement('style');
+    style.id = 'explain-tabs-style';
+    style.textContent = `
+        .explain-popup .explain-tabs { display: flex; gap: 6px; margin-bottom: 8px; border-bottom: 2px solid var(--border-color); }
+        .explain-popup .explain-tab { flex: 1; border: 0; background: none; padding: 5px 8px; cursor: pointer; font: 800 .85rem 'Pretendard','Inter',sans-serif; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+        .explain-popup .explain-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+        .explain-popup .explain-pane { text-align: left; line-height: 1.7; height: 76vh; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 4px; }
+        .explain-popup .explain-pane[hidden] { display: none; }
+        .explain-popup .explain-pane img { max-width: 100%; height: auto; }
+        .explain-popup .explain-pane[data-pane="question"] .option { cursor: default; pointer-events: none; }
+        .explain-popup .ans-pairs { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 14px; }
+        .explain-popup .ans-row { padding: 9px 12px; border-radius: 10px; background: rgba(148,163,184,.12); border-left: 3px solid transparent; }
+        .explain-popup .ans-row.ans-correct { background: rgba(34,197,94,.12); border-left-color: #22c55e; }
+        .explain-popup .ans-row.ans-chosen-bad { background: rgba(244,63,94,.12); border-left-color: #f43f5e; }
+        .explain-popup .ans-ko { font-weight: 600; line-height: 1.55; }
+        .explain-popup .ans-num { margin-right: 6px; font-weight: 800; color: #2563eb; }
+        .explain-popup .ans-vi { margin-top: 2px; padding-left: 22px; font-size: .84em; line-height: 1.5; color: #64748b; }
+        body.dark-mode .explain-popup .ans-vi { color: #94a3b8; }
+        .explain-popup .ans-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .72em; font-weight: 800; vertical-align: middle; }
+        .explain-popup .ans-tag-ok { background: #22c55e; color: #fff; }
+        .explain-popup .ans-tag-me { background: #2563eb; color: #fff; }
+        .explain-popup .ans-chosen-bad .ans-tag-me { background: #f43f5e; }
+        .explain-popup .ans-verdict { font-weight: 700; padding: 6px 2px; }
+        .explain-popup .ans-verdict.ok { color: #16a34a; }
+        .explain-popup .ans-verdict.bad { color: #dc2626; }
+        .explain-popup .trans-pairs { display: flex; flex-direction: column; gap: 8px; font-style: normal; }
+        .explain-popup .trans-pairs .tp-row { padding: 8px 12px; border-radius: 10px; background: rgba(148,163,184,.12); border-left: 3px solid #93c5fd; }
+        .explain-popup .trans-pairs .tp-ko { font-size: 1.02em; line-height: 1.6; font-weight: 500; font-style: normal; }
+        .explain-popup .trans-pairs .tp-vi { margin-top: 3px; font-size: .84em; line-height: 1.5; color: #64748b; font-style: normal; }
+        body.dark-mode .explain-popup .trans-pairs .tp-row { background: rgba(148,163,184,.1); border-left-color: #60a5fa; }
+        body.dark-mode .explain-popup .trans-pairs .tp-vi { color: #94a3b8; }
+        .explain-popup.swal2-popup { padding: 8px 14px 12px; }
+        .explain-popup .swal2-title { font-size: 1rem; font-weight: 800; padding: 2px 36px 4px; margin: 0; line-height: 1.3; }
+        .explain-popup .swal2-close { top: 2px; right: 4px; width: 32px; height: 32px; font-size: 1.6rem; }
+        .explain-popup .swal2-html-container { margin: 4px 0 0; padding: 0; }
+        .explain-popup .tp-playbtn { border: 0; background: rgba(37,99,235,.12); color: #2563eb; width: 22px; height: 22px; padding: 0; margin-right: 6px; border-radius: 50%; font-size: .62rem; line-height: 22px; text-align: center; cursor: pointer; vertical-align: middle; }
+        .explain-popup .tp-playbtn:hover { background: #2563eb; color: #fff; }
+        .explain-popup .tp-play.tp-playing { background: rgba(37,99,235,.16); outline: 1px solid rgba(37,99,235,.45); }
+        @media (max-width: 600px) { .explain-popup .swal2-title { font-size: .95rem; padding-left: 36px; padding-right: 36px; } }
+    `;
+    document.head.appendChild(style);
+}
+
+// ĐÁP ÁN trong hộp giải thích: tiếng Hàn ở trên – bản dịch tiếng Việt nhỏ hơn ở dưới,
+// đánh dấu đáp án đúng và đáp án người học đã chọn.
+const CIRCLED = '①②③④';
+function buildAnswerPairsHtml(block, content) {
+    if (!block) return null;
+    const opts = Array.from(block.querySelectorAll('.options > .option'));
+    if (opts.length < 2) return null;
+    const ko = opts.map(o => {
+        const c = o.cloneNode(true);
+        c.querySelectorAll('.num').forEach(n => n.remove());
+        return (c.textContent || '').replace(/\s+/g, ' ').trim();
+    });
+    if (ko.some(t => !t)) return null; // đáp án là hình ảnh → giữ nguyên bản cũ
+    const correctIdx = opts.findIndex(o => /checkAnswer\([^)]*true\s*\)/.test(o.getAttribute('onclick') || ''));
+    let chosenIdx = opts.findIndex(o => o.classList.contains('selected'));
+    if (chosenIdx < 0) chosenIdx = opts.findIndex(o => o.classList.contains('wrong'));
+    if (chosenIdx < 0 && !isExamSubmitted) chosenIdx = opts.findIndex(o => o.classList.contains('correct'));
+
+    const root = document.createElement('div');
+    root.innerHTML = content.innerHTML;
+    // Lấy bản dịch từng đáp án từ phần cũ rồi gỡ phần đó khỏi hộp
+    let vi = [], anchor = null;
+    const optTrans = root.querySelector('.opt-trans');
+    if (optTrans) {
+        vi = Array.from(optTrans.querySelectorAll('li')).map(li => li.textContent.replace(/^\s*[①②③④]\s*/, '').replace(/\s+/g, ' ').trim());
+        anchor = optTrans;
+        const prev = optTrans.previousElementSibling;
+        if (prev && prev.classList.contains('trans-title')) prev.textContent = '📝 Đáp án & dịch nghĩa:';
+    } else {
+        for (const p of root.querySelectorAll('p')) {
+            const parts = p.innerHTML.replace(/<span style="display:none;"><\/span>/g, '').split(/<br\s*\/?>/i);
+            const idx = parts.map(t => { const x = document.createElement('div'); x.innerHTML = t; return x.textContent.trim(); });
+            if (idx.filter(t => CIRCLED.includes(t.charAt(0))).length >= 3) {
+                const keep = [];
+                parts.forEach((t, i) => {
+                    if (CIRCLED.includes(idx[i].charAt(0))) vi.push(idx[i].replace(/^[①②③④]\s*/, '').replace(/\s+/g, ' '));
+                    else if (idx[i]) keep.push(t);
+                });
+                p.innerHTML = keep.join('<br>');
+                anchor = p;
+                break;
+            }
+        }
+    }
+    if (vi.length !== ko.length) return null;
+    const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const rows = ko.map((k, i) => {
+        const cls = ['ans-row'];
+        if (i === correctIdx) cls.push('ans-correct');
+        if (i === chosenIdx) cls.push(i === correctIdx ? 'ans-chosen-ok' : 'ans-chosen-bad');
+        const tag = '';
+        return `<div class="${cls.join(' ')}"><div class="ans-ko"><span class="ans-num">${CIRCLED[i]}</span>${esc(k)}${tag}</div><div class="ans-vi">${esc(vi[i])}</div></div>`;
+    }).join('');
+    let verdict = '';
+    if (chosenIdx >= 0 && correctIdx >= 0) verdict = chosenIdx === correctIdx
+        ? `<div class="ans-verdict ok">✅ Bạn đã chọn ${CIRCLED[chosenIdx]} – chính xác.</div>`
+        : `<div class="ans-verdict bad">❌ Bạn đã chọn ${CIRCLED[chosenIdx]} – đáp án đúng là ${CIRCLED[correctIdx]}.</div>`;
+    else if (!isExamSubmitted || chosenIdx < 0) verdict = '<div class="ans-verdict">Bạn chưa chọn đáp án cho câu này.</div>';
+    const box = document.createElement('div');
+    box.className = 'ans-pairs';
+    box.innerHTML = verdict + rows;
+    if (anchor && anchor.parentNode) {
+        if (anchor === optTrans || !anchor.textContent.trim()) anchor.replaceWith(box);
+        else anchor.after(box);
+    } else root.prepend(box);
+    return root.innerHTML;
+}
+
+// ĐỀ BÀI (đề đọc): tiếng Hàn ở trên – bản dịch tiếng Việt từng câu ở dưới, giống "Kịch bản & Dịch nghĩa" của phần nghe.
+// Đọc đoạn văn / câu hỏi gốc trong trang, tách câu rồi ghép với các câu của bản dịch cũ (.trans-content).
+const INLINE_TAGS = /^(span|b|strong|i|em|u|a|mark|small|sub|sup|font|ruby|rt|rp)$/i;
+function flattenToLines(root) {
+    const lines = [];
+    let cur = '';
+    const flush = () => { if (cur.replace(/<[^>]+>|&nbsp;|\s/g, '')) lines.push(cur.trim()); cur = ''; };
+    const walk = node => {
+        node.childNodes.forEach(n => {
+            if (n.nodeType === 3) { cur += n.nodeValue.replace(/\[cite[^\]]*\]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\s+/g, ' '); return; }
+            if (n.nodeType !== 1) return;
+            const tag = n.tagName;
+            if (tag === 'BR') { flush(); return; }
+            if (/^(SCRIPT|STYLE|CITE|BUTTON)$/.test(tag)) return;
+            if (INLINE_TAGS.test(tag)) {
+                const c = n.cloneNode(true);
+                c.removeAttribute('id'); c.removeAttribute('onclick');
+                cur += c.outerHTML.replace(/\s+/g, ' ');
+                return;
+            }
+            flush(); walk(n); flush();
+        });
+    };
+    walk(root);
+    flush();
+    return lines;
+}
+// Cắt một dòng HTML thành các câu: ngắt sau . ? ! … (kèm ngoặc đóng) khi không nằm trong thẻ inline hay dấu ngoặc kép / số thập phân.
+function splitLineSentences(html) {
+    const out = [], n = html.length;
+    let start = 0, depth = 0, quote = 0, i = 0;
+    const closeQ = c => { if (c === '"' || c === "'") quote = quote ? 0 : 1; else if (/[”’」』›]/.test(c)) quote = Math.max(0, quote - 1); };
+    while (i < n) {
+        const ch = html[i];
+        if (ch === '<') {
+            const e = html.indexOf('>', i); if (e < 0) break;
+            const tag = html.slice(i, e + 1);
+            depth = Math.max(0, depth + (tag[1] === '/' ? -1 : /\/>$/.test(tag) ? 0 : 1));
+            i = e + 1; continue;
+        }
+        if (ch === '&') { const e = html.indexOf(';', i); if (e > 0 && e - i <= 6) { i = e + 1; continue; } }
+        if (/[“‘「『‹]/.test(ch)) quote++;
+        else if (ch === '"' || ch === "'") quote = quote ? 0 : 1;
+        else if (/[”’」』›]/.test(ch)) quote = Math.max(0, quote - 1);
+        else if (/[.?!…]/.test(ch) && !depth) {
+            let j = i + 1;
+            while (j < n && /[.?!…]/.test(html[j])) j++;
+            if (/\d/.test(html[i - 1] || '') && /\d/.test(html[j] || '')) { i = j; continue; }
+            let k = j;
+            while (k < n && /["”’'」』)›]/.test(html[k])) k++;
+            const closed = k > j;
+            if (quote > 0 && !closed) { i = j; continue; }
+            if (k >= n || /^\s|^</.test(html.slice(k))) {
+                for (let q = j; q < k; q++) closeQ(html[q]);
+                const s = html.slice(start, k).trim(); if (s) out.push(s);
+                start = i = k; continue;
+            }
+            i = j; continue;
+        }
+        i++;
+    }
+    const s = html.slice(start).trim(); if (s) out.push(s);
+    return out;
+}
+function sentencesOf(el) {
+    const res = [];
+    flattenToLines(el).forEach(line => splitLineSentences(line).forEach(s => {
+        const t = s.replace(/<[^>]+>/g, '').trim();
+        if (t && !/^(\d+\.|\(\s*\d+\s*점\s*\))$/.test(t)) res.push(s); // bỏ số câu "31." và nhãn điểm "(2점)"
+    }));
+    return res;
+}
+const hasKo = h => /[가-힣]/.test(h.replace(/<[^>]+>/g, ''));
+
+function pairQuestionText(block, html) {
+    if (!block || block.querySelector('.speaker-icon')) return html;
+    const root = document.createElement('div');
+    root.innerHTML = html;
+    if (root.querySelector('.trans-pairs')) return html;
+    // Nguồn tiếng Hàn: đoạn dùng chung của nhóm (trước câu) + đoạn trong câu + dòng câu hỏi
+    const shared = [];
+    for (let el = block.previousElementSibling; el; el = el.previousElementSibling) {
+        if (el.matches('.question-block')) continue;
+        if (el.matches('.shared-text')) shared.unshift(el);
+        if (el.matches('.instruction')) break;
+    }
+    block.querySelectorAll(':scope > .shared-text').forEach(el => shared.push(el));
+    const qt = block.querySelector(':scope > .question-text');
+    const qDiv = qt && (() => {
+        const c = qt.cloneNode(true);
+        c.querySelectorAll('.q-number, .speaker-icon, .q-score').forEach(n => n.remove());
+        return c;
+    })();
+    // Các khối "đề" khác trong câu (khung <보기>, tin nhắn, thông báo…) không nằm trong .question-text / .options
+    const stim = Array.from(block.children).filter(el => !el.matches('.question-text, .options, .action-area, .shared-text, script, style'));
+    const cl = els => { const d = document.createElement('div'); els.forEach(el => d.appendChild(el.cloneNode(true))); return d; };
+    const sources = [];
+    if (shared.length) sources.push(cl(shared));
+    stim.forEach(el => sources.push(cl([el])));
+    if (stim.length > 1) sources.push(cl(stim));
+    if (shared.length && stim.length) sources.push(cl([...shared, ...stim]));
+    if (qDiv) sources.push(qDiv);
+
+    let done = 0;
+    root.querySelectorAll('.trans-box > .trans-content').forEach(tc => {
+        const box = tc.parentElement;
+        const title = tc && tc.previousElementSibling && tc.previousElementSibling.classList.contains('trans-title') ? tc.previousElementSibling : null;
+        if (!title) return;
+        if (!/^\s*📖/.test(title.textContent) || /hình ảnh|Bản đồ|Bảng|Poster|Băng rôn/.test(title.textContent)) return;
+        const viSents = sentencesOf(tc).map(s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim());
+        if (!viSents.length) return;
+        // chọn nguồn có số câu khớp bản dịch; "câu hỏi" ưu tiên dòng câu hỏi
+        const order = /câu hỏi/.test(title.textContent) ? [...sources].reverse() : sources;
+        let pick = null, kos = null;
+        for (const src of order) {
+            if (src.querySelector('img, table, svg, canvas')) continue;
+            const s = sentencesOf(src);
+            if (!s.length || !s.every(hasKo) && s.filter(hasKo).length < s.length) { if (!s.some(hasKo)) continue; }
+            if (s.length === viSents.length) { pick = src; kos = s; break; }
+        }
+        let rows;
+        if (pick) {
+            rows = kos.map((k, i) => `<div class="tp-row"><div class="tp-ko">${k}</div><div class="tp-vi">${viSents[i].replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div></div>`);
+        } else {
+            // số câu lệch → vẫn cho xem đề bài ở trên, bản dịch nguyên đoạn ở dưới
+            if (/câu trong|Bogi|보기/.test(title.textContent)) return; // khung <보기>: không đoán nguồn
+            const cand = order.filter(s => !s.querySelector('img, table, svg, canvas') && s.textContent.replace(/\s/g, '').length > 3 && hasKo(s.innerHTML));
+            const src = cand.sort((a, b) => Math.abs(sentencesOf(a).length - viSents.length) - Math.abs(sentencesOf(b).length - viSents.length))[0];
+            if (!src) return;
+            rows = [`<div class="tp-row"><div class="tp-ko">${flattenToLines(src).join('<br>')}</div><div class="tp-vi">${tc.innerHTML}</div></div>`];
+            box.dataset.pairFallback = '1';
+            window._pairDiag = (window._pairDiag || []).concat([{ id: block.id, ko: order.map(o => sentencesOf(o).length), vi: viSents.length }]);
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'trans-content';
+        wrap.innerHTML = `<div class="trans-pairs">${rows.join('')}</div>`;
+        tc.replaceWith(wrap);
+        title.textContent = '📖 Đề bài & dịch nghĩa:';
+        done++;
+    });
+    return done ? root.innerHTML : html;
+}
+window._pairQuestionText = pairQuestionText;
+window._sentencesOf = sentencesOf;
+
+// Bấm vào một câu trong "Kịch bản & Dịch nghĩa" để nghe đúng đoạn audio của câu đó.
+function bindLinePlayback(popup, block) {
+    const data = window.TRANSCRIPT_DATA;
+    const oc = block?.querySelector('.speaker-icon')?.getAttribute('onclick') || '';
+    const m = oc.match(/playQuestionAudio\(\s*([\d.]+)\s*,\s*([\d.]+)/);
+    if (!Array.isArray(data) || !m || typeof window.playQuestionAudio !== 'function') return;
+    const s0 = parseFloat(m[1]) - 40, e0 = parseFloat(m[2]) + 1;
+    const norm = t => String(t || '').replace(/^\s*(?:👨|👩|🎙️)\s*(?:Nam|Nữ)?\s*:?\s*/u, '').replace(/^\s*Câu\s*\d+\.\s*/, '').replace(/[\s.,!?"'“”‘’…~\-]/g, '').toLowerCase();
+    const cues = data.filter(c => c.start >= s0 && c.start <= e0).map(c => ({ c, v: norm(c.vi) }));
+    popup.querySelectorAll('.tp-row:not(.tp-multi), .tp-sub').forEach(row => {
+        const vi = norm(row.querySelector('.tp-vi')?.textContent);
+        if (!vi) return;
+        for (let i = 0; i < cues.length; i++) {
+            let acc = '', j = i;
+            while (j < cues.length && acc.length < vi.length && vi.startsWith(acc + cues[j].v)) acc += cues[j++].v;
+            if (acc === vi && j > i) {
+                row.dataset.start = cues[i].c.start;
+                row.dataset.end = cues[j - 1].c.end;
+                row.classList.add('tp-play');
+                const ko = row.querySelector('.tp-ko');
+                if (ko) {
+                    const b = document.createElement('button');
+                    b.type = 'button'; b.className = 'tp-playbtn'; b.title = 'Nghe câu này'; b.setAttribute('aria-label', 'Nghe câu này'); b.textContent = '▶';
+                    ko.prepend(b);
+                }
+                return;
+            }
+        }
+    });
+    popup.addEventListener('click', e => {
+        const btn = e.target.closest('.tp-playbtn');
+        const row = btn && btn.closest('.tp-play');
+        if (!row) return;
+        popup.querySelectorAll('.tp-playing').forEach(r => r.classList.remove('tp-playing'));
+        row.classList.add('tp-playing');
+        window.playQuestionAudio(parseFloat(row.dataset.start), parseFloat(row.dataset.end) + 0.3, block);
+    });
+}
+
 window.toggleExplain = (btn) => {
     const content = btn.nextElementSibling;
     if (!content) return;
@@ -704,13 +1022,35 @@ window.toggleExplain = (btn) => {
         content.style.display = (content.style.display === 'block') ? 'none' : 'block';
         return;
     }
-    const html = content.innerHTML;
+    const block = btn.closest('.question-block');
+    const num = block?.querySelector('.q-number')?.textContent.replace(/\D/g, '');
+    let explainInner = content.innerHTML;
+    try { explainInner = buildAnswerPairsHtml(block, content) || explainInner; } catch (e) { console.warn('[AnswerPairs]', e); }
+    try { explainInner = pairQuestionText(block, explainInner); } catch (e) { console.warn('[QuestionPairs]', e); }
+    const explain = `<div class="explain-popup-body explain-pane" data-pane="explain">${explainInner}</div>`;
+    const tabs = block ? `<div class="explain-tabs">
+            <button type="button" class="explain-tab" data-tab="question">Đề bài</button>
+            <button type="button" class="explain-tab active" data-tab="explain">Giải thích</button>
+        </div>` : '';
+    const question = block
+        ? `<div class="explain-pane" data-pane="question" hidden>${questionPreviewHtml(block)}</div>` : '';
+    injectExplainStyles();
     Swal.fire({
-        title: '📖 Giải thích chi tiết',
-        html: `<div class="explain-popup-body" style="text-align:left;max-height:70vh;overflow-y:auto;line-height:1.7;padding-right:4px;">${html}</div>`,
+        title: num ? `📖 Giải thích câu ${num}` : '📖 Giải thích chi tiết',
+        html: tabs + explain + question,
+        didOpen: (popup) => {
+            try { bindLinePlayback(popup, block); } catch (e) { console.warn('[LinePlay]', e); }
+            popup.querySelector('.explain-tabs')?.addEventListener('click', (e) => {
+                const tab = e.target.closest('.explain-tab');
+                if (!tab) return;
+                popup.querySelectorAll('.explain-tab').forEach(t => t.classList.toggle('active', t === tab));
+                popup.querySelectorAll('.explain-pane').forEach(pane => { pane.hidden = pane.dataset.pane !== tab.dataset.tab; });
+            });
+        },
         width: 'min(920px, 95vw)',
         showConfirmButton: false,
         showCloseButton: true,
+        returnFocus: false, // đóng popup không kéo trang về nút "Xem giải thích"
         background: 'var(--bg-card)',
         color: 'var(--primary-text)',
         customClass: { popup: 'explain-popup' }

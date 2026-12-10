@@ -271,29 +271,38 @@
         return { score: null, feedback: raw.trim() };
     }
 
+    function questionNo(scoreElId) {
+        var m = /(?:^|-)(5[12])(?:-|$)/.exec(scoreElId || '');
+        return m ? parseInt(m[1], 10) : 51;
+    }
+
     // ── System prompt ──
-    function buildSystemPrompt(config) {
-        var parts = ['Bạn chấm bài viết TOPIK II tiếng Hàn câu 51-52. LUÔN trả lời bằng tiếng Việt, định dạng JSON.'];
+    // qNo: 51 hoặc 52 (suy ra từ id ô điểm 'score-51-a'...). Hai câu có VĂN PHONG khác nhau nên chấm khác nhau.
+    function buildSystemPrompt(config, qNo) {
+        var is52 = qNo === 52;
+        var parts = ['Bạn chấm bài viết TOPIK II tiếng Hàn câu ' + (is52 ? '52' : '51') + ' (điền vào chỗ trống, mỗi chỗ 5 điểm). LUÔN trả lời bằng tiếng Việt, định dạng JSON.'];
         parts.push('');
         parts.push('=== QUY TẮC VÀNG ===');
         parts.push('');
-        parts.push('• Nếu bài làm KHỚP ĐÚNG hoặc đồng nghĩa với đáp án chuẩn được cung cấp → cho ĐIỂM TỐI ĐA 5/5. KHÔNG được bịa lỗi hoặc trừ điểm oan.');
-        parts.push('• Các đuôi câu kính ngữ trang trọng ĐỀU HỢP LỆ như nhau: -습니다, -ㅂ니다, -십시오, -(으)십시오, -기 바랍니다, -아/어 주시기 바랍니다, -겠습니다.');
-        parts.push('• -ㅂ니다 dùng sau gốc từ kết thúc bằng NGUYÊN ÂM (ví dụ: 바라다 → 바랍니다, 하다 → 합니다, 보다 → 봅니다). KHÔNG bao giờ coi -ㅂ니다 là sai.');
-        parts.push('• ~기 바랍니다, ~아/어 주시기 바랍니다 là đuôi câu chuẩn rất phổ biến trong thông báo. Nếu đáp án chuẩn là dạng này mà học sinh viết đúng thì phải 5/5.');
-        parts.push('• Chỉ trừ điểm khi học sinh dùng đuôi không hợp văn cảnh (vd -아/어요 thân mật trong thông báo trang trọng, hoặc sai ý), chứ KHÔNG phạt các dạng kính ngữ hợp lệ khác nhau.');
+        parts.push('• Nếu bài làm KHỚP ĐÚNG hoặc đồng nghĩa với đáp án chuẩn được cung cấp (cùng ý, đúng ngữ pháp, đúng văn phong) → cho ĐIỂM TỐI ĐA 5/5. KHÔNG được bịa lỗi hoặc trừ điểm oan.');
+        parts.push('• Chỗ trống chỉ là MỘT PHẦN của câu: nội dung viết phải nối trơn với phần chữ đã in trước/sau chỗ trống. Không lặp lại phần đã in sẵn (vd sau chỗ trống đã có "것이 좋다" thì không viết thêm "것이 좋다").');
         parts.push('');
-        parts.push('=== THANG ĐIỂM CHI TIẾT ===');
+        parts.push('=== VĂN PHONG (QUAN TRỌNG NHẤT) ===');
         parts.push('');
-        parts.push('CÂU 51 (điền vào chỗ trống — thường là thông báo/tuyển dụng):');
-        parts.push('1. Phải dùng từ khóa trong bài đọc — nếu bỏ từ khóa hoặc thay từ khác, trừ 1-2 điểm.');
-        parts.push('2. Văn bản thông báo cần đuôi trang trọng. Đuôi -습니다/-ㅂ니다/-(으)십시오/기 바랍니다 ĐỀU ĐÚNG. Chỉ trừ điểm khi dùng -아/어요 hoặc -는다 (không hợp thông báo trang trọng).');
-        parts.push('');
-        parts.push('CÂU 52 (viết tiếp câu — thường có đối lập/liệt kê):');
-        parts.push('1. Phải dùng từ nối liệt kê/đối lập: 첫째/둘째/셋째, 먼저/다음으로/끝으로, 하나는/다른 하나는, 긍정적인 것은/부정적인 것은.');
-        parts.push('   Thiếu từ nối → thiếu format → trừ 2 điểm.');
-        parts.push('2. Phải suy luận đúng ý đối lập với vế trước.');
-        parts.push('3. Đuôi câu phải khớp văn phong của bài (chấp nhận cả -습니다 lẫn -ㅂ니다).');
+        if (is52) {
+            parts.push('CÂU 52 là đoạn văn thuyết minh/nghị luận → TOÀN BỘ dùng văn viết 한다체 (đuôi -(ㄴ/는)다, -이다, -(으)ㄹ 것이다, -기 때문이다, -는 것이 좋다, -아/어야 한다, -(으)ㄹ 수 있다).');
+            parts.push('• Đuôi -습니다/-ㅂ니다, -아/어요, -(으)십시오, -ㄹ까요… là SAI văn phong ở câu 52 (đó là văn nói/thư từ). Nếu ý đúng nhưng dùng đuôi này → trừ 1-2 điểm (tối đa 3/5) và ghi rõ "sai văn phong, phải dùng -ㄴ/는다".');
+            parts.push('• Văn bản 한다체 thì viết -ㄴ다/-는다 ở câu trần thuật là ĐÚNG, không được coi là thiếu kính ngữ.');
+            parts.push('• Câu 52 KHÔNG yêu cầu từ nối liệt kê (첫째/둘째…); KHÔNG trừ điểm vì thiếu chúng. Chỉ cần ý hợp logic với câu trước/sau (vd 왜냐하면 … → kết thúc bằng -기 때문이다; 그러므로 … → -는 것이 좋다/-아/어야 한다).');
+            parts.push('• Chỗ trống thường là một mệnh đề/cụm từ, không nhất thiết là câu đầy đủ. Đừng trừ điểm vì "không đủ chủ ngữ" nếu nối đúng với phần chữ đã in.');
+        } else {
+            parts.push('CÂU 51 là văn bản thực dụng (email/tin nhắn/thông báo/quảng cáo) → văn phong phải KHỚP với phần chữ đã in trong bài.');
+            parts.push('• Văn trang trọng 합쇼체: -습니다/-ㅂ니다/-(으)십시오/-겠습니다/-ㅂ니까?/-기 바랍니다/-아/어 주시기 바랍니다 ĐỀU hợp lệ như nhau. -ㅂ니다 dùng sau gốc từ kết thúc bằng NGUYÊN ÂM (바라다 → 바랍니다, 하다 → 합니다). KHÔNG coi -ㅂ니다 là sai.');
+            parts.push('• Văn thân mật lịch sự 해요체 (-아/어요, -(으)ㄹ까요?) chỉ đúng khi phần chữ đã in cũng dùng -아/어요 (vd tin nhắn cho bạn bè). Nếu bài in sẵn dùng -습니다 mà học sinh viết -아/어요 (hoặc ngược lại) → trừ 1 điểm vì lệch văn phong.');
+            parts.push('• Không dùng 한다체 (-ㄴ/는다) trong văn bản thực dụng: đó là sai văn phong.');
+            parts.push('• Chỗ trống có dấu "?" phía sau phải kết thúc bằng đuôi câu hỏi (-ㅂ니까?, -(으)ㄹ까요?, -(으)면 됩니까?, -도 될까요?).');
+            parts.push('• Nếu đề cho từ khóa/ngữ pháp bắt buộc: bỏ từ khóa hoặc thay từ khác nghĩa → trừ 1-2 điểm.');
+        }
         parts.push('');
         parts.push('QUY TẮC CHÍNH TẢ (chỉ trừ khi SAI THẬT):');
         parts.push('• Chỉ trừ điểm chính tả khi chắc chắn sai (kiểm tra kỹ từng âm tiết). Nếu không chắc, đừng bịa lỗi.');
@@ -327,7 +336,7 @@
     var userTextTemplate = 'Học sinh viết: "' + '{TEXT}' + '"\n\n' +
         'Phân tích CHI TIẾT: đúng/sai ý chính? đúng/sai ngữ pháp? đúng/sai từ vựng? ' +
         'CÓ LỖI CHÍNH TẢ KHÔNG? (kiểm tra từng âm tiết) ' +
-        'đuôi câu có khớp văn phong không? có dùng từ nối liệt kê/đối lập không? ' +
+        'đuôi câu có khớp văn phong của câu (51: khớp phần chữ in sẵn; 52: phải là 한다체) không? có nối trơn với phần chữ in sẵn không? ' +
         'so với đáp án chuẩn khác gì?\n' +
         'Nếu có lỗi chính tả, GHI RÕ từ sai và từ đúng trong nhận xét.\n' +
         'Trả lời CHỈ 1 dòng JSON, không thêm gì khác:\n' +
@@ -356,7 +365,7 @@
             return;
         }
 
-        var systemPrompt = buildSystemPrompt(config);
+        var systemPrompt = buildSystemPrompt(config, questionNo(scoreElId));
         var userText = userTextTemplate.replace('{TEXT}', text);
 
         callAI(systemPrompt, userText).then(function(raw) {
@@ -375,7 +384,7 @@
         if (exp) exp.style.display = 'block';
         sc.innerHTML = '<strong style="color:#2563eb;">⏳ AI đang chấm điểm...</strong>';
 
-        var systemPrompt = buildSystemPrompt(context);
+        var systemPrompt = buildSystemPrompt(context, questionNo(scoreElId));
         var userText = userTextTemplate.replace('{TEXT}', text);
 
         callAI(systemPrompt, userText).then(function(raw) {

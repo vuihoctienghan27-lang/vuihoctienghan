@@ -23,6 +23,28 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
         }
     })();
 
+    // Bộ tách đuôi / cấu trúc ngữ pháp để tra từ đã chia (ko-deconj.js)
+    if(!window.KoDeconj){var _kd=document.createElement('script');_kd.src=rootPath+'assets/js/ko-deconj.js';document.head.appendChild(_kd);}
+    // Từ bổ sung (từ mượn, danh từ ghép) mà KRDict chưa có
+    function addExtras(){
+        if(!fullMap||!window.AutoVocabExtra) return;
+        for(var i=0;i<window.AutoVocabExtra.length;i++){
+            var e=window.AutoVocabExtra[i],k=e.w.toLowerCase(),ex=fullMap.get(k);
+            if(e.homo&&!fullLoaded) continue;   // mục đồng âm chỉ có nghĩa bổ sung: đợi KRDict nạp xong rồi gộp
+            if(!ex) fullMap.set(k,e);
+            else if(window.VocabExtraMerge&&ex!==e) fullMap.set(k,window.VocabExtraMerge(ex));   // gộp thêm nghĩa đồng âm còn thiếu (정의: định nghĩa...)
+        }
+    }
+    // Danh từ + 하다/되다/시키다 mà từ điển chỉ có danh từ → hiển thị là động từ (준비 → 준비하다)
+    function asDerivedVerb(entry,verbW){
+        if(!entry||!verbW||entry.base) return entry;
+        var c={};for(var k in entry)c[k]=entry[k];
+        var suf=verbW.slice(-3)==='시키다'?'시키다':verbW.slice(-2);
+        c.w=verbW;c.t='동사 (danh từ '+(entry.w||'')+' + '+suf+')';
+        return c;
+    }
+    if(!window.AutoVocabExtra){var _ve=document.createElement('script');_ve.src=rootPath+'assets/js/vocab-extra.js';_ve.onload=addExtras;document.head.appendChild(_ve);}
+
     // ── SVG icons ──
     var svgSpk = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#64748b" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
     var svgSearch = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#64748b" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
@@ -244,6 +266,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
             for(var i=0;i<window.AutoVocabDictFull.length;i++){var e=window.AutoVocabDictFull[i];var wk=e.w.toLowerCase();krMap.set(wk,e);if(!fullMap.has(wk))fullMap.set(wk,e);}
             fullLoaded=true;
         }
+        addExtras();
         var q=loadQueue;loadQueue=[];q.forEach(function(cb){cb();});
     }
     window.addEventListener('fulldictready',buildMap);
@@ -557,12 +580,15 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
 
     function lookup(word){
         var q=word.toLowerCase().trim();
+        var kdr=null;
         var cands=[q];
         var noSpace=q.replace(/\s+/g,'');
         if(noSpace!==q)cands.push(noSpace);
         if(fullMap){
             // Direct match first
             for(var ci=0;ci<cands.length;ci++){var e=fullMap.get(cands[ci]);if(e)return e;}
+            // Bộ tách đuôi/cấu trúc chính xác (ko-deconj.js) — ưu tiên trước bộ cắt đuôi cũ
+            if(window.KoDeconj){try{kdr=window.KoDeconj.resolve(cands[cands.length-1],function(k){return fullMap.get(k)||null;});}catch(_){kdr=null;}if(kdr&&kdr.entry)return kdr.derived?asDerivedVerb(kdr.entry,kdr.derived):kdr.entry;}
             // Then unfold
             for(var ci=0;ci<cands.length;ci++){
                 var unfolded=unfold(cands[ci]);
@@ -628,9 +654,39 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
             src:ctx?'📚 Theo bài + KRDict':(entry?'📚 KRDict':'📚 Theo bài')
         };
     }
+    // Bản dịch tiếng Việt của đúng câu đang bấm (nếu có) — dùng để chọn nghĩa khi từ chia đuôi mơ hồ
+    function viLineFor(el){
+        try{
+            var row=el&&el.closest?el.closest('.tp-sub,.tp-row'):null;
+            var v=row&&row.querySelector('.tp-vi');
+            return v?v.textContent:'';
+        }catch(_){return '';}
+    }
+    // Từ chia đuôi mơ hồ (들었어요: 듣다/들다, 가지요: 가다/가지다...) → chọn dạng gốc có nghĩa khớp bản dịch nhất
+    function pickByTranslation(word,current,viText){
+        if(!viText||!window.KoDeconj||!window.KoDeconj.resolveAll||!fullMap) return current;
+        var all;
+        try{all=window.KoDeconj.resolveAll(word,function(k){return fullMap.get(k)||null;});}catch(_){return current;}
+        if(!all||all.length<2) return current;
+        var ctx=' '+normVi(viText)+' ',best=null,bestScore=0;
+        all.forEach(function(c){
+            var senses=c.entry.base?[{m:c.entry.meaning||''}]:splitSenses(c.entry);
+            var sc=0;
+            senses.forEach(function(s){
+                String(s.m||'').split(/[;,]/).forEach(function(ph){
+                    var p=normVi(ph.replace(/\(.*?\)/g,''));
+                    if(p.length>=2&&ctx.indexOf(' '+p+' ')!==-1) sc=Math.max(sc,p.length);
+                });
+            });
+            if(sc>bestScore){bestScore=sc;best=c.entry;}
+        });
+        return best||current;
+    }
     // Lấy bản dịch (phần đáp án) gần nhất để làm ngữ cảnh xếp hạng
     function contextTextFor(el){
         try{
+            var ep=el&&el.closest?el.closest('.explain-popup'):null;
+            if(ep) return ep.textContent;
             var qb=el&&el.closest?el.closest('.question-block'):null;
             if(!qb) return '';
             var tr=qb.querySelector('.explanation-content .trans-content')||qb.querySelector('.trans-content');
@@ -731,6 +787,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
             if(spk)spk.addEventListener('click',function(ev){ev.stopPropagation();speakWord(data.w);});
             var np=document.getElementById('question-nav-panel');
             if(np&&!np.classList.contains('open')&&typeof window._navToggle==='function')window._navToggle();
+            if(typeof window._navShowDict==='function')window._navShowDict(true);   // trang đọc: nhảy sang tab Tra từ
         }else{
             document.getElementById('hv-word').textContent=data.w;
             resetSearchUI();
@@ -922,7 +979,8 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
     // ── Click handler ──
     document.addEventListener('click',async function(e){
         if(document.body.classList.contains('vocab-disabled')){panel.style.display='none';return;}
-        if(e.target.closest('#hover-vocab-panel')||e.target.closest('.swal2-container')||e.target.closest('.subtitle-list')) return;
+        if(e.target.closest('#hover-vocab-panel')||(e.target.closest('.swal2-container')&&!e.target.closest('.explain-popup'))||e.target.closest('.subtitle-list')) return;
+        if(e.target.closest('.explain-popup')&&(e.target.closest('button')||e.target.closest('.swal2-close'))) return;
         if(panel._ignoreClick) return;
         var opt = e.target.closest('.option');
         if(opt){
@@ -965,6 +1023,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
             return;
         }
         var result=lookup(word);
+        if(result&&!(fullMap&&fullMap.get(word.toLowerCase()))) result=pickByTranslation(word,result,viLineFor(e.target));
         if(result){showPanel(buildContextResult(result.w||result.base||word,'',[],result,contextTextFor(e.target)));return;}
         if(!fullLoaded){await loadDict();result=lookup(word);if(result){showPanel(buildContextResult(result.w||result.base||word,'',[],result,contextTextFor(e.target)));return;}}
         // Tách danh từ ghép không dấu cách (tên cơ quan, danh từ riêng...)

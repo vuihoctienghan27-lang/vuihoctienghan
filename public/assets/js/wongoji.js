@@ -1,4 +1,4 @@
-/* wongoji.js — Bộ xếp chữ 원고지 + kiểm tra nhanh + nhận xét theo tiêu chí chấm TOPIK II (câu 53)
+/* wongoji.js — Bộ xếp chữ 원고지 + kiểm tra nhanh + nhận xét theo tiêu chí chấm TOPIK II (câu 53; câu 54 qua opts.task = 54)
    - layout(text): xếp văn bản vào ô theo quy tắc 원고지 của TOPIK
    - quickCheck(text, prompt): bắt lỗi hình thức (độ dài, đuôi câu, văn nói, ngôi thứ nhất, 띄어쓰기…),
      mỗi lỗi có thể kèm `fix` (chuỗi thay thế) để sửa bằng 1 cú bấm
@@ -322,7 +322,68 @@
         [/(을|를) 들 수 있다/, '~을/를 들 수 있다'], [/가장 (높|많|낮|적|크)/, '가장 높다/많다']
     ];
 
-    function quickCheck(text, prompt) {
+    /* Kiểm tra chiều tăng/giảm: prompt.facts = [{ subj: 'regex chủ thể', dir: 'up'|'down'|'flat', name: 'tên hiển thị' }].
+       Tách bài thành mệnh đề (theo , / 반면 / 지만 / 며…), mệnh đề nhắc tới đúng 1 chủ thể mà dùng động từ ngược chiều thì báo lỗi. */
+    var UP_RE = /(급증|증가|늘어|늘었|늘고|늘며|늘어나|상승|올랐|오르|높아졌|확대|성장)/;
+    var DOWN_RE = /(급감|감소|줄어|줄었|줄고|줄며|하락|떨어|낮아졌|축소)/;
+    function directionIssues(text, facts) {
+        var out = [];
+        if (!facts || !facts.length) return out;
+        var re = /[^,.!?\n]+|[,.!?\n]/g, m;
+        var clauses = [], cur = null;
+        while ((m = re.exec(text))) {
+            if (/^[,.!?\n]$/.test(m[0])) continue;
+            // cắt thêm ở 반면 / 지만 / 면서 … trong mệnh đề
+            var seg = m[0], base = m.index, k, sub = /(반면에?|한편|지만|으나|이며|이고|하며|면서)/g, last = 0, mm;
+            while ((mm = sub.exec(seg))) {
+                clauses.push({ s: base + last, t: seg.slice(last, mm.index + mm[0].length) });
+                last = mm.index + mm[0].length;
+            }
+            clauses.push({ s: base + last, t: seg.slice(last) });
+        }
+        clauses.forEach(function (c) {
+            var hit = facts.filter(function (f) { return new RegExp(f.subj).test(c.t); });
+            if (hit.length !== 1) return;                 // không rõ chủ thể → không kết luận
+            var f = hit[0];
+            if (/않|못|없/.test(c.t)) return;
+            var up = UP_RE.exec(c.t), down = DOWN_RE.exec(c.t);
+            var bad = null;
+            if (f.dir === 'up' && down && !up) bad = down;
+            else if (f.dir === 'down' && up && !down) bad = up;
+            else if (f.dir === 'flat' && (up || down) && !/(소폭|약간|조금|거의|큰 변화가 없)/.test(c.t)) bad = up || down;
+            if (!bad) return;
+            var want = f.dir === 'up' ? 'tăng' : f.dir === 'down' ? 'giảm' : 'gần như không đổi';
+            out.push({ start: c.s + bad.index, end: c.s + bad.index + bad[0].length, type: 'content',
+                       msg: 'Sai chiều số liệu: theo đề, ' + (f.name || 'mục này') + ' ' + want + ', nhưng câu này viết ngược lại. Xem lại biểu đồ.' });
+        });
+        return out;
+    }
+
+    var MARKERS54 = ['첫째', '둘째', '셋째', '우선', '먼저', '또한', '게다가', '뿐만 아니라', '반면', '한편', '물론', '예를 들어',
+        '왜냐하면', '그러나', '하지만', '그러므로', '따라서', '이처럼', '이와 같이', '이러한', '이를 위해', '마지막으로',
+        '결론적으로', '특히', '그리고', '그 결과'];
+    var PATTERNS54 = [
+        [/(아|어|해|여)야 (한다|할)/, '~아/어야 한다'], [/기 때문(에|이다)/, '~기 때문에/~기 때문이다'],
+        [/에 (큰 |긍정적인 |부정적인 )?(영향을 (미치|주)|도움이 되)/, '~에 영향을 미치다/도움이 되다'], [/뿐만 아니라/, '~뿐만 아니라'],
+        [/(반면|이와 달리|이에 반해)/, '~(으)ㄴ 반면'], [/예를 들어|예컨대/, '예를 들어'], [/기 위해(서)?|(으)?려면/, '~기 위해/~(으)려면'],
+        [/(ㄹ|을|할) 수 있다/, '~(으)ㄹ 수 있다'], [/(는|ㄴ|은) 것이 (중요|필요|바람직)/, '~는 것이 중요하다'],
+        [/에 따라(서)?/, '~에 따라'], [/(을|ㄹ)수록|ㄹ수록/, '~(으)ㄹ수록'], [/(으)?로 인해|(으)?로 인하여/, '~(으)로 인해'],
+        [/(필요가 있다)/, '~(으)ㄹ 필요가 있다'], [/(라고|고) (할|볼) 수 있다/, '~(이)라고 할/볼 수 있다'], [/(는|ㄴ)다면/, '~(ㄴ/는)다면'],
+        [/(으)?ㄴ 만큼|는 만큼/, '~는 만큼'], [/(으)?ㄹ 뿐/, '~(으)ㄹ 뿐'], [/(도록|게 하)/, '~도록/~게 하다'], [/는 데 (도움|필요|중요|어려움)/, '~는 데 도움이 되다']
+    ];
+    var Q_STOP = ['무엇인가', '무엇입니까', '어떠한', '어떤', '어떻게', '필요한가', '필요합니까', '있는가', '있습니까', '하는가', '합니까', '되는가', '쓰라',
+        '생각하십니까', '어떠한가', '이루어지지', '않는', '이유', '문제', '무엇', '위해', '위해서', '때', '것은', '누구이며', '어떤'];
+    function questionWords(q) {
+        return String(q).replace(/[?.,‘’'"“”]/g, '').split(/\s+/)
+            .map(function (w) { return w.replace(/(이란|란|에서|으로|에게|까지|부터|은|는|이|가|을|를|에|의|와|과|도|로|만)$/, ''); })
+            .filter(function (w) { return w.length >= 2 && Q_STOP.indexOf(w) === -1 && !/(인가|입니까|는가|합니까)$/.test(w); })
+            .slice(0, 5);
+    }
+
+    function quickCheck(text, prompt, opts) {
+        opts = opts || {};
+        var T54 = opts.task === 54;
+        var LEN_MIN = T54 ? 600 : 200, LEN_MAX = T54 ? 700 : 300;
         text = (text || '').replace(/\r\n?/g, '\n');
         var L = layout(text);
         var issues = [];
@@ -330,14 +391,14 @@
 
         // 1) Độ dài (tính theo số ô 원고지, gồm cả ô trống)
         var n = L.used;
-        var length = { count: n, status: n < 200 ? 'short' : (n > 300 ? 'long' : 'ok') };
+        var length = { count: n, status: n < LEN_MIN ? 'short' : (n > LEN_MAX ? 'long' : 'ok') };
 
-        if (!text.trim()) return { layout: L, length: length, issues: [], info: [], structure: [], coverage: null, termsMissing: [], sentences: [], markers: [], patterns: [] };
+        if (!text.trim()) return { layout: L, length: length, issues: [], info: [], structure: [], coverage: null, termsMissing: [], questionsMissing: [], paragraphs: 0, sentences: [], markers: [], patterns: [] };
 
         // 2) Tiêu đề
         var firstLine = text.split('\n')[0].trim();
         var titleEnd = -1;
-        if (text.indexOf('\n') !== -1 && firstLine.length > 0 && firstLine.length <= 30 && !/[.?!]["'”’]?$/.test(firstLine) && !/다$/.test(firstLine)) {
+        if (!T54 && text.indexOf('\n') !== -1 && firstLine.length > 0 && firstLine.length <= 30 && !/[.?!]["'”’]?$/.test(firstLine) && !/다$/.test(firstLine)) {
             var fs = text.indexOf(firstLine);
             titleEnd = fs + firstLine.length;
             issues.push({ start: fs, end: titleEnd, type: 'content', fix: '', manual: true, fixLabel: 'Xoá tiêu đề',
@@ -350,9 +411,21 @@
         });
 
         // 2c) Chép câu chỉ thị của đề
-        findAll(text, /200 ?~ ?300 ?자|쓰십시오|글의 제목|다음을 참고하여/).forEach(function (r) {
+        findAll(text, T54 ? /600 ?~ ?700 ?자|쓰십시오|쓰시오|문제를 그대로|다음을 (주제로|참고하여)/ : /200 ?~ ?300 ?자|쓰십시오|글의 제목|다음을 참고하여/).forEach(function (r) {
             issues.push({ start: r.start, end: r.end, type: 'content', msg: 'Có vẻ đang chép câu chỉ thị của đề. Không chép đề — chỉ viết nội dung trả lời.' });
         });
+
+        // 2d) Câu 54: chép nguyên câu hỏi của đề
+        if (T54 && prompt && prompt.questions) {
+            prompt.questions.forEach(function (q) {
+                var key = String(q).replace(/[?\s.]/g, '').slice(0, 12);
+                if (key.length < 8) return;
+                var re = new RegExp(key.split('').map(function (ch) { return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s*'));
+                findAll(text, re).forEach(function (r) {
+                    issues.push({ start: r.start, end: r.end, type: 'content', msg: 'Có vẻ đang chép lại câu hỏi của đề. Đề ghi rõ “문제를 그대로 옮겨 쓰지 마시오” — hãy diễn đạt lại bằng lời của mình.' });
+                });
+            });
+        }
 
         // 3) Đuôi câu: phải là -다 (한다체); câu thiếu dấu chấm
         var sentences = splitSentences(text);
@@ -363,7 +436,8 @@
             var tailStart = s.start + Math.max(0, body.length - 3);
             var tailEnd = s.start + body.length;
             var ef = endingFix(body);
-            if (/요$/.test(body) || /니다$/.test(body)) {
+            var politeNida = /니다$/.test(body) && jong(body.charAt(body.length - 3)) === 17;   // 습니다/합니다/입니다… (아니다 không tính)
+            if (/요$/.test(body) || politeNida) {
                 politeCount++;
                 var polite = /요$/.test(body);
                 var it = { start: tailStart, end: tailEnd, type: 'style',
@@ -372,7 +446,7 @@
                 if (ef) { it.start = tailEnd - ef.from.length; it.fix = ef.to; }
                 issues.push(it);
             } else if (/까$/.test(body) || s.punct.indexOf('?') !== -1) {
-                issues.push({ start: s.start, end: tailEnd, type: 'style', msg: 'Câu hỏi không phù hợp với văn mô tả số liệu. Viết thành câu trần thuật kết thúc bằng -다.' });
+                issues.push({ start: s.start, end: tailEnd, type: 'style', msg: T54 ? 'Câu hỏi tu từ nên hạn chế trong bài nghị luận. Viết thành câu trần thuật kết thúc bằng -다.' : 'Câu hỏi không phù hợp với văn mô tả số liệu. Viết thành câu trần thuật kết thúc bằng -다.' });
             } else if (/(음|함|됨|임)$/.test(body)) {
                 issues.push({ start: tailEnd - 1, end: tailEnd, type: 'grammar', msg: 'Câu kết thúc bằng danh từ hoá -음/-함 (kiểu ghi chú, 개조식). Viết trọn câu với đuôi -다.' });
             } else if (!/다$/.test(body)) {
@@ -392,6 +466,14 @@
             });
         });
         batchimRules(text).forEach(function (x) { issues.push(x); });
+        if (T54) {
+            // Câu 54 là bài nghị luận nêu ý kiến riêng → bỏ cảnh báo ngôi thứ nhất / “생각한다”, chỉ giữ cảnh báo “것 같다”
+            issues = issues.filter(function (x) { return !/ngôi thứ nhất|ý kiến cá nhân/.test(x.msg) && !/“(그런|이런)”/.test(x.msg); });
+            findAll(text, /것 ?같(다|은|아|았|았다)/).forEach(function (r) {
+                issues.push({ start: r.start, end: r.end, type: 'style', msg: '“것 같다” là lối nói phỏng đoán, thiếu chắc chắn. Bài nghị luận nên khẳng định: ~(으)ㄹ 것이다, ~(이)라고 할 수 있다, ~(으)ㄴ/는 것으로 보인다.' });
+            });
+            issues.forEach(function (x) { x.msg = x.msg.replace(/câu 53/gi, 'câu 54'); });
+        }
 
         // Gộp lỗi trùng: cùng vị trí → giữ 1 (ưu tiên lỗi có bản sửa), cùng thông báo ở cùng chỗ → bỏ
         var byKey = {};
@@ -410,8 +492,16 @@
         if (L.notes.droppedLineStartSpace) info.push('Dấu cách rơi vào đầu dòng thì không viết ra (bỏ ô trống ở đầu dòng).');
         if (L.notes.attachedPunct) info.push('Dấu câu rơi vào đầu dòng hoặc ngoặc đóng sau dấu chấm được viết chung vào 1 ô (đúng quy tắc 원고지).');
 
+        if (prompt && prompt.facts) directionIssues(text, prompt.facts).forEach(function (x) { issues.push(x); });
+
         // 6) Bố cục
-        var structure = [
+        var paragraphs = text.split(/\n+/).filter(function (t) { return t.trim(); }).length;
+        var structure = T54 ? [
+            { key: 'intro', label: 'Mở bài: nêu vấn đề / bối cảnh (오늘날, 최근, 일반적으로…)', ok: /(오늘날|최근|현대 사회|요즘|일반적으로|흔히|많은 사람들|사회에서|이란|라는 것은|에 대해)/.test(text.slice(0, Math.max(120, Math.floor(text.length * 0.3)))) },
+            { key: 'body', label: 'Thân bài: lý do, ví dụ, so sánh (첫째, 왜냐하면, 예를 들어, 반면…)', ok: /(첫째|둘째|우선|먼저|또한|뿐만 아니라|왜냐하면|이유|원인|예를 들어|반면|그러나|하지만|때문)/.test(text) && L.used >= 300 },
+            { key: 'end', label: 'Kết bài: tóm lại / đề xuất (결론적으로, 따라서, 이를 위해…)', ok: /(결론적으로|따라서|이처럼|이러한|이를 위해|앞으로|마지막으로|필요하다|중요하다|해야 한다|바람직하다)/.test(text.slice(-Math.max(150, Math.floor(text.length * 0.3)))) },
+            { key: 'para', label: 'Chia đoạn: ít nhất 3 đoạn (mở – thân – kết), mỗi đoạn xuống dòng và lùi 1 ô', ok: paragraphs >= 3 }
+        ] : [
             { key: 'intro', label: 'Mở bài: giới thiệu cuộc khảo sát (cơ quan/đối tượng/chủ đề)', ok: /조사|대상으로|에 따르면|결과|자료/.test(text) },
             { key: 'body', label: 'Thân bài: mô tả số liệu, xu hướng tăng/giảm, so sánh', ok: /(증가|감소|늘어|늘었|줄어|줄었|상승|하락|높|낮|차지|많|적|배)/.test(text) && /[0-9]/.test(text) },
             { key: 'end', label: 'Kết bài: tóm lại / nguyên nhân / triển vọng', ok: /(전망|예상|기대|이처럼|이와 같이|이를 통해|이러한|따라서|앞으로|알 수 있다)/.test(text) }
@@ -424,6 +514,19 @@
             var miss = prompt.keyNumbers.filter(function (k) { return plain.indexOf(String(k).replace(/,/g, '')) === -1; });
             coverage = { total: prompt.keyNumbers.length, missing: miss };
         }
+        // 7b) Câu 54: mỗi câu hỏi của đề có được bàn tới không (so khớp từ khoá, chỉ mang tính gợi ý)
+        var questionsMissing = [];
+        if (T54 && prompt && prompt.questions && prompt.questions.length) {
+            var qw = prompt.questions.map(function (q) { return questionWords(q); });
+            var freq = {};
+            qw.forEach(function (ws) { ws.forEach(function (w) { freq[w] = (freq[w] || 0) + 1; }); });
+            questionsMissing = prompt.questions.filter(function (q, i) {
+                // bỏ các từ chủ đề xuất hiện ở nhiều câu hỏi (vd. “행복”): chúng có mặt trong mọi đoạn nên không phân biệt được ý
+                var words = qw[i].filter(function (w) { return freq[w] < 2 || prompt.questions.length < 2; });
+                if (!words.length) return false;
+                return !words.some(function (w) { return text.indexOf(w) !== -1 || (w.length >= 3 && text.indexOf(w.slice(0, 2)) !== -1); });
+            });
+        }
         var termsMissing = [];
         if (prompt && prompt.keyTerms) {
             termsMissing = prompt.keyTerms.filter(function (t) {
@@ -431,11 +534,12 @@
             }).map(function (t) { return t.split('|')[0]; });
         }
 
-        var markers = MARKERS.filter(function (m) { return new RegExp(NB + m.replace(/ /g, ' ?')).test(text); });
-        var patterns = PATTERNS.filter(function (p) { return p[0].test(text); }).map(function (p) { return p[1]; });
+        var markers = (T54 ? MARKERS54 : MARKERS).filter(function (m) { return new RegExp(NB + m.replace(/ /g, ' ?')).test(text); });
+        var patterns = (T54 ? PATTERNS54 : PATTERNS).filter(function (p) { return p[0].test(text); }).map(function (p) { return p[1]; });
 
         return { layout: L, length: length, issues: issues, info: info, structure: structure, coverage: coverage,
-                 termsMissing: termsMissing, sentences: sentences, politeCount: politeCount, markers: markers, patterns: patterns };
+                 termsMissing: termsMissing, questionsMissing: questionsMissing, paragraphs: paragraphs,
+                 sentences: sentences, politeCount: politeCount, markers: markers, patterns: patterns };
     }
 
     /* ================= Nhận xét theo tiêu chí chấm (ước lượng, không cần AI) =================
@@ -447,9 +551,10 @@
     function band8(v) { return v >= 7 ? '상' : v >= 4 ? '중' : '하'; }
     function clampN(v, max) { return Math.max(0, Math.min(max, Math.round(v))); }
 
-    function assess(check, text, prompt) {
+    function assess(check, text, prompt, opts) {
         text = text || '';
         if (!check || !text.trim()) return null;
+        if (opts && opts.task === 54) return assess54(check, text, prompt);
         var n = check.length.count;
         var byType = { grammar: 0, spelling: 0, spacing: 0, style: 0, content: 0 };
         check.issues.forEach(function (x) { if (byType[x.type] != null) byType[x.type]++; });
@@ -467,6 +572,8 @@
         else if (n < 200) { c -= 2; cn.push([false, 'Bài ' + n + ' ô, còn thiếu ' + (200 - n) + ' ô để đạt 200 — chưa đáp ứng yêu cầu độ dài của đề (200~300자).']); }
         else if (n > 300) { c -= 1; cn.push([false, 'Bài ' + n + ' ô, vượt quá 300 — cần cô đọng lại.']); }
         else cn.push([true, 'Độ dài ' + n + ' ô, nằm trong khoảng 200–300.']);
+        var wrongDir = check.issues.filter(function (x) { return /Sai chiều số liệu/.test(x.msg); }).length;
+        if (wrongDir) { c -= Math.min(3, wrongDir * 2); cn.push([false, 'Có ' + wrongDir + ' chỗ mô tả sai chiều tăng/giảm so với biểu đồ — lỗi đọc số liệu bị trừ điểm nội dung.']); }
         if (check.coverage && check.coverage.total) {
             var got = check.coverage.total - check.coverage.missing.length, ratio = got / check.coverage.total;
             if (ratio >= 0.9) cn.push([true, 'Nêu đủ số liệu quan trọng của đề (' + got + '/' + check.coverage.total + ').']);
@@ -552,6 +659,109 @@
                 { key: 'structure', name: '글의 전개 구조', vi: 'Bố cục, mạch văn', score: s, max: 7, band: band7(s), notes: sn,
                   ask: ['글의 구성이 명확하고 논리적인가?', '글의 내용에 따라 단락 구성이 잘 이루어졌는가?', '논리 전개에 도움이 되는 담화 표지를 적절하게 사용하였는가?'] },
                 { key: 'language', name: '언어 사용', vi: 'Sử dụng ngôn ngữ', score: l * 2, sub: l, max: 16, band: band8(l), notes: ln,
+                  ask: ['문법과 어휘를 다양하고 풍부하게 사용하였는가?', '문법, 어휘, 맞춤법 등의 사용이 정확한가?', '글의 목적과 기능에 따라 격식에 맞게 글을 썼는가?'] }
+            ]
+        };
+    }
+
+    /* ================= Câu 54 (50 điểm) =================
+       내용 및 과제 수행 12 · 글의 전개 구조 12 · 언어 사용 13×2 = 26.
+       Các mức 상/중/하 ở đây chia theo tỉ lệ thang của câu 53 (ước lượng), không phải bảng điểm công bố. */
+    function band12(v) { return v >= 10 ? '상' : v >= 5 ? '중' : '하'; }
+    function band13(v) { return v >= 11 ? '상' : v >= 6 ? '중' : '하'; }
+
+    function assess54(check, text, prompt) {
+        var n = check.length.count;
+        var byType = { grammar: 0, spelling: 0, spacing: 0, style: 0, content: 0 };
+        check.issues.forEach(function (x) { if (byType[x.type] != null) byType[x.type]++; });
+        var st = {}; check.structure.forEach(function (x) { st[x.key] = x.ok; });
+        var sentCount = check.sentences.length;
+        var bullet = check.issues.some(function (x) { return /개조식/.test(x.msg); });
+        var copied = check.issues.some(function (x) { return /chép câu chỉ thị|chép lại câu hỏi/.test(x.msg); });
+
+        /* --- 1. 내용 및 과제 수행 (12) --- */
+        var c = 12, cn = [];
+        if (n < 300) { c = Math.min(c, 3); cn.push([false, 'Bài mới ' + n + ' ô — quá ngắn so với yêu cầu 600–700 ký tự, chưa thể hiện đủ nội dung.']); }
+        else if (n < 450) { c = Math.min(c, 6); cn.push([false, 'Bài ' + n + ' ô — còn thiếu ' + (600 - n) + ' ô để đạt 600; nội dung chưa đủ phong phú.']); }
+        else if (n < 600) { c -= 3; cn.push([false, 'Bài ' + n + ' ô, còn thiếu ' + (600 - n) + ' ô để đạt 600 — chưa đáp ứng yêu cầu độ dài của đề (600~700자).']); }
+        else if (n > 700) { c -= 2; cn.push([false, 'Bài ' + n + ' ô, vượt quá 700 — cần cô đọng lại.']); }
+        else cn.push([true, 'Độ dài ' + n + ' ô, nằm trong khoảng 600–700.']);
+        var qm = check.questionsMissing || [];
+        if (prompt && prompt.questions && prompt.questions.length) {
+            if (qm.length) {
+                c -= Math.min(6, qm.length * 2);
+                cn.push([false, 'Có vẻ chưa trả lời: “' + qm.join('” · “') + '”. Câu 54 phải bàn đủ từng ý đề yêu cầu (mỗi ý ít nhất 2–3 câu).']);
+            } else cn.push([true, 'Đã bàn tới từng ý mà đề yêu cầu (kiểm tra theo từ khoá, chỉ mang tính gợi ý).']);
+        }
+        if (copied) { c -= 3; cn.push([false, 'Có chép lại câu chỉ thị / câu hỏi của đề — đề yêu cầu không chép nguyên văn.']); }
+        if (bullet) { c -= 2; cn.push([false, 'Viết kiểu gạch đầu dòng — câu 54 phải là bài văn liền mạch.']); }
+        c = clampN(c, 12);
+
+        /* --- 2. 글의 전개 구조 (12) --- */
+        var s = 12, sn = [];
+        var parts = (st.intro ? 1 : 0) + (st.body ? 1 : 0) + (st.end ? 1 : 0);
+        if (parts === 3) sn.push([true, 'Có đủ bố cục 서론 – 본론 – 결론 (mở – thân – kết).']);
+        else {
+            if (!st.intro) s -= 2;
+            if (!st.body) s -= 3;
+            if (!st.end) s -= 3;
+            sn.push([false, 'Bố cục chưa đủ: ' + [!st.intro && 'thiếu mở bài nêu vấn đề', !st.body && 'thiếu phần lý do / ví dụ', !st.end && 'thiếu kết luận (결론적으로… / 이를 위해…)'].filter(Boolean).join(', ') + '.']);
+        }
+        if (check.paragraphs >= 3) sn.push([true, 'Bài chia thành ' + check.paragraphs + ' đoạn.']);
+        else { s -= 2; sn.push([false, 'Mới có ' + check.paragraphs + ' đoạn. Nên chia 3–4 đoạn (mở – thân – kết): xuống dòng, đầu đoạn lùi 1 ô.']); }
+        var mk = check.markers || [];
+        if (mk.length >= 5) sn.push([true, 'Dùng nhiều từ nối (담화 표지): ' + mk.slice(0, 7).join(', ') + '.']);
+        else {
+            s -= mk.length >= 3 ? 1 : mk.length >= 1 ? 3 : 5;
+            sn.push([false, (mk.length ? 'Mới dùng ' + mk.length + ' từ nối (' + mk.join(', ') + ')' : 'Chưa dùng từ nối') + '. Nên có: 첫째/둘째, 또한, 반면, 예를 들어, 왜냐하면, 따라서, 결론적으로… để nối ý.']);
+        }
+        if (n < 300) { s = Math.min(s, 4); sn.push([false, 'Bài quá ngắn nên chưa triển khai được đầy đủ các đoạn.']); }
+        if (bullet) { s -= 4; sn.push([false, 'Viết kiểu gạch đầu dòng (개조식) — cần viết thành đoạn văn.']); }
+        if (sentCount && n >= 300) {
+            var avg = n / sentCount;
+            if (avg > 100) { s -= 1; sn.push([false, 'Câu trung bình dài ~' + Math.round(avg) + ' ô — nên tách bớt cho rõ ý.']); }
+            else if (avg < 25) { s -= 1; sn.push([false, 'Câu trung bình chỉ ~' + Math.round(avg) + ' ô, nhiều câu ngắn rời rạc — nên nối ý bằng -고, -(으)며, -(으)나, -기 때문에.']); }
+            else sn.push([true, 'Độ dài câu hợp lý (khoảng ' + Math.round(avg) + ' ô/câu).']);
+        }
+        s = clampN(s, 12);
+
+        /* --- 3. 언어 사용 (13 × 2) --- */
+        var l = 13, ln = [];
+        if (check.politeCount) {
+            l = Math.min(l, check.politeCount >= sentCount / 2 ? 6 : 8);
+            ln.push([false, check.politeCount + ' câu dùng đuôi -습니다/-아요. Câu 54 là văn viết nghị luận: dùng đuôi -다 (한다체).']);
+        } else if (sentCount) ln.push([true, 'Đuôi câu đúng văn viết -다 (한다체).']);
+        var gram = byType.grammar + byType.spelling;
+        if (gram) { l -= Math.min(5, gram); ln.push([false, gram + ' lỗi ngữ pháp/chính tả (문법·맞춤법).']); }
+        if (byType.spacing) { l -= Math.min(3, Math.ceil(byType.spacing / 2)); ln.push([false, byType.spacing + ' lỗi 띄어쓰기.']); }
+        var spoken = check.issues.filter(function (x) { return x.type === 'style' && /văn nói|rút gọn|phỏng đoán|nội động từ/.test(x.msg); }).length;
+        if (spoken) { l -= Math.min(3, Math.ceil(spoken / 2)); ln.push([false, spoken + ' chỗ dùng văn nói / lối nói thiếu chắc chắn — thay bằng văn viết.']); }
+        if (!gram && !byType.spacing) ln.push([true, 'Không thấy lỗi ngữ pháp, chính tả, 띄어쓰기 phổ biến (kiểm tra tự động).']);
+        var pt = check.patterns || [];
+        if (pt.length >= 6) ln.push([true, 'Dùng đa dạng cấu trúc trung–cao cấp: ' + pt.slice(0, 6).join(', ') + '.']);
+        else {
+            l -= pt.length >= 3 ? 1 : 3;
+            ln.push([false, 'Cấu trúc câu còn đơn điệu' + (pt.length ? ' (mới có: ' + pt.join(', ') + ')' : '') + '. Thử thêm: ~(으)ㄹ 뿐만 아니라, ~에 영향을 미치다, ~(으)ㄹ수록, ~는 만큼, ~(으)ㄹ 필요가 있다, ~(이)라고 할 수 있다.']);
+        }
+        if (n < 300) l = Math.min(l, 5);
+        else if (n < 450) l = Math.min(l, 8);
+        else if (n < 600) l = Math.min(l, 10);
+        l = clampN(l, 13);
+
+        var total = c + s + l * 2;
+        var lvl = total >= 38 ? '상' : total >= 24 ? '중' : '하';
+        var weakest = [['nội dung', c / 12], ['bố cục', s / 12], ['ngôn ngữ', l / 13]].sort(function (a, b) { return a[1] - b[1]; })[0][0];
+        var summary = 'Ước lượng khoảng ' + total + '/50 điểm (mức ' + lvl + '). ' +
+            (total >= 38 ? 'Bài đáp ứng tốt yêu cầu câu 54; hãy rà lại các lỗi nhỏ để đạt điểm tối đa.'
+             : 'Phần cần cải thiện nhất là ' + weakest + ' — xem các gạch đầu dòng ⚠️ bên dưới.');
+        return {
+            total: total, max: 50, level: lvl, summary: summary,
+            criteria: [
+                { key: 'content', name: '내용 및 과제 수행', vi: 'Nội dung & thực hiện yêu cầu', score: c, max: 12, band: band12(c), notes: cn,
+                  ask: ['주어진 과제를 충실히 수행하였는가?', '주제와 관련된 내용으로 구성하였는가?', '주어진 내용을 풍부하고 다양하게 표현하였는가?'] },
+                { key: 'structure', name: '글의 전개 구조', vi: 'Bố cục, mạch văn', score: s, max: 12, band: band12(s), notes: sn,
+                  ask: ['글의 구성이 명확하고 논리적인가?', '글의 내용에 따라 단락 구성이 잘 이루어졌는가?', '논리 전개에 도움이 되는 담화 표지를 적절하게 사용하였는가?'] },
+                { key: 'language', name: '언어 사용', vi: 'Sử dụng ngôn ngữ', score: l * 2, sub: l, max: 26, band: band13(l), notes: ln,
                   ask: ['문법과 어휘를 다양하고 풍부하게 사용하였는가?', '문법, 어휘, 맞춤법 등의 사용이 정확한가?', '글의 목적과 기능에 따라 격식에 맞게 글을 썼는가?'] }
             ]
         };

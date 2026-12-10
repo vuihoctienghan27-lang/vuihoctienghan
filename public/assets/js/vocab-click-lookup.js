@@ -128,13 +128,30 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
 
         if (fullDictMap) {
             const e = fullDictMap.get(q);
-            if (e) return e;
+            if (e) return window.VocabExtraMerge ? window.VocabExtraMerge(e) : e;
+        }
+
+        if (window.AutoVocabExtra) {
+            const x = window.AutoVocabExtra.find(en => en.w === q && !(en.homo && !fullDictMap));
+            if (x) return x;
         }
 
         return fuzzyLookup(q);
     }
 
     function fuzzyLookup(q) {
+        // Bộ tách đuôi / cấu trúc (ko-deconj.js) — ưu tiên trước
+        if (window.KoDeconj) {
+            try {
+                const r = window.KoDeconj.resolve(q, k => (fullDictMap && fullDictMap.get(k)) || (window.AutoVocabExtra && window.AutoVocabExtra.find(en => en.w === k)) || (window.AutoVocabDict && window.AutoVocabDict.find(e => e.base.toLowerCase() === k)) || null);
+                if (r && r.entry) return r.entry;
+            } catch (_) {}
+        } else if (!window.__kdLoading) {
+            window.__kdLoading = true;
+            const sc = document.createElement('script');
+            sc.src = (document.currentScript && document.currentScript.src ? document.currentScript.src : '').replace(/[^/]*$/, '') + 'ko-deconj.js';
+            document.head.appendChild(sc);
+        }
         const endings = ['하다','되다','시키다','스럽다','롭다','지다','나다','들다','보다','주다','오다','가다','받다','내다','쓰다'];
         for (const end of endings) {
             if (q.endsWith(end) && q.length > end.length) {

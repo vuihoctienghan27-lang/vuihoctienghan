@@ -265,6 +265,10 @@
             .hero h1 { font-size: 1.45em; }
             .card { padding: 14px; }
         }
+            .cmp { margin-top: 14px; } .cmp-t { border-collapse: collapse; width: 100%; max-width: 460px; font-size: .88em; } .cmp-t th, .cmp-t td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: left; } .cmp-t th { background: rgba(148,163,184,.12); } .cmp-l { margin-top: 8px; font-size: .9em; line-height: 1.7; }
+        body.dark-mode .cmp-t th, body.dark-mode .cmp-t td { border-color: rgba(255,255,255,.12); }
+        .sugg { margin: 12px 0 0; background: rgba(238,242,255,.7); border: 1.5px solid #c7d2fe; border-radius: 12px; padding: 10px 14px; } .sugg summary { cursor: pointer; font-weight: 700; font-size: .9em; } .sugg ul { list-style: none; margin: 8px 0 0; padding: 0; } .sugg li { display: flex; gap: 8px; padding: 3px 0; font-size: .88em; } .sugg li.ok { color: var(--ok); }
+        body.dark-mode .sugg { background: rgba(30,41,59,.6); border-color: rgba(255,255,255,.12); }
     </style>
 </head>
 <body>
@@ -447,6 +451,18 @@
     var COLS = W.COLS, LIMIT = 300, MIN = 200, BASE_ROWS = 12;
 
     /* ================= Đề thi thật: nạp câu 53 từ các trang đề có sẵn (topikXX.html) ================= */
+    /* Chiều biến động theo đề (đối chiếu biểu đồ chính thức): dùng để báo “viết ngược chiều số liệu”. */
+    var FACTS = {
+        '102': [{ subj: '캠핑 인구', dir: 'up', name: 'số người cắm trại' }],
+        '96': [{ subj: '참가자', dir: 'up', name: 'số người tham gia' }, { subj: '20 ?~ ?30대', dir: 'up', name: 'nhóm 20~30대' }, { subj: '40 ?~ ?50대', dir: 'up', name: 'nhóm 40~50대' }],
+        '91': [{ subj: '편의점', dir: 'up', name: 'doanh thu cửa hàng tiện lợi' }, { subj: '대형 ?마트', dir: 'flat', name: 'doanh thu siêu thị lớn' }],
+        '83': [{ subj: '가구 수', dir: 'up', name: 'số hộ' }, { subj: '1인 가구', dir: 'up', name: 'hộ 1 người' }, { subj: '2 ?~ ?3인', dir: 'up', name: 'hộ 2~3 người' }, { subj: '4인 이상', dir: 'down', name: 'hộ từ 4 người' }],
+        '64': [{ subj: '온라인 쇼핑', dir: 'up', name: 'doanh thu mua sắm online' }, { subj: '스마트폰', dir: 'up', name: 'doanh thu qua điện thoại' }, { subj: '컴퓨터', dir: 'up', name: 'doanh thu qua máy tính (tăng nhẹ)' }],
+        '60': [{ subj: '이용자', dir: 'up', name: 'số người đi xe đạp' }, { subj: '출퇴근', dir: 'up', name: 'đi làm bằng xe đạp' }],
+        '47': [{ subj: '유학생', dir: 'up', name: 'du học sinh nước ngoài' }],
+        '36': [{ subj: '1인 가구', dir: 'up', name: 'hộ 1 người' }]
+    };
+
     var EXAMS = [
         ['102', '한국 캠핑 인구의 변화'], ['96', '마라톤 대회 참가자 수'], ['91', '편의점 매출액 변화'],
         ['83', '인주시의 가구 수 변화'], ['64', '온라인 쇼핑 시장의 변화'], ['60', '자전거 이용자 변화'],
@@ -544,6 +560,7 @@
             seen[n] = 1;
             return (' ' + modelNums + ' ').indexOf(' ' + n + ' ') !== -1;
         }).slice(0, 15);
+        p.facts = FACTS[p.num] || null;
         p.keyTerms = [];
         p.loaded = true;
         return p;
@@ -830,6 +847,8 @@
         lastCheck = W.quickCheck(input.value, p);
         renderCheck(lastCheck);
         renderAssess(W.assess(lastCheck, input.value, p));
+        renderCompare();
+        renderSugg();
         update();
     }
 
@@ -1008,7 +1027,86 @@
             renderGrid(document.getElementById('modelGrid'), document.getElementById('modelMarks'), L);
             document.getElementById('modelCount').textContent = '(' + L.used + ' ô)';
         }
+        renderCompare();
     });
+
+
+    /* ================= Đối chiếu với bài mẫu ================= */
+    function renderCompare() {
+        var box = document.getElementById('modelBox');
+        if (!box || box.style.display === 'none' || !current.model) return;
+        var el = document.getElementById('modelCmp');
+        if (!el) { el = document.createElement('div'); el.id = 'modelCmp'; el.className = 'cmp'; box.appendChild(el); }
+        var mp = current.custom ? {} : current;
+        var mc = W.quickCheck(current.model, mp, typeof TASK !== 'undefined' ? TASK : undefined);
+        var uc = lastCheck;
+        if (!uc || !input.value.trim()) { el.innerHTML = '<div class="muted">Viết vài câu rồi mở lại để thấy bạn đang thiếu gì so với bài mẫu.</div>'; return; }
+        function row(k, a, b) { return '<tr><td>' + k + '</td><td><b>' + a + '</b></td><td><b>' + b + '</b></td></tr>'; }
+        var h = '<div class="ai-sec">🔎 Đối chiếu với bài mẫu</div><table class="cmp-t"><tr><th></th><th>Bài mẫu</th><th>Bài của bạn</th></tr>' +
+            row('Độ dài (ô)', mc.length.count, uc.length.count) +
+            (mc.paragraphs != null && typeof TASK !== 'undefined' ? row('Số đoạn', mc.paragraphs, uc.paragraphs) : '') +
+            row('Số câu', mc.sentences.length, uc.sentences.length) +
+            row('Từ nối', mc.markers.length, uc.markers.length) +
+            row('Cấu trúc trung–cao cấp', mc.patterns.length, uc.patterns.length) + '</table>';
+        var mm = mc.markers.filter(function (x) { return uc.markers.indexOf(x) === -1; });
+        var mpat = mc.patterns.filter(function (x) { return uc.patterns.indexOf(x) === -1; });
+        if (mm.length) h += '<div class="cmp-l">📎 Từ nối bài mẫu dùng mà bạn chưa dùng: <b class="kr">' + mm.map(esc).join(', ') + '</b></div>';
+        if (mpat.length) h += '<div class="cmp-l">🧩 Cấu trúc bài mẫu dùng mà bạn chưa dùng: <b class="kr">' + mpat.map(esc).join(' · ') + '</b></div>';
+        if (!mm.length && !mpat.length) h += '<div class="cmp-l">✅ Bạn đã dùng đủ các từ nối và cấu trúc của bài mẫu.</div>';
+        el.innerHTML = h;
+    }
+
+
+    /* ================= Gợi ý mẫu câu theo dạng đề ================= */
+    var SUGG_KINDS = {
+        '102': 'change', '96': 'change', '91': 'change', '83': 'change', '64': 'change', '60': 'change', '47': 'change', '36': 'change',
+        '35': 'compare', '41': 'compare', '52': 'compare', '37': 'classify'
+    };
+    var SUGG = {
+        change: [
+            [/에 따르면|에 대해 조사(한|하였)|조사(한|하였|를 실시)/, '~에 따르면 / ~에 대해 조사하였다 (mở bài nêu nguồn)'],
+            [/에서 .{1,12}(으)?로 (크게 |급격히 |꾸준히 |약 )?(증가|감소|늘|줄|상승|하락)/, '~에서 ~(으)로 증가/감소하였다 (từ … lên …)'],
+            [/\d(\.\d)?배/, '~배 증가하였다 (gấp … lần)'],
+            [/(크게|큰 폭으로|급격히|꾸준히|소폭|가파르게)/, '크게 / 큰 폭으로 / 꾸준히 / 소폭 (mức độ thay đổi)'],
+            [/반면|에 비해|이와 달리|에 그쳤다/, '~(으)ㄴ 반면 / ~에 비해 / ~에 그쳤다 (đối lập)'],
+            [/(원인|이유)(은|는)|때문(이다|으로)|(으)로 인해|기 때문/, '~기 때문이다 / ~(으)로 인해 (nguyên nhân)'],
+            [/전망|예상|것으로 보인다|것으로 나타났다|기대/, '~(으)ㄹ 전망이다 / ~것으로 보인다 (triển vọng)']
+        ],
+        compare: [
+            [/를 대상으로|을 대상으로|에게 .{0,10}물었다|설문 ?조사/, '~을/를 대상으로 설문 조사를 실시하였다 (mở bài)'],
+            [/가장 (높|많)/, '~이/가 가장 높게 나타났다 / 가장 많았다 (cao nhất)'],
+            [/(뒤|그 다음|다음으로).{0,6}(이었|이었다|를 이었다|나타났)|이어/, '~이/가 그 뒤를 이었다 / 다음으로 (thứ hạng)'],
+            [/반면|이에 비해|에 비해|이와 달리/, '~(으)ㄴ 반면 / ~에 비해 (so sánh hai nhóm)'],
+            [/동일|같(게|았|은 )/, '~(으)로 동일하게 나타났다 (bằng nhau)'],
+            [/에 그쳤다|에 불과/, '~에 그쳤다 / ~에 불과하다 (chỉ đạt)'],
+            [/알 수 있다|것으로 보인다|할 수 있다/, '~을/를 알 수 있다 (kết luận)']
+        ],
+        classify: [
+            [/(이)?란|을 말한다|를 말한다/, '~(이)란 ~을/를 말한다 (định nghĩa)'],
+            [/기준으로|따라/, '~을/를 기준으로 나누면 (tiêu chí phân loại)'],
+            [/크게 .{0,8}(으로|로) 나|나눌 수/, '크게 ~(으)로 나눌 수 있다'],
+            [/첫째|먼저|다음으로|마지막으로/, '먼저 / 다음으로 / 마지막으로 (liệt kê)'],
+            [/특징이 있다|특징을 가진|라는 특징/, '~다는 특징이 있다 (đặc điểm)'],
+            [/에 속한다|이 이에 속/, '~이/가 이에 속한다 (thuộc loại)']
+        ]
+    };
+    function renderSugg() {
+        var host = document.getElementById('suggBox');
+        if (!host) {
+            host = document.createElement('div'); host.id = 'suggBox';
+            var pc = document.getElementById('promptCard'); pc.parentNode.insertBefore(host, pc.nextSibling);
+        }
+        var kind = current.exam ? SUGG_KINDS[current.num] : null;
+        if (!kind) { host.innerHTML = ''; return; }
+        var txt = input.value || '';
+        var list = SUGG[kind], used = 0;
+        var li = list.map(function (x) {
+            var ok = x[0].test(txt); if (ok) used++;
+            return '<li class="' + (ok ? 'ok' : '') + '"><span>' + (ok ? '✅' : '▫️') + '</span><span class="kr">' + esc(x[1]) + '</span></li>';
+        }).join('');
+        var title = kind === 'change' ? 'biểu đồ biến đổi theo thời gian' : kind === 'compare' ? 'so sánh khảo sát giữa các nhóm' : 'phân loại / định nghĩa';
+        host.innerHTML = '<details class="sugg"' + (txt.trim() ? '' : ' open') + '><summary>💡 Mẫu câu gợi ý cho dạng đề này (' + title + ') · đã dùng ' + used + '/' + list.length + '</summary><ul>' + li + '</ul></details>';
+    }
 
     /* ================= Đồng hồ ================= */
     function startTimer() {
@@ -1243,7 +1341,7 @@
     }
 
     /* ================= Khởi động ================= */
-    var savedId = load('w53-current');
+    var savedId = (/[?&]exam=(\d+)/.exec(location.search) ? 'exam-' + /[?&]exam=(\d+)/.exec(location.search)[1] : load('w53-current'));
     var start = ALL.filter(function (p) { return p.id === savedId; })[0] || EXAMS[0];
     window.addEventListener('resize', function () { if (lastLayout) placeInput(lastLayout); });
     selectPrompt(start);

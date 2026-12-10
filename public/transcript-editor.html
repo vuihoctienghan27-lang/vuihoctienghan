@@ -97,6 +97,8 @@
         .w { cursor: pointer; border-radius: 4px; padding: 1px 2px; transition: background .1s; }
         .w:hover { background: #2563eb; color: #fff; }
         .row-hint { font-size: 11px; color: #475569; margin-top: 4px; }
+        .row-vi { font-size: 13px; color: #94a3b8; margin-top: 4px; line-height: 1.5; }
+        .row-vi.missing { color: #f59e0b; font-size: 12px; }
 
         /* ===== MODAL ===== */
         #modal {
@@ -335,7 +337,29 @@
             function $(id) { return document.getElementById(id); }
             function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
             function r1(v) { return Math.round(v * 10) / 10; }
-            function copyArr(a) { return a.map(function (c) { return { start: c.start, end: c.end, text: c.text, chapter: c.chapter || '' }; }); }
+            // vi = bản dịch tiếng Việt của dòng; chỉ gắn khi có nội dung
+            function withVi(o, vi) { if (vi) o.vi = String(vi); return o; }
+            function copyArr(a) { return a.map(function (c) { return withVi({ start: c.start, end: c.end, text: c.text, chapter: c.chapter || '' }, c.vi); }); }
+            // Bản nháp lưu từ trước khi có bản dịch: lấy lại vi từ file gốc (khớp theo chữ, rồi theo mốc giờ)
+            function backfillVi(draft, source) {
+                if (draft.some(function (c) { return c.vi; })) return 0;
+                var byText = {}, byTime = {}, n = 0;
+                source.forEach(function (c) {
+                    if (!c.vi) return;
+                    (byText[c.text] = byText[c.text] || []).push(c);
+                    byTime[c.start + '|' + c.end] = c.vi;
+                });
+                draft.forEach(function (c) {
+                    var vi = byTime[c.start + '|' + c.end];
+                    var same = byText[c.text];
+                    if (same) {
+                        // Câu lặp lại nhiều lần: chọn câu có mốc giờ gần nhất
+                        vi = same.reduce(function (a, b) { return Math.abs(b.start - c.start) < Math.abs(a.start - c.start) ? b : a; }).vi;
+                    }
+                    if (vi) { c.vi = vi; n++; }
+                });
+                return n;
+            }
             function fmt(t) {
                 if (typeof t !== 'number' || isNaN(t)) return '--:--';
                 var m = Math.floor(t / 60), s = t - m * 60;
@@ -555,7 +579,9 @@
                         try {
                             data = JSON.parse(saved);
                             if (!Array.isArray(data) || !data.length) throw 0;
-                            toast('Đã khôi phục bản nháp đã lưu trên máy này');
+                            var filled = backfillVi(data, originalData);
+                            if (filled) saveLocal();
+                            toast('Đã khôi phục bản nháp đã lưu trên máy này' + (filled ? ' (bổ sung ' + filled + ' bản dịch từ file gốc)' : ''));
                         } catch (e) { data = copyArr(originalData); }
                     } else {
                         data = copyArr(originalData);
@@ -608,8 +634,16 @@
                 var v;
                 try { v = JSON.parse(localStorage.getItem(key)); } catch (err) { v = null; }
                 if (!Array.isArray(v) || !v.length) { toast('Không đọc được bản nháp'); return; }
+                // Bản nháp của file dữ liệu: nạp kèm file gốc để còn bản dịch và nút "Bản gốc"
+                var dataFile = key.replace('tr-editor:', '');
+                if (/^transcript-data-[\w-]+$/.test(dataFile)) {
+                    undoStack = []; selMap = {};
+                    bootFileMode(dataFile, params.get('v') || '0nHb4L2AljA');
+                    if (playerReady) { try { yt.loadVideoById(currentVideoId); } catch (e) { } }
+                    return;
+                }
                 data = v.map(function (c) {
-                    return { start: +c.start, end: +c.end, text: String(c.text || ''), chapter: String(c.chapter || ''), link: c.link };
+                    return withVi({ start: +c.start, end: +c.end, text: String(c.text || ''), chapter: String(c.chapter || ''), link: c.link }, c.vi);
                 });
                 originalData = copyArr(data);
                 undoStack = [];
@@ -767,12 +801,12 @@
                         c.text = txt;
                         if (!txt) { delete c.link; return; }
                         var ns = r1(anchor + (c.start - base));
-                        newCues.push({
+                        newCues.push(withVi({
                             start: Math.max(0, ns),
                             end: Math.max(0, r1(ns + (c.end - c.start))),
                             text: txt,
                             chapter: c.chapter
-                        });
+                        }, c.vi));
                         srcFor.push(ix);
                     });
                     // Chặn lệch làm tròn: bảo đảm tăng dần liên tục
@@ -1050,14 +1084,14 @@
 
                 beginChange();
                 data.splice(ci, 1,
-                    { start: c.start, end: boundary, text: left, chapter: c.chapter, link: lidA || undefined },
+                    withVi({ start: c.start, end: boundary, text: left, chapter: c.chapter, link: lidA || undefined }, c.vi),
                     { start: boundary, end: c.end, text: right, chapter: c.chapter, link: lidB || undefined });
 
                 if (pc) {
                     if (canSync) {
                         var atPx = px + (px > ci ? 1 : 0);
                         data.splice(atPx, 0,
-                            { start: pc.start, end: pBoundary, text: left, chapter: pc.chapter, link: lidA },
+                            withVi({ start: pc.start, end: pBoundary, text: left, chapter: pc.chapter, link: lidA }, pc.vi),
                             { start: pBoundary, end: pc.end, text: right, chapter: pc.chapter, link: lidB });
                     } else {
                         delete pc.link; // lệch số từ → bỏ liên kết để không lệch cặp
@@ -1066,7 +1100,7 @@
                 }
                 selMap = {};
                 saveLocal(); render(ci);
-                toast('Đã tách dòng tại "' + words[wi] + '"' + (lidA ? ' (kèm lần đọc 2)' : ''));
+                toast('Đã tách dòng tại "' + words[wi] + '"' + (lidA ? ' (kèm lần đọc 2)' : '') + (c.vi ? ' — bản dịch ở dòng đầu, bấm ✏️ để chia lại' : ''));
             }
 
             function mergeNext(ci) {
@@ -1076,11 +1110,11 @@
                 }
                 var a = data[ci], b = data[ci + 1];
                 beginChange();
-                data.splice(ci, 2, {
+                data.splice(ci, 2, withVi({
                     start: a.start, end: b.end,
                     text: a.text + ' ' + b.text,
                     chapter: a.chapter
-                });
+                }, [a.vi, b.vi].filter(Boolean).join(' ')));
                 selMap = {};
                 saveLocal(); render(ci);
                 toast('Đã gộp với dòng dưới');
@@ -1130,7 +1164,7 @@
 
                 beginChange();
                 data.splice(ci, 1,
-                    { start: c.start, end: r1(t), text: left, chapter: c.chapter, link: lidA || undefined },
+                    withVi({ start: c.start, end: r1(t), text: left, chapter: c.chapter, link: lidA || undefined }, c.vi),
                     { start: r1(t), end: c.end, text: right, chapter: c.chapter, link: lidB || undefined });
 
                 if (pc) {
@@ -1139,7 +1173,7 @@
                         var pRight = pWords.slice(pwi).join(' ');
                         var atPx = px + (px > ci ? 1 : 0);
                         data.splice(atPx, 0,
-                            { start: pc.start, end: pT, text: pLeft, chapter: pc.chapter, link: lidA },
+                            withVi({ start: pc.start, end: pT, text: pLeft, chapter: pc.chapter, link: lidA }, pc.vi),
                             { start: pT, end: pc.end, text: pRight, chapter: pc.chapter, link: lidB });
                     } else {
                         delete pc.link;
@@ -1148,7 +1182,7 @@
                 }
                 selMap = {};
                 saveLocal(); render(ci);
-                toast('Đã tách chính xác tại giây ' + fmt(t) + (lidA ? ' (kèm lần đọc 2)' : ''));
+                toast('Đã tách chính xác tại giây ' + fmt(t) + (lidA ? ' (kèm lần đọc 2)' : '') + (c.vi ? ' — bản dịch ở dòng đầu, bấm ✏️ để chia lại' : ''));
             }
 
             function delCue(ci) {
@@ -1209,6 +1243,7 @@
             }
 
             // ================== RENDER ==================
+            var hasVi = false; // đề này có bản dịch → đánh dấu dòng còn thiếu
             function rowHTML(c, i, warn) {
                 var words = c.text.split(/\s+/).filter(Boolean);
                 var ws = words.map(function (w, wi) {
@@ -1233,10 +1268,12 @@
                 h += '<button class="mini" data-act="merge" data-i="' + i + '" title="Gộp với dòng kế tiếp">⤵ Gộp dòng dưới</button>';
                 h += '<button class="mini" data-act="add" data-i="' + i + '" title="Chèn một dòng mới ngay dưới dòng này">➕ Thêm dòng</button>';
                 h += '<button class="mini" data-act="splitplay" data-i="' + i + '" title="Đặt audio vào giữa dòng rồi bấm: tách chính xác theo thời gian đang phát">✂️ Tách tại 🔊</button>';
-                h += '<button class="mini" data-act="edit" data-i="' + i + '" title="Sửa chữ / chương">✏️</button>';
+                h += '<button class="mini" data-act="edit" data-i="' + i + '" title="Sửa chữ / bản dịch / chương">✏️</button>';
                 h += '<button class="mini danger" data-act="del" data-i="' + i + '" title="Xóa dòng">🗑</button>';
                 h += '</div>';
                 h += '<div class="row-text">' + ws + '</div>';
+                if (c.vi) h += '<div class="row-vi">' + esc(c.vi) + '</div>';
+                else if (hasVi) h += '<div class="row-vi missing">Chưa có bản dịch — bấm ✏️ để thêm</div>';
                 h += '</div>';
                 return h;
             }
@@ -1250,6 +1287,7 @@
                 for (var k = 0; k < data.length - 1; k++) {
                     if (data[k].end > data[k + 1].start + 0.01) { warnMap[k] = true; warnCount++; }
                 }
+                hasVi = data.some(function (c) { return c.vi; });
                 list.innerHTML = data.map(function (c, i) { return rowHTML(c, i, !!warnMap[i]); }).join('');
                 window.scrollTo(0, y);
                 $('stat').textContent = data.length + ' dòng • ' + fmt(data.length ? data[data.length - 1].end : 0) +
@@ -1332,7 +1370,7 @@
             // ================== EXPORT / IMPORT ==================
             function buildJS() {
                 var lines = data.map(function (c) {
-                    return '  {start:' + r1(c.start) + ', end:' + r1(c.end) + ', text:' + JSON.stringify(c.text) + ', chapter:' + JSON.stringify(c.chapter || '') + '},';
+                    return '  {start:' + r1(c.start) + ', end:' + r1(c.end) + ', text:' + JSON.stringify(c.text) + ', chapter:' + JSON.stringify(c.chapter || '') + (c.vi ? ', vi:' + JSON.stringify(c.vi) : '') + '},';
                 });
                 return '// ============================================================\n' +
                     '// TRANSCRIPT DATA — sinh/chỉnh bởi Transcript Editor (' + fileName + ')\n' +
@@ -1380,6 +1418,8 @@
                 openModal('Sửa dòng #' + (i + 1),
                     '<div class="fld-label">Nội dung (các từ cách nhau bằng dấu cách)</div>' +
                     '<textarea id="m-text" rows="4">' + esc(c.text) + '</textarea>' +
+                    '<div class="fld-label">Bản dịch tiếng Việt</div>' +
+                    '<textarea id="m-vi" rows="3">' + esc(c.vi) + '</textarea>' +
                     '<div class="fld-label">Chương (chapter)</div>' +
                     '<input type="text" id="m-chap" value="' + esc(c.chapter) + '">' +
                     '<div class="fld-label" style="color:#64748b">Mốc thời gian sửa bằng nút [−][+] ngoài danh sách</div>',
@@ -1387,11 +1427,13 @@
                         var t = $('m-text').value.trim().replace(/\s+/g, ' ');
                         if (!t) { toast('Nội dung không được trống'); return false; }
                         beginChange();
+                        var vi = $('m-vi').value.trim().replace(/\s+/g, ' ');
                         c.text = t;
+                        if (vi) c.vi = vi; else delete c.vi;
                         c.chapter = $('m-chap').value.trim();
                         // Nội dung lần đọc 2 luôn giống lần đọc 1
                         var newChap = c.chapter;
-                        syncPartners(i, function (p) { p.text = t; p.chapter = newChap; });
+                        syncPartners(i, function (p) { p.text = t; p.chapter = newChap; if (vi) p.vi = vi; else delete p.vi; });
                         saveLocal(); render(i);
                     });
                 setTimeout(function () { var el = $('m-text'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 50);
@@ -1400,7 +1442,7 @@
             function openImport() {
                 openModal('Nhập JSON',
                     '<div class="fld-label">Dán mảng TRANSCRIPT_DATA (chấp nhận cả nguyên file JS)</div>' +
-                    '<textarea id="m-json" rows="10" placeholder=\'[{ "start":2, "end":7, "text":"...", "chapter":"..." }, ...]\'></textarea>',
+                    '<textarea id="m-json" rows="10" placeholder=\'[{ "start":2, "end":7, "text":"...", "chapter":"...", "vi":"..." }, ...]\'></textarea>',
                     function () {
                         var txt = $('m-json').value.trim();
                         var m = txt.match(/=\s*(\[[\s\S]*\])\s*;?\s*$/);
@@ -1412,7 +1454,7 @@
                         }
                         beginChange();
                         data = arr.map(function (c) {
-                            return { start: +c.start, end: +c.end, text: String(c.text || ''), chapter: String(c.chapter || '') };
+                            return withVi({ start: +c.start, end: +c.end, text: String(c.text || ''), chapter: String(c.chapter || '') }, c.vi);
                         });
                         selMap = {};
                         saveLocal(); render(0);

@@ -25,11 +25,22 @@
     document.addEventListener('DOMContentLoaded', function () {
         const style = document.createElement('style');
         style.innerHTML = `
-            .container, .global-nav, .global-footer { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
-            @media (min-width: 1160px) {
-                body.nav-open .container, body.nav-open .global-nav, body.nav-open .global-footer {
-                    transform: translateX(-130px);
-                }
+            /* Máy tính: nội dung trang nhường đúng bề rộng cột câu hỏi (kể cả khi người dùng kéo) */
+            @media (min-width: 768px) {
+                body { transition: padding-right 0.2s ease; }
+                body.nav-open { padding-right: var(--nav-panel-w, 260px) !important; }
+                /* Chừa tối thiểu ~480px cho đề bài */
+                #question-nav-panel { max-width: max(260px, calc(100vw - 480px)); }
+                /* Ô số câu cố định 40px: cột rộng ra thì thêm ô mỗi hàng, không giãn */
+                #question-nav-panel #nav-grid-content { grid-template-columns: repeat(auto-fill, 40px) !important; grid-auto-rows: 40px; justify-content: center; align-content: start; gap: 5px; padding-left: 10px; padding-right: 10px; }
+                #question-nav-panel .nav-q-btn { width: 40px; height: 40px; padding: 0; aspect-ratio: auto; }
+                /* Phần trang còn lại hẹp: navbar bỏ chữ logo để menu không dính nhau */
+                body.nav-open.nav-tight .global-nav .nav-logo-text { display: none; }
+                body.nav-open.nav-tight .global-nav .nav-desktop-links { gap: 16px; }
+                /* Rất hẹp: thanh audio xuống 2 hàng (nút / thời gian) để không bị cắt */
+                body.nav-open.nav-narrow #sticky-audio-player .player-inner { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; align-items: center; gap: 2px 0; }
+                body.nav-open.nav-narrow #sticky-audio-player #time-current { grid-column: 1; }
+                body.nav-open.nav-narrow #sticky-audio-player #progress-bar { grid-column: span 5; width: 100%; min-width: 0; margin: 0; }
             }
 
             /* ===== DARK MODE CHO NAVIGATOR PANEL ===== */
@@ -145,6 +156,26 @@
                 body.has-question-nav #globalVocabBtn { display: none !important; }
                 body.nav-open #nav-toggle-btn { display: none !important; }
             }
+            /* Popup giải thích không chui dưới cột câu hỏi */
+            @media (min-width: 768px) {
+                body.nav-open .swal2-container:has(.explain-popup) { right: var(--nav-panel-w, 260px); padding: 16px; }
+                body.nav-open .swal2-container .explain-popup { width: min(920px, 100%) !important; }
+            }
+            /* ===== TRANG KHÔNG CÓ LỜI THOẠI (đọc/viết...): tab "Câu hỏi" | "Tra từ" thay cho chia đôi cột ===== */
+            .nav-dt-tabs { display: none; }
+            @media (min-width: 768px) {
+                body.nav-dict-tabbed .nav-dt-tabs { display: flex; gap: 4px; padding: 8px 10px 0; flex-shrink: 0; border-bottom: 1px solid #e5e7eb; }
+                .nav-dt-tabs .nav-dt-tab { flex: 1; border: 0; background: none; padding: 8px; cursor: pointer; font: 700 .85em 'Pretendard','Inter',sans-serif; color: #64748b; border-bottom: 3px solid transparent; }
+                .nav-dt-tabs .nav-dt-tab.active { color: #1d4ed8; border-bottom-color: #2563eb; }
+                body.dark-mode .nav-dt-tabs { border-color: #334155; }
+                body.dark-mode .nav-dt-tabs .nav-dt-tab.active { color: #93c5fd; }
+                body.nav-dict-tabbed #question-nav-panel .nav-grid { flex: 1 1 auto; height: auto !important; max-height: none !important; }
+                body.nav-dict-tabbed #question-nav-panel .nav-splitter { display: none; }
+                body.nav-dict-tabbed #question-nav-panel .nav-dict { display: none; flex: 1 1 auto; border-top: 0; }
+                body.nav-dict-tabbed #question-nav-panel.show-dict .nav-dict { display: flex; }
+                body.nav-dict-tabbed #question-nav-panel.show-dict .nav-grid,
+                body.nav-dict-tabbed #question-nav-panel.show-dict .nav-legend { display: none; }
+            }
             /* Mobile: giữ nguyên giao diện cũ → ẩn splitter + khung từ điển + tay kéo */
             @media (max-width: 767px) { .nav-splitter, .nav-dict, .nav-resize-left { display: none !important; } .question-nav-panel { width: 100% !important; } }
         `;
@@ -196,6 +227,35 @@
         document.body.appendChild(navPanel);
         document.body.classList.add('has-question-nav');
 
+        // Trang không có lời thoại: tab "Câu hỏi" | "Tra từ" (bấm 1 từ để tra → tự nhảy sang tab Tra từ)
+        if (!(window.TRANSCRIPT_DATA && window.TRANSCRIPT_DATA.length)) {
+            document.body.classList.add('nav-dict-tabbed');
+            var dtTabs = document.createElement('div');
+            dtTabs.className = 'nav-dt-tabs';
+            dtTabs.innerHTML = '<button type="button" class="nav-dt-tab active" data-dt="q">Câu hỏi</button>' +
+                               '<button type="button" class="nav-dt-tab" data-dt="d">Tra từ</button>';
+            navPanel.querySelector('.nav-panel-header').after(dtTabs);
+            window._navShowDict = function (on) {
+                navPanel.classList.toggle('show-dict', !!on);
+                dtTabs.querySelectorAll('.nav-dt-tab').forEach(function (t) { t.classList.toggle('active', (t.dataset.dt === 'd') === !!on); });
+            };
+            dtTabs.addEventListener('click', function (e) {
+                var t = e.target.closest('.nav-dt-tab');
+                if (t) window._navShowDict(t.dataset.dt === 'd');
+            });
+        }
+
+        // Công bố bề rộng cột (cập nhật cả khi đang kéo) cho popup giải thích căn theo
+        if (window.ResizeObserver) {
+            var syncPanelWidth = function () {
+                document.documentElement.style.setProperty('--nav-panel-w', navPanel.offsetWidth + 'px');
+                document.body.classList.toggle('nav-tight', window.innerWidth - navPanel.offsetWidth < 820);
+                document.body.classList.toggle('nav-narrow', window.innerWidth - navPanel.offsetWidth < 640);
+            };
+            new ResizeObserver(syncPanelWidth).observe(navPanel);
+            window.addEventListener('resize', syncPanelWidth);
+        }
+
         document.getElementById('nav-close-btn').addEventListener('click', closePanel);
         window._navToggle = togglePanel;
         window._navClose = closePanel;
@@ -213,18 +273,22 @@
             var info = null;
             splitter.addEventListener('mousedown', function (e) {
                 if (window.innerWidth < 768) return;
-                info = { sy: e.clientY, h: grid.offsetHeight };
+                var el = grid.offsetHeight ? grid : navPanel.querySelector('.nav-transcript');
+                if (!el) return;
+                info = { sy: e.clientY, h: el.offsetHeight, el: el };
                 e.preventDefault(); e.stopPropagation();
             });
             document.addEventListener('mousemove', function (e) {
                 if (!info) return;
                 var maxH = navPanel.offsetHeight - 160; // chừa header + khung từ điển tối thiểu
                 var nh = Math.max(minGridH(), Math.min(maxH, info.h + (e.clientY - info.sy)));
-                grid.style.height = nh + 'px';
+                info.el.style.height = nh + 'px';
             });
             document.addEventListener('mouseup', function () {
                 if (!info) return;
+                var resized = info.el;
                 info = null;
+                if (resized !== grid) return;
                 try { localStorage.setItem('navGridHeight', grid.offsetHeight); } catch (_) {}
             });
         })();
@@ -317,7 +381,7 @@
                 cols = c; // nếu không tìm được lý tưởng, dùng cols lớn nhất
             }
         }
-        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`; // máy tính: CSS ghi đè bằng ô cố định
 
         blocks.forEach(function (block) {
             const qNumEl = block.querySelector('.q-number');
@@ -348,7 +412,7 @@
                 updateBtnState(btn, block);
             }
 
-            btn.addEventListener('click', function () {
+            const goToQuestion = function () {
                 scrollToBlock(block.id);
 
                 // Listening: tự phát audio timestamp câu đó
@@ -363,6 +427,16 @@
 
                 // Mobile: đóng panel
                 if (window.innerWidth < 768) closePanel();
+            };
+
+            btn.addEventListener('click', function () {
+                // Đang mở popup giải thích → đóng trước, chờ trang cuộn được rồi mới nhảy
+                if (window.Swal && Swal.isVisible() && document.querySelector('.swal2-popup.explain-popup')) {
+                    Swal.close();
+                    setTimeout(goToQuestion, 250);
+                } else {
+                    goToQuestion();
+                }
             });
 
             grid.appendChild(btn);
@@ -467,6 +541,7 @@
         navPanel.classList.remove('open');
         navToggle.classList.remove('active');
         document.body.classList.remove('nav-open');
+        if (window._navShowDict) window._navShowDict(false);   // lần mở sau quay về tab Câu hỏi
     }
 
     // ===== LÀM MỚI MÀU LƯỚI =====
