@@ -18,6 +18,7 @@ body.dark-mode .sb-wrap, body.dark-mode .sb-modal { --sb-card: rgba(17,24,39,.92
 .sb-shelf { position: relative; padding-top: 26px; margin-top: 6px; }
 .sb-tag { position: absolute; top: 0; left: 4px; font-size: 0.78em; font-weight: 800; color: var(--sb-sub); background: var(--sb-soft); border: 1px solid var(--sb-line); border-radius: 99px; padding: 3px 12px; }
 .sb-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; padding: 10px 14px 0; position: relative; z-index: 1; }
+.sb-row.sb-row-student { grid-template-columns: repeat(auto-fill, minmax(150px, 190px)); justify-content: start; }
 .sb-plank { height: 16px; margin: -6px -4px 14px; border-radius: 6px; background: linear-gradient(#c79a62, #a87842 60%, #8a5f31); box-shadow: 0 10px 18px -8px rgba(80, 45, 10, .55), inset 0 2px 0 rgba(255, 255, 255, .35); }
 body.dark-mode .sb-plank { background: linear-gradient(#6b4a2b, #533820 60%, #3f2a17); }
 .sb-book { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 6px; -webkit-tap-highlight-color: transparent; }
@@ -84,4 +85,22 @@ a.sb-lesson:hover { border-color: var(--bk); transform: translateX(4px); box-sha
     .sb-lesson { grid-template-columns: 40px 1fr; padding: 12px; }
     .sb-no { width: 40px; height: 40px; border-radius: 12px; }
     .sb-go { grid-column: 2; align-items: flex-start; text-align: left; }
+}
+
+/* Kệ sách Tiếng Hàn tổng hợp (Quyển 1 – 6) — bìa typography, 3 kệ ngang */
+.th-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.th-row { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.th-cover { display: flex; align-items: stretch; justify-content: center; background: linear-gradient(145deg, color-mix(in srgb, var(--bk) 88%, #fff) 0%, var(--bk) 55%, color-mix(in srgb, var(--bk) 72%, #000) 100%); color: #fff; border: 1px solid rgba(255, 255, 255, .22); }
+.th-inner { position: relative; z-index: 1; width: 100%; padding: 14px 12px 12px 18px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; }
+.th-brand { font-size: .72em; font-weight: 800; letter-spacing: .04em; opacity: .92; background: rgba(255, 255, 255, .18); padding: 2px 8px; border-radius: 99px; }
+.th-sub { font-size: 1.05em; font-weight: 900; line-height: 1.15; letter-spacing: -.01em; text-shadow: 0 1px 2px rgba(0, 0, 0, .2); margin-top: 6px; }
+.th-num { align-self: flex-end; font-size: 3.1em; font-weight: 900; line-height: 1; opacity: .94; text-shadow: 0 4px 14px rgba(0, 0, 0, .25); margin: auto 0 2px; }
+.th-lv { font-size: .7em; font-weight: 700; opacity: .9; border-top: 1px solid rgba(255, 255, 255, .35); padding-top: 6px; width: 100%; }
+.sb-cover.th-cover.big .th-inner { padding: 18px 16px 16px 24px; }
+.sb-cover.th-cover.big .th-num { font-size: 3.8em; }
+@media (max-width: 980px) { .th-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+    .th-inner { padding: 10px 10px 10px 16px; }
+    .th-num { font-size: 2.5em; }
+    .th-sub { font-size: .92em; }
 }

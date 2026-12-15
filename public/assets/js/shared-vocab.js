@@ -10111,6 +10111,8 @@ Hãy biên soạn bài giảng chi tiết và bài tập kiểm tra cho danh sá
         if (oldStudentBlock) oldStudentBlock.remove();
         const oldShelf = document.getElementById('_seoulShelf');
         if (oldShelf) oldShelf.remove();
+        const oldTonghopShelf = document.getElementById('_tonghopShelf');
+        if (oldTonghopShelf) oldTonghopShelf.remove();
         const oldMoved = document.getElementById('_sharedMovedBanner');
         if (oldMoved) oldMoved.remove();
 
@@ -10205,8 +10207,9 @@ Hãy biên soạn bài giảng chi tiết và bài tập kiểm tra cho danh sá
             `;
 
             container.parentNode.insertBefore(block, container);
-            // Kệ sách 서울대 한국어 1A–6B (seoul-shelf.js) ngay trên thư mục giảng dạy
+            // Kệ sách 서울대 한국어 1A–6B (seoul-shelf.js) và Tiếng Hàn tổng hợp 1–6 (tonghop-shelf.js)
             if (window.SeoulShelf) window.SeoulShelf.mount(block);
+            if (window.TonghopShelf) window.TonghopShelf.mount(block);
         }
 
         // 2. Phía HỌC VIÊN:
@@ -10248,6 +10251,9 @@ Hãy biên soạn bài giảng chi tiết và bài tập kiểm tra cho danh sá
             `;
 
             container.parentNode.insertBefore(block, container);
+            // Hiện các sách đã được gán cho lớp của học viên (ấm/bấm mở xem bài được giao)
+            if (window.SeoulShelf) window.SeoulShelf.mount(block);
+            if (window.TonghopShelf) window.TonghopShelf.mount(block);
         }
     };
 
