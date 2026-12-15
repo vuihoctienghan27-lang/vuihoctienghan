@@ -60,6 +60,82 @@
     // ------------------------------------------------------------------ đọc tiếng Hàn (có Promise để phát lần lượt)
     let speakToken = 0;
     const audioEl = new Audio();
+    // Nút 🐢 cạnh các nút nghe: bấm = bật/tắt nghe chậm 0.75×; ấn giữ (hoặc chuột phải) = bảng chọn tốc độ khác.
+    // Tốc độ áp dụng cho mọi đoạn trong bài (cả thẻ <audio>), nhớ trong máy.
+    const RATE_KEY = 'cl_rate', SLOW_RATE = 0.75, RATES = [0.5, 0.6, 0.75, 0.9, 1, 1.25, 1.5];
+    let playRate = (() => {
+        try {
+            const v = parseFloat(localStorage.getItem(RATE_KEY));
+            if (RATES.includes(v)) return v;
+            return localStorage.getItem('cl_slow') === '1' ? SLOW_RATE : 1;   // khóa cũ
+        } catch (e) { return 1; }
+    })();
+    let curRateExplicit = false;   // đoạn đang phát có tốc độ riêng (🐢 từng ví dụ) → không đổi theo nút chung
+    const slowRate = () => Math.max(0.5, Math.round(playRate * 0.7 * 100) / 100);
+    function applyRate(el, r) {
+        try { el.defaultPlaybackRate = r; el.playbackRate = r; } catch (e) { }
+        el.preservesPitch = el.mozPreservesPitch = el.webkitPreservesPitch = true;   // chậm/nhanh mà giọng không bị méo
+    }
+    const slowBtnInner = () => playRate === 1 ? '🐢' : `🐢 <span class="r">${playRate}×</span>`;
+    function setPlayRate(v) {
+        playRate = RATES.includes(v) ? v : 1;
+        try { localStorage.setItem(RATE_KEY, String(playRate)); } catch (e) { }
+        if (!curRateExplicit) applyRate(audioEl, playRate);   // đoạn đang phát đổi tốc độ ngay
+        document.querySelectorAll('audio').forEach(a => applyRate(a, playRate));
+        document.querySelectorAll('.cl-slow').forEach(b => {
+            b.classList.toggle('on', playRate !== 1); b.setAttribute('aria-pressed', playRate !== 1); b.innerHTML = slowBtnInner();
+        });
+    }
+    const slowBtnHtml = () => `<button type="button" class="cl-btn cl-slow ${playRate !== 1 ? 'on' : ''}" aria-pressed="${playRate !== 1}" title="Bấm: nghe chậm 0.75× · Ấn giữ: chọn tốc độ khác" aria-label="Tốc độ nghe">${slowBtnInner()}</button>`;
+    let rateMenu = null;
+    function closeRateMenu() { if (rateMenu) { rateMenu.remove(); rateMenu = null; } }
+    function openRateMenu(btn) {
+        closeRateMenu();
+        rateMenu = document.createElement('div');
+        rateMenu.className = 'cl-rate-menu';
+        rateMenu.setAttribute('role', 'menu');
+        rateMenu.innerHTML = RATES.map(r => `<button type="button" role="menuitemradio" aria-checked="${r === playRate}" class="${r === playRate ? 'on' : ''}" data-rate="${r}">${r === 1 ? 'Thường' : r + '×'}</button>`).join('');
+        document.body.appendChild(rateMenu);
+        const rb = btn.getBoundingClientRect(), mw = rateMenu.offsetWidth, mh = rateMenu.offsetHeight;
+        const left = Math.min(Math.max(8, rb.left + rb.width / 2 - mw / 2), window.innerWidth - mw - 8);
+        const top = rb.bottom + 6 + mh > window.innerHeight ? rb.top - mh - 6 : rb.bottom + 6;
+        rateMenu.style.left = left + 'px'; rateMenu.style.top = top + 'px';
+        rateMenu.addEventListener('click', e => {
+            const it = e.target.closest('[data-rate]');
+            if (!it) return;
+            setPlayRate(parseFloat(it.dataset.rate)); closeRateMenu();
+        });
+    }
+    let pressTimer = 0, longFired = false;
+    document.addEventListener('pointerdown', e => {
+        const b = e.target.closest && e.target.closest('.cl-slow');
+        if (rateMenu && !(e.target.closest && e.target.closest('.cl-rate-menu'))) closeRateMenu();
+        if (!b || e.button > 0) return;
+        longFired = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => { longFired = true; openRateMenu(b); }, 450);
+    }, true);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, () => clearTimeout(pressTimer), true));
+    document.addEventListener('contextmenu', e => {
+        const b = e.target.closest && e.target.closest('.cl-slow');
+        if (!b) return;
+        e.preventDefault();
+        clearTimeout(pressTimer); longFired = true;
+        openRateMenu(b);
+    }, true);
+    document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('.cl-slow');
+        if (!b) return;
+        e.stopPropagation(); e.preventDefault();
+        if (longFired) { longFired = false; return; }   // vừa ấn giữ mở bảng → không bật/tắt
+        setPlayRate(playRate === 1 ? SLOW_RATE : 1);
+    }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRateMenu(); });
+    window.addEventListener('scroll', closeRateMenu, { passive: true });
+    // Thẻ <audio controls> của bài nghe/hội thoại: phát theo tốc độ chung
+    document.addEventListener('play', e => {
+        if (e.target && e.target.tagName === 'AUDIO' && e.target !== audioEl) applyRate(e.target, playRate);
+    }, true);
     function stopSpeak() {
         speakToken++;
         try { audioEl.pause(); } catch (e) { }
@@ -99,6 +175,8 @@
         stopSpeak();
         const token = speakToken;
         if (!text) return Promise.resolve();
+        curRateExplicit = !!rate;
+        rate = rate || playRate;
         return audioIndexReady.then(() => new Promise(resolve => {
             if (token !== speakToken) return resolve();
             let done = false;
@@ -113,8 +191,8 @@
             const playSrc = (src) => {
                 audioEl.onended = finish;
                 audioEl.onerror = next;
-                audioEl.playbackRate = rate || 1;
-                audioEl.src = src;
+                audioEl.src = src;   // đổi src sẽ đặt lại playbackRate → gán tốc độ SAU khi đổi src
+                applyRate(audioEl, rate);
                 const p = audioEl.play();
                 if (p && p.catch) p.catch(next);
             };
@@ -903,7 +981,7 @@
             return `<div class="cl-dlg" data-d="${di}">
                 <div class="head">
                     <h3 class="kr">💬 ${esc(d.title || 'Hội thoại ' + (di + 1))}</h3>
-                    <button class="cl-btn pri" data-act="play">▶ Nghe cả đoạn</button>
+                    <button class="cl-btn pri" data-act="play">▶ Nghe cả đoạn</button>${slowBtnHtml()}
                     <button class="cl-btn on" data-act="vi">🇻🇳 Bản dịch</button>
                     ${speakers.length ? `<select data-act="role" aria-label="Luyện vai"><option value="">🎭 Luyện vai: tắt</option>${speakers.map(s => `<option value="${esc(s)}">🎤 Tôi đóng vai ${esc(s)}</option>`).join('')}</select>` : ''}
                 </div>
@@ -1000,7 +1078,7 @@
             return `<div class="cl-dlg cl-lis lines-closed" data-d="${di}">
                 <div class="head">
                     <h3 class="kr">🎧 ${esc(d.title || 'Bài nghe ' + (di + 1))}</h3>
-                    ${d.audio ? '' : (d.lines.length ? '<button class="cl-btn pri" data-act="play">▶ Nghe cả đoạn</button>' : '')}
+                    ${d.audio ? '' : (d.lines.length ? '<button class="cl-btn pri" data-act="play">▶ Nghe cả đoạn</button>' : '')}${d.audio || d.lines.length ? slowBtnHtml() : ''}
                     ${d.lines.length ? `<button class="cl-btn" data-act="lines">📜 Câu thoại (${d.lines.length})</button>` : ''}
                 </div>
                 ${d.audio ? `<audio controls preload="none" src="${esc(d.audio)}"></audio>` : ''}
@@ -1158,7 +1236,7 @@
             return `<div class="cl-dlg cl-read" data-r="${ri}">
                 <div class="head">
                     <h3 class="kr">📖 ${esc(r.title || 'Bài đọc ' + (ri + 1))}</h3>
-                    ${r.lines.some(l => l.kr) ? '<button class="cl-btn pri" data-act="playall">▶ Nghe cả bài</button>' : ''}
+                    ${r.lines.some(l => l.kr) ? '<button class="cl-btn pri" data-act="playall">▶ Nghe cả bài</button>' + slowBtnHtml() : ''}
                     ${r.lines.some(l => l.vi) ? '<button class="cl-btn on" data-act="vi">🇻🇳 Bản dịch</button>' : ''}
                 </div>
                 ${imgTag(r.id, 'cl-rimg')}
@@ -1191,7 +1269,7 @@
         box.innerHTML = D.map((c, ci) => `<div class="cl-dlg cl-cult" data-c="${ci}">
             <div class="head">
                 <h3 class="kr">🏮 ${esc(c.title || 'Văn hóa ' + (ci + 1))}</h3>
-                ${c.lines.some(l => l.kr) ? '<button class="cl-btn" data-act="playall">▶ Nghe cả bài</button>' : ''}
+                ${c.lines.some(l => l.kr) ? '<button class="cl-btn" data-act="playall">▶ Nghe cả bài</button>' + slowBtnHtml() : ''}
                 ${c.lines.some(l => l.kr) && c.lines.some(l => l.vi) ? '<button class="cl-btn on" data-act="vi">🇻🇳 Bản dịch</button>' : ''}
             </div>
             ${imgTag(c.id, 'cl-cimg')}
@@ -1581,7 +1659,7 @@
         return `<div class="cl-dlg cl-pron" data-p="${pi}">
             <div class="head">
                 <h3>🗣 ${esc(p.title || 'Phát âm ' + (pi + 1))}</h3>
-                ${ex.length ? '<button class="cl-btn pri" data-act="playall">▶ Nghe tất cả</button>' : ''}
+                ${ex.length ? '<button class="cl-btn pri" data-act="playall">▶ Nghe tất cả</button>' + slowBtnHtml() : ''}
             </div>
             ${formulaHtml(p.formula)}
             ${ruleHtml ? `<div class="pr-rule">${ruleHtml}</div>` : ''}
@@ -1631,7 +1709,7 @@
                 if (act && act.dataset.act === 'slow') {
                     e.stopPropagation();
                     const ei = +act.dataset.k;
-                    return say(card, p, act.closest('[data-k]'), p.examples[ei].kr, ei, 0.7);
+                    return say(card, p, act.closest('[data-k]'), p.examples[ei].kr, ei, slowRate());
                 }
                 if (fc && !act) {
                     fc.classList.toggle('flip');
