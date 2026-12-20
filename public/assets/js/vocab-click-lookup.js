@@ -66,9 +66,10 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
                 else if (depth === 2) prefix = '../..';
                 else prefix = '../../..';
 
+                const file = 'vocab-dictionary-full' + ((function () { try { return localStorage.getItem('uiLang') === 'id'; } catch (e) { return false; } })() ? '.id' : '') + '.js'; // lang=id → nghĩa tiếng Indonesia
                 const paths = [
-                    `${prefix}/assets/js/vocab-dictionary-full.js`,
-                    '/assets/js/vocab-dictionary-full.js'
+                    `${prefix}/assets/js/${file}`,
+                    `/assets/js/${file}`
                 ];
 
                 for (const p of paths) {

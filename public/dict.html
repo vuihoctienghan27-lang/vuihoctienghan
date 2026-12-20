@@ -19,7 +19,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
     <script src="auth.js"></script>
     <script src="assets/js/vocab-dictionary.js"></script>
-    <script src="assets/js/vocab-dictionary-full.js" defer></script>
+    <script>/* từ điển KRDict: tài khoản lang=id (ui-i18n.js) → nghĩa tiếng Indonesia */(function(){var id=false;try{id=localStorage.getItem('uiLang')==='id';}catch(e){}var s=document.createElement('script');s.src='assets/js/vocab-dictionary-full'+(id?'.id':'')+'.js';s.async=false;document.head.appendChild(s);})();</script>
     <script src="assets/js/vocab-external.js"></script>
     <script src="assets/js/vocab-daily.js"></script>
     <style>
@@ -401,7 +401,7 @@ async function autoTranslateEx(){
         if(d.querySelector('.r-ex-vi')) continue;
         var t=d.textContent.trim();if(!t)continue;
         try{
-            var resp=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=vi&dt=t&q='+encodeURIComponent(t));
+            var resp=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl='+((function(){try{return localStorage.getItem('uiLang')==='id'?'id':'vi';}catch(e){return 'vi';}})())+'&dt=t&q='+encodeURIComponent(t)); // lang=id → dịch ví dụ sang tiếng Indonesia
             var data=await resp.json();
             var vi=data[0]&&data[0].map(function(s){return s[0];}).filter(Boolean).join('')||'';
             if(vi){var s=document.createElement('span');s.className='r-ex-vi';s.textContent=vi;d.appendChild(s);}

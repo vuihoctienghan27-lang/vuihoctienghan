@@ -4,14 +4,18 @@
  * trích xuất từ + tất cả nghĩa Việt + định nghĩa + POS + ví dụ,
  * xuất ra public/assets/js/vocab-dictionary-full.js
  *
- * Usage: node convert_krdict.js
+ * Usage: node convert_krdict.js        → nghĩa tiếng Việt  (vocab-dictionary-full.js)
+ *        node convert_krdict.js id     → nghĩa tiếng Indonesia (vocab-dictionary-full.id.js, cho tài khoản lang=id)
  */
 
 const fs = require('fs');
 const path = require('path');
 
 const INPUT_DIR = path.join(__dirname, 'Dict Json');
-const OUTPUT_FILE = path.join(__dirname, 'public', 'assets', 'js', 'vocab-dictionary-full.js');
+const LANGS = { vi: '베트남어', id: '인도네시아어' };
+const TARGET = process.argv[2] || 'vi';
+if (!LANGS[TARGET]) { console.error('Ngôn ngữ không hỗ trợ: ' + TARGET); process.exit(1); }
+const OUTPUT_FILE = path.join(__dirname, 'public', 'assets', 'js', TARGET === 'vi' ? 'vocab-dictionary-full.js' : `vocab-dictionary-full.${TARGET}.js`);
 
 function featList(obj) {
     if (!obj) return [];
@@ -62,7 +66,7 @@ for (const file of files) {
             for (const eq of eqs) {
                 const fs2 = featList(eq.feat);
                 const lang = getFeatVal(fs2, 'language');
-                if (lang === '베트남어') {
+                if (lang === LANGS[TARGET]) {
                     viLemma = clean(getFeatVal(fs2, 'lemma')) || viLemma;
                     viDef = clean(getFeatVal(fs2, 'definition')) || viDef;
                 }

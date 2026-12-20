@@ -54,6 +54,8 @@ public/
 | **Exam** | `type-navigator.js` | Question navigator for type-practice pages (listens to `typeQuestionsLoaded`) |
 | **Exam** | `block1.js` / `block2.js` | Question block rendering for type-practice pages |
 | **Exam** | `activity-tracker.js` | Study time tracking → Firestore (10min blocks → +5 EXP) |
+| **Exam** | `explain-i18n.js` | Giải thích đề bằng tiếng Indonesia CHỈ cho tài khoản admin gán `user_private/{uid}.lang = "id"` (người dùng không tự ghi được); bản dịch `public/i18n/<skill>/<level>/topikNN.id.json` tạo bằng `tools/i18n/i18n.py`; `exam.js` đổi nhãn popup theo `<html data-explain-lang>`. Đang gắn ở 12 đề đọc TOPIK II |
+| **Core** | `ui-i18n.js` | Giao diện tiếng Indonesia (menu, nút, hộp thoại, từ vựng hôm nay…) cho cùng các tài khoản có `user_private.lang`; `navbar.js` tự nạp trên mọi trang; từ điển `public/i18n/ui.id.json` (gom chữ bằng `tools/i18n/ui-extract.py`). Chỉ thay một đoạn chữ khi dịch hết được, không đụng `.explanation-content` |
 | **Exam** | `audio.js` | YouTube IFrame API audio playback for listening pages |
 | **Writing** | `writing.js` | Writing question keyword checking and scoring |
 | **Writing** | `grading-engine.js` | Chấm câu 51/52 theo cấu hình (exact = 5, khớp ý = 4, stems+grammar = 3, stems = 2, grammar = 1) |
@@ -82,6 +84,7 @@ public/
 - `public/temp_navbar.js` is a variant of `navbar.js` used by exam pages
 - Everything in `public/` is deployed publicly — keep tests, logs, `.env` and other apps out of it. `topik-writing-app/` (Next.js, not deployed) lives at the repo root.
 - `public/assets/js/vocab-dictionary-full.js` is ~24 MB (lazy-loaded by hover/click lookup) — avoid loading it eagerly.
+- `vocab-dictionary-full.id.js` (~22 MB) = cùng KRDict nhưng nghĩa tiếng Indonesia (`node convert_krdict.js id`, đọc `Dict Json/`); tài khoản có `localStorage.uiLang = 'id'` (ui-i18n.js) nạp file này thay bản tiếng Việt, và câu ví dụ được Google dịch sang `tl=id` (hover-lookup, vocab-external, dict.html).
 - Firestore rules: users can only read a class (`shared_folders`) after enrolling with the right Key Code; teachers' folder list keeps `folder_keys/{code}` in sync automatically.
 
 ## Tests

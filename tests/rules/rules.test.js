@@ -551,3 +551,22 @@ test('curricula/media: ảnh minh họa cùng quyền với bài học, chỉ ad
   await assertFails(setDoc(doc(alice, 'curricula/cA/media/l1_1'), { lesson: 'l1', items: {} }));
   await assertSucceeds(setDoc(doc(ADMIN(), 'curricula/cA/media/l1_1'), { lesson: 'l1', items: {} }));
 });
+
+test('user_private.lang (ngôn ngữ giải thích): chỉ admin ghi; chủ tài khoản đọc được, vẫn tự cập nhật email', async () => {
+  const p = `user_private/${ALICE}`;
+  const alice = db(ALICE, aliceEmail);
+  // người dùng không tự tạo / thêm / sửa lang
+  await assertFails(setDoc(doc(alice, p), { email: aliceEmail, lang: 'id' }));
+  await assertSucceeds(setDoc(doc(alice, p), { email: aliceEmail, updatedAt: serverTimestamp() }, { merge: true }));
+  await assertFails(setDoc(doc(alice, p), { lang: 'id' }, { merge: true }));
+  // admin bật lang
+  await assertSucceeds(setDoc(doc(db('admin', 'vuihoctienghan27@gmail.com'), p), { lang: 'id' }, { merge: true }));
+  // chủ tài khoản đọc được, người khác không
+  const snap = await assertSucceeds(getDoc(doc(alice, p)));
+  if (snap.data().lang !== 'id') throw new Error('lang không đọc được');
+  await assertFails(getDoc(doc(db(BOB), p)));
+  // auth.js vẫn đồng bộ email được khi đã có lang, nhưng không đổi / xoá được lang
+  await assertSucceeds(setDoc(doc(alice, p), { email: aliceEmail, updatedAt: serverTimestamp() }, { merge: true }));
+  await assertFails(setDoc(doc(alice, p), { lang: 'vi' }, { merge: true }));
+  await assertFails(setDoc(doc(alice, p), { email: aliceEmail, updatedAt: serverTimestamp() })); // ghi đè cả doc = xoá lang
+});

@@ -271,13 +271,14 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
     }
     window.addEventListener('fulldictready',buildMap);
     if(window.AutoVocabDict||window.AutoVocabDictFull) buildMap();
+    var TL=(function(){try{return localStorage.getItem('uiLang')==='id'?'id':'vi';}catch(e){return 'vi';}})(); // ngôn ngữ nghĩa & bản dịch câu ví dụ
     function loadDict(){
         return new Promise(function(resolve){
             if(fullLoaded||fullFailed){resolve();return;}
             if(fullLoading){loadQueue.push(resolve);return;}
             fullLoading=true;loadQueue.push(resolve);
             var s=document.createElement('script');
-            s.src=rootPath+'assets/js/vocab-dictionary-full.js';
+            s.src=rootPath+'assets/js/vocab-dictionary-full'+(TL==='id'?'.id':'')+'.js'; // tài khoản lang=id (ui-i18n.js) → nghĩa tiếng Indonesia
             s.onload=function(){buildMap();fullLoading=false;var q=loadQueue;loadQueue=[];q.forEach(function(cb){cb();});};
             s.onerror=function(){fullFailed=true;fullLoading=false;var q=loadQueue;loadQueue=[];q.forEach(function(cb){cb();});};
             document.head.appendChild(s);
@@ -716,7 +717,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
     // Google Dịch (endpoint công khai có CORS, không cần API key)
     async function googleTranslate(text){
         try{
-            var resp=await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=ko&tl=vi&q='+encodeURIComponent(text));
+            var resp=await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=ko&tl='+TL+'&q='+encodeURIComponent(text));
             var data=await resp.json();
             if(Array.isArray(data)) return data.filter(function(x){return typeof x==='string';}).join(' ').trim();
             return typeof data==='string'?data:'';
@@ -817,7 +818,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
             if(d.querySelector('.hv-vi')) continue;
             var t=d.textContent.trim();if(!t) continue;
             try{
-                var resp=await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=ko&tl=vi&q='+encodeURIComponent(t));
+                var resp=await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=ko&tl='+TL+'&q='+encodeURIComponent(t));
                 var data=await resp.json();
                 var vi=Array.isArray(data)?data.filter(function(x){return typeof x==='string';}).join(' ').trim():(typeof data==='string'?data:'');
                 if(vi){var s=document.createElement('span');s.className='hv-vi';s.style.cssText='display:block;color:#16a34a;font-size:0.9em;margin-top:2px;';s.textContent=vi;d.appendChild(s);}

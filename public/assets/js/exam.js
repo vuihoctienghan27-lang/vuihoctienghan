@@ -790,7 +790,7 @@ function buildAnswerPairsHtml(block, content) {
         vi = Array.from(optTrans.querySelectorAll('li')).map(li => li.textContent.replace(/^\s*[①②③④]\s*/, '').replace(/\s+/g, ' ').trim());
         anchor = optTrans;
         const prev = optTrans.previousElementSibling;
-        if (prev && prev.classList.contains('trans-title')) prev.textContent = '📝 Đáp án & dịch nghĩa:';
+        if (prev && prev.classList.contains('trans-title')) prev.textContent = explainLabels().ansPairs;
     } else {
         for (const p of root.querySelectorAll('p')) {
             const parts = p.innerHTML.replace(/<span style="display:none;"><\/span>/g, '').split(/<br\s*\/?>/i);
@@ -818,9 +818,9 @@ function buildAnswerPairsHtml(block, content) {
     }).join('');
     let verdict = '';
     if (chosenIdx >= 0 && correctIdx >= 0) verdict = chosenIdx === correctIdx
-        ? `<div class="ans-verdict ok">✅ Bạn đã chọn ${CIRCLED[chosenIdx]} – chính xác.</div>`
-        : `<div class="ans-verdict bad">❌ Bạn đã chọn ${CIRCLED[chosenIdx]} – đáp án đúng là ${CIRCLED[correctIdx]}.</div>`;
-    else if (!isExamSubmitted || chosenIdx < 0) verdict = '<div class="ans-verdict">Bạn chưa chọn đáp án cho câu này.</div>';
+        ? `<div class="ans-verdict ok">${explainLabels().okSel(CIRCLED[chosenIdx])}</div>`
+        : `<div class="ans-verdict bad">${explainLabels().badSel(CIRCLED[chosenIdx], CIRCLED[correctIdx])}</div>`;
+    else if (!isExamSubmitted || chosenIdx < 0) verdict = `<div class="ans-verdict">${explainLabels().noSel}</div>`;
     const box = document.createElement('div');
     box.className = 'ans-pairs';
     box.innerHTML = verdict + rows;
@@ -968,7 +968,7 @@ function pairQuestionText(block, html) {
         wrap.className = 'trans-content';
         wrap.innerHTML = `<div class="trans-pairs">${rows.join('')}</div>`;
         tc.replaceWith(wrap);
-        title.textContent = '📖 Đề bài & dịch nghĩa:';
+        title.textContent = explainLabels().qPairs;
         done++;
     });
     return done ? root.innerHTML : html;
@@ -1015,6 +1015,15 @@ function bindLinePlayback(popup, block) {
     });
 }
 
+// Nhãn popup giải thích theo ngôn ngữ (explain-i18n.js đặt <html data-explain-lang> cho tài khoản được chỉ định)
+const EXPLAIN_LABELS = {
+    vi: { title: n => `📖 Giải thích câu ${n}`, titleAny: '📖 Giải thích chi tiết', tabQ: 'Đề bài', tabE: 'Giải thích', ansPairs: '📝 Đáp án & dịch nghĩa:', qPairs: '📖 Đề bài & dịch nghĩa:',
+        okSel: c => `✅ Bạn đã chọn ${c} – chính xác.`, badSel: (c, k) => `❌ Bạn đã chọn ${c} – đáp án đúng là ${k}.`, noSel: 'Bạn chưa chọn đáp án cho câu này.' },
+    id: { title: n => `📖 Pembahasan soal ${n}`, titleAny: '📖 Pembahasan lengkap', tabQ: 'Soal', tabE: 'Pembahasan', ansPairs: '📝 Pilihan jawaban & terjemahan:', qPairs: '📖 Soal & terjemahan:',
+        okSel: c => `✅ Anda memilih ${c} – benar.`, badSel: (c, k) => `❌ Anda memilih ${c} – jawaban yang benar adalah ${k}.`, noSel: 'Anda belum memilih jawaban untuk soal ini.' }
+};
+function explainLabels() { return EXPLAIN_LABELS[document.documentElement.dataset.explainLang] || EXPLAIN_LABELS.vi; }
+
 window.toggleExplain = (btn) => {
     const content = btn.nextElementSibling;
     if (!content) return;
@@ -1029,14 +1038,14 @@ window.toggleExplain = (btn) => {
     try { explainInner = pairQuestionText(block, explainInner); } catch (e) { console.warn('[QuestionPairs]', e); }
     const explain = `<div class="explain-popup-body explain-pane" data-pane="explain">${explainInner}</div>`;
     const tabs = block ? `<div class="explain-tabs">
-            <button type="button" class="explain-tab" data-tab="question">Đề bài</button>
-            <button type="button" class="explain-tab active" data-tab="explain">Giải thích</button>
+            <button type="button" class="explain-tab" data-tab="question">${explainLabels().tabQ}</button>
+            <button type="button" class="explain-tab active" data-tab="explain">${explainLabels().tabE}</button>
         </div>` : '';
     const question = block
         ? `<div class="explain-pane" data-pane="question" hidden>${questionPreviewHtml(block)}</div>` : '';
     injectExplainStyles();
     Swal.fire({
-        title: num ? `📖 Giải thích câu ${num}` : '📖 Giải thích chi tiết',
+        title: num ? explainLabels().title(num) : explainLabels().titleAny,
         html: tabs + explain + question,
         didOpen: (popup) => {
             try { bindLinePlayback(popup, block); } catch (e) { console.warn('[LinePlay]', e); }

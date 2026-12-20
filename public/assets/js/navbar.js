@@ -3,6 +3,16 @@
    Gradient + Dark mode được quản lý bởi theme-picker.js
    ========================================================================== */
 
+// Giao diện tiếng nước ngoài cho tài khoản được admin chỉ định (ui-i18n.js tự kiểm tra; người khác không đổi gì)
+(function () {
+    try {
+        if (window.__uiI18nLoaded || !document.currentScript) return;
+        const s = document.createElement('script');
+        s.src = new URL('ui-i18n.js', document.currentScript.src).href;
+        document.head.appendChild(s);
+    } catch (e) {}
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('globalNavbar')) return;
 

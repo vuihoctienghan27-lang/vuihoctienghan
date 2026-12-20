@@ -193,8 +193,12 @@ service cloud.firestore {
     match /user_private/{userId} {
       allow read, write: if isAdmin();
       allow read, delete: if isSignedIn() && request.auth.uid == userId;
-      allow create, update: if isSignedIn() && request.auth.uid == userId
+      // lang (ngôn ngữ giải thích, vd "id") chỉ admin ghi — người dùng chỉ được đổi email/updatedAt của mình
+      allow create: if isSignedIn() && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(['email', 'updatedAt'])
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'updatedAt'])
         && request.resource.data.email == request.auth.token.email;
     }
     // Tra cứu kết bạn theo email (forum.js): chỉ GET đúng 1 email đã biết → không liệt kê được danh sách email

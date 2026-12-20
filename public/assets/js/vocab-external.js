@@ -260,7 +260,7 @@
         },
 
         // ─── Dịch với cặp ngôn ngữ tùy biến (mặc định ko→vi) ───
-        async _translateLang(text, sl = 'ko', tl = 'vi') {
+        async _translateLang(text, sl = 'ko', tl = (function () { try { return localStorage.getItem('uiLang') === 'id' ? 'id' : 'vi'; } catch (e) { return 'vi'; } })()) {
             if (!text || !text.trim()) return '';
             try {
                 // Google Translate unofficial endpoint (clients5 có CORS, ổn định hơn)
@@ -290,7 +290,7 @@
 
         // ─── Tương thích ngược: Dịch Hàn → Việt ───
         async _translate(text) {
-            return this._translateLang(text, 'ko', 'vi');
+            return this._translateLang(text, 'ko');
         },
 
 
