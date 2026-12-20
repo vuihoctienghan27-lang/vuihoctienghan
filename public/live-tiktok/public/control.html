@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bảng điều khiển — Lớp giải đề TOPIK</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #f6f1e8; --card: #fff; --ink: #2b1d12; --mute: #8a7560; --line: #eadfce; --green: #1f6b4a; --gold: #f2b631; --red: #d64545; --blue: #2f6fe0;
+    --font: 'Be Vietnam Pro', 'Noto Sans KR', system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: var(--ink); color: #fff; }
+  header h1 { font-size: 20px; }
+  .conn { font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: #555; }
+  .conn.connected, .conn.demo { background: var(--green); }
+  .conn.error, .conn.ended, .conn.offline { background: var(--red); }
+  .conn.connecting, .conn.reconnecting { background: #b07a00; }
+  main { display: grid; grid-template-columns: 300px 1fr 320px; gap: 18px; padding: 18px 24px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .card + .card { margin-top: 14px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--mute); margin-bottom: 10px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 15px; background: #efe6d8; color: var(--ink); transition: transform .08s, opacity .2s; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .4; cursor: default; }
+  .big { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 17px; padding: 16px 18px; margin-bottom: 10px; }
+  .big kbd { font: 12px var(--font); font-weight: 700; background: rgba(0,0,0,.15); padding: 3px 8px; border-radius: 6px; }
+  .go { background: var(--green); color: #fff; }
+  .reveal { background: var(--gold); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  label { font-size: 14px; color: var(--mute); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+  input[type=range] { width: 100%; accent-color: var(--green); margin: 4px 0 6px; }
+  input[type=number] { width: 80px; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 10px; text-align: center; }
+  .switch { position: relative; width: 46px; height: 26px; background: #ccc; border-radius: 99px; cursor: pointer; flex: none; }
+  .switch.on { background: var(--green); }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch.on::after { left: 23px; }
+  .phase { display: inline-block; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: #efe6d8; margin-left: 8px; vertical-align: middle; }
+  .phase.question { background: var(--green); color: #fff; }
+  .phase.closed { background: #b07a00; color: #fff; }
+  .phase.reveal { background: var(--gold); }
+  .qtitle { font-size: 22px; font-weight: 800; }
+  .qmeta { color: var(--mute); font-size: 14px; margin: 4px 0 12px; }
+  .passage { white-space: pre-line; background: #faf6ef; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font-size: 16px; line-height: 1.5; }
+  .instr { color: var(--mute); font-size: 14px; margin-bottom: 6px; }
+  .question { font-size: 20px; font-weight: 700; line-height: 1.5; margin-bottom: 12px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; margin-bottom: 8px; position: relative; overflow: hidden; }
+  .opt .n { width: 32px; height: 32px; border-radius: 50%; background: #efe6d8; display: grid; place-items: center; font-weight: 800; flex: none; z-index: 1; }
+  .opt .t { flex: 1; z-index: 1; font-size: 17px; }
+  .opt .c { z-index: 1; font-weight: 800; color: var(--mute); }
+  .opt .bar { position: absolute; left: 0; top: 0; bottom: 0; background: #f3ead9; transition: width .3s; }
+  .opt.ans { border-color: var(--green); }
+  .opt.ans .n { background: var(--green); color: #fff; }
+  .opt.hid { opacity: .4; text-decoration: line-through; }
+  .explain { background: #fff7e0; border-left: 5px solid var(--gold); padding: 10px 14px; border-radius: 8px; font-size: 15px; line-height: 1.5; margin-top: 10px; }
+  .counter { font-size: 15px; color: var(--mute); margin-top: 10px; }
+  .counter b { color: var(--ink); font-size: 20px; }
+  .outfits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .outfits button { text-align: left; font-size: 14px; padding: 9px 10px; }
+  .outfits button.on { outline: 3px solid #2e7d4f; background: #e8f3ec; font-weight: 700; }
+  .setsel { width: 100%; font: inherit; font-size: 16px; font-weight: 700; padding: 10px 12px; border-radius: 10px; border: 2px solid #e4d6c0; background: #fffaf2; cursor: pointer; }
+  .list { max-height: 330px; overflow: auto; margin: 0 -6px; }
+  .item { display: flex; gap: 10px; padding: 8px 6px; border-radius: 8px; cursor: pointer; font-size: 14px; align-items: baseline; }
+  .item:hover { background: #f6efe3; }
+  .item.cur { background: #e8f3ec; font-weight: 700; }
+  .item .k { color: var(--mute); width: 26px; flex: none; text-align: right; }
+  .lb { display: flex; justify-content: space-between; font-size: 15px; padding: 6px 0; border-bottom: 1px solid #f3ecdf; }
+  .lb span:last-child { font-weight: 800; color: #b07214; }
+  .preview { width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 12px; background: #000; display: block; }
+  .tests { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tests button { font-size: 13px; padding: 10px; }
+  .diag { font-size: 14px; line-height: 1.5; border-radius: 10px; padding: 10px 12px; background: #faf6ef; }
+  .diag div { margin: 2px 0; }
+  .diag .bad { color: var(--red); font-weight: 700; } .diag .good { color: var(--green); font-weight: 700; } .diag .warn { color: #b07a00; font-weight: 700; }
+  .hint { font-size: 13px; color: var(--mute); line-height: 1.5; margin-top: 10px; }
+  code { background: #f1e8da; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏫 Bảng điều khiển · <span id="cname">Lớp giải đề TOPIK</span></h1>
+  <span class="conn" id="conn">đang kết nối…</span>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>Điều khiển</h2>
+      <button class="big go" data-cmd="start">▶ Bắt đầu câu hỏi <kbd>Space</kbd></button>
+      <button class="big reveal" data-cmd="reveal">✔ Công bố đáp án <kbd>Enter</kbd></button>
+      <div class="row">
+        <button data-cmd="prev">← Câu trước</button>
+        <button data-cmd="next">Câu tiếp →</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button data-cmd="hint">⚡ 50/50 <small>(H)</small></button>
+      </div>
+      <label>Thời gian mỗi câu (giây) <input type="number" id="secs" min="5" max="180"></label>
+      <label>Tự động chạy cả bộ đề <span class="switch" id="auto"></span></label>
+    </div>
+    <div class="card">
+      <h2>Âm thanh</h2>
+      <div id="audioDiag" class="diag"></div>
+      <button id="openOverlay" style="width:100%;margin:8px 0 6px">🔊 Mở trang lớp học (có tiếng)</button>
+      <label>🎵 Nhạc nền <span class="switch" id="musicOn"></span></label>
+      <input type="range" min="0" max="1" step="0.05" id="vMusic">
+      <label>🔔 Hiệu ứng</label>
+      <input type="range" min="0" max="1" step="0.05" id="vSfx">
+      <label>🗣️ Giọng thầy <span class="switch" id="voiceOn"></span></label>
+      <input type="range" min="0" max="1" step="0.05" id="vVoice">
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="sayText" placeholder="Gõ câu cho thầy nói…" style="flex:3;min-width:0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px">
+        <button id="sayBtn" style="flex:none">Nói</button>
+      </div>
+      <p class="hint">Câu có chữ Hàn sẽ được đọc bằng giọng Hàn, phần còn lại đọc giọng Việt. Âm thanh chỉ phát trên trang lớp học (overlay), không phát ở khung xem trước.</p>
+    </div>
+    <div class="card">
+      <h2>Thử hiệu ứng</h2>
+      <div class="tests">
+        <button data-test="join">👋 Người vào</button>
+        <button data-test="chat">💬 Bình luận</button>
+        <button data-test="like">❤️ Thả tim</button>
+        <button data-test="gift">🎁 Quà nhỏ</button>
+        <button data-test="biggift">🎓 Quà lớn (50/50)</button>
+        <button data-cmd="clearSeats">🧹 Dọn chỗ ngồi</button>
+      </div>
+      <p class="hint">Nút thử tạo người xem giả. Khi đang live thật, chỉ bấm để kiểm tra trước giờ lên sóng.</p>
+    </div>
+    <div class="card">
+      <h2>Trang phục thầy giáo</h2>
+      <div class="outfits" id="outfits"></div>
+      <p class="hint">Bấm để thầy thay đồ ngay trên live. Lựa chọn được lưu lại cho lần chạy sau.</p>
+    </div>
+    <div class="card">
+      <h2>Khác</h2>
+      <div class="row">
+        <button data-cmd="reload">↻ Nạp lại đề</button>
+        <button data-cmd="resetScores" id="reset">0️⃣ Xóa điểm</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Bộ đề</h2>
+      <select class="setsel" id="setSel"></select>
+      <p class="hint">Chạy theo đúng thứ tự đề thật. Đổi bộ đề sẽ quay về đầu đề (điểm của người xem vẫn giữ).</p>
+    </div>
+    <div class="card" id="qcard"></div>
+    <div class="card">
+      <h2>Danh sách câu hỏi</h2>
+      <div class="list" id="list"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Màn hình live</h2>
+      <iframe class="preview" src="/overlay.html?preview=1" title="Xem trước màn hình live"></iframe>
+      <p class="hint">Trong LIVE Studio/OBS, thêm nguồn <b>Link/Browser</b>: <code id="ourl"></code> · khổ 1080×1920</p>
+    </div>
+    <div class="card">
+      <h2>Bảng vàng</h2>
+      <div id="lb"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rich = (s) => esc(s).replace(/&lt;(\/?)(u|b)&gt;/g, '<$1$2>');
+const PH = { idle: 'chờ bắt đầu', question: 'đang trả lời', closed: 'hết giờ', reveal: 'đã công bố' };
+const LIVE = { connected: 'Đã kết nối live', demo: 'Chế độ chạy thử', connecting: 'Đang kết nối live…', reconnecting: 'Đang kết nối lại…', error: 'Lỗi kết nối live', ended: 'Live đã kết thúc' };
+$('ourl').textContent = location.origin + '/overlay.html';
+let ws, S;
+
+function cmd(c, extra = {}) { ws?.send(JSON.stringify({ type: 'cmd', cmd: c, ...extra })); }
+document.querySelectorAll('[data-cmd]').forEach((b) => b.onclick = () => {
+  if (b.dataset.cmd === 'resetScores' && !confirm('Xóa toàn bộ điểm của lớp?')) return;
+  cmd(b.dataset.cmd);
+});
+document.querySelectorAll('[data-test]').forEach((b) => b.onclick = () => ws?.send(JSON.stringify({ type: 'test', what: b.dataset.test })));
+$('secs').onchange = (e) => cmd('timer', { seconds: Number(e.target.value) });
+$('auto').onclick = () => cmd('autoplay', { on: !S?.autoplay });
+$('openOverlay').onclick = () => window.open('/overlay.html', 'lophoc', 'width=540,height=960');
+const vol = (id, key) => { $(id).oninput = (e) => cmd('audio', { [key]: Number(e.target.value) }); };
+vol('vMusic', 'music'); vol('vSfx', 'sfx'); vol('vVoice', 'voice');
+$('musicOn').onclick = () => cmd('audio', { musicOn: !S?.audio?.musicOn });
+$('voiceOn').onclick = () => cmd('audio', { voiceOn: !S?.audio?.voiceOn });
+const sendSay = () => { const t = $('sayText').value.trim(); if (t) { cmd('say', { text: t }); $('sayText').value = ''; } };
+$('sayBtn').onclick = sendSay;
+$('sayText').onkeydown = (e) => { if (e.key === 'Enter') { e.stopPropagation(); sendSay(); } };
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); cmd('start'); }
+  if (e.key === 'Enter') cmd('reveal');
+  if (e.key === 'ArrowRight') cmd('next');
+  if (e.key === 'ArrowLeft') cmd('prev');
+  if (e.key === 'h' || e.key === 'H') cmd('hint');
+});
+
+function render() {
+  $('cname').textContent = S.className;
+  const c = $('conn'); c.className = 'conn ' + S.live.status;
+  c.textContent = (LIVE[S.live.status] || S.live.status) + (S.live.username ? ' · @' + S.live.username : '');
+  if (document.activeElement !== $('secs')) $('secs').value = S.timerSeconds;
+  $('auto').classList.toggle('on', S.autoplay);
+  if (S.audio) {
+    for (const [id, k] of [['vMusic', 'music'], ['vSfx', 'sfx'], ['vVoice', 'voice']]) if (document.activeElement !== $(id)) $(id).value = S.audio[k];
+    $('musicOn').classList.toggle('on', S.audio.musicOn); $('voiceOn').classList.toggle('on', S.audio.voiceOn);
+  }
+
+  const outfitKey = (S.outfits || []).map((o) => o.id).join(',') + '|' + S.teacher?.outfit;
+  if ($('outfits').dataset.key !== outfitKey) {
+    $('outfits').innerHTML = (S.outfits || []).map((o) => `<button class="${o.id === S.teacher?.outfit ? 'on' : ''}" data-outfit="${esc(o.id)}">${esc(o.label)}</button>`).join('');
+    $('outfits').dataset.key = outfitKey;
+    $('outfits').querySelectorAll('[data-outfit]').forEach((b) => b.onclick = () => cmd('outfit', { id: b.dataset.outfit }));
+  }
+
+  const sets = S.sets || [];
+  const setKey = sets.map((x) => x.id).join(',');
+  if ($('setSel').dataset.key !== setKey) {
+    $('setSel').innerHTML = sets.map((x) => `<option value="${x.k}">${esc(x.title)} (${x.count} câu)</option>`).join('');
+    $('setSel').dataset.key = setKey;
+  }
+  if (document.activeElement !== $('setSel')) $('setSel').value = String(S.setIndex ?? 0);
+
+  const q = S.question;
+  const firstNo = S.questionList?.[0]?.number ?? 1;
+  if (!q) { $('qcard').innerHTML = `<h2>Câu hiện tại</h2><p>${esc(S.setTitle || '')} — chưa vào câu nào. Bấm <b>Bắt đầu</b> để vào câu ${firstNo}.</p>`; }
+  else {
+    const counts = {}; Object.values(S.answersByUser || {}).forEach((k) => counts[k] = (counts[k] || 0) + 1);
+    const total = S.answeredCount || 0;
+    $('qcard').innerHTML = `
+      <div class="qtitle">Câu ${q.number ?? S.qIndex + 1} <small style="font-weight:500;color:var(--mute)">(${S.qIndex + 1}/${S.qTotal})</small><span class="phase ${S.phase}">${PH[S.phase]}</span></div>
+      <div class="qmeta">${esc(q.section)} · mã ${esc(q.id)}</div>
+      ${q.instruction ? `<div class="instr">${rich(q.instruction)}</div>` : ''}
+      ${q.passage ? `<div class="passage">${rich(q.passage)}</div>` : ''}
+      <div class="question">${rich(q.question)}</div>
+      ${q.options.map((o, k) => {
+        const n = counts[k] || 0, pct = total ? n / total * 100 : 0;
+        return `<div class="opt ${k === q.answer ? 'ans' : ''} ${S.hidden.includes(k) ? 'hid' : ''}"><div class="bar" style="width:${pct}%"></div><div class="n">${k + 1}</div><div class="t">${rich(o)}</div><div class="c">${n}</div></div>`;
+      }).join('')}
+      <div class="counter"><b>${total}</b> bạn đã trả lời${S.hintBy ? ` · ⚡ 50/50 bởi ${esc(S.hintBy)}` : ''}</div>
+      ${q.explanation ? `<div class="explain">💡 ${rich(q.explanation)}</div>` : ''}`;
+  }
+  $('list').innerHTML = (S.questionList || []).map((x) => `<div class="item ${x.k === S.qIndex ? 'cur' : ''}" data-k="${x.k}"><span class="k">${x.number ?? x.k + 1}</span><span>${esc(x.text)}</span></div>`).join('');
+  $('setSel').onchange = () => {
+    if (S.phase === 'question' && !confirm('Đang có câu hỏi chạy. Đổi bộ đề luôn?')) { $('setSel').value = String(S.setIndex); return; }
+    cmd('set', { index: Number($('setSel').value) }); $('setSel').blur();
+  };
+  document.querySelectorAll('.item').forEach((el) => el.onclick = () => cmd('goto', { index: Number(el.dataset.k) }));
+  $('lb').innerHTML = S.leaderboard.length ? S.leaderboard.map((u, i) => `<div class="lb"><span>${i + 1}. ${esc(u.name)} <small style="color:#8a7560">(${u.correct} câu đúng)</small></span><span>${u.score}</span></div>`).join('') : '<p class="hint">Chưa có ai ghi điểm.</p>';
+  renderDiag();
+  document.querySelector('[data-cmd=start]').disabled = S.phase === 'question';
+  document.querySelector('[data-cmd=reveal]').disabled = !(S.phase === 'question' || S.phase === 'closed');
+  document.querySelector('[data-cmd=hint]').disabled = S.phase !== 'question' || !!S.hintBy;
+}
+
+function renderDiag() {
+  const R = S.audioReport; if (!R) return;
+  const L = [];
+  if (!R.overlays.length) {
+    L.push('<div class="bad">✗ Chưa mở trang lớp học.</div><div>Khung xem trước bên phải luôn tắt tiếng. Bấm nút bên dưới để mở trang lớp học, âm thanh phát ở trang đó.</div>');
+  } else {
+    const o = R.overlays[R.overlays.length - 1];
+    if (o.ctx !== 'running') L.push('<div class="bad">✗ Trình duyệt đang chặn âm thanh.</div><div>Bấm một lần vào trang lớp học (nút "🔊 Bấm vào đây để bật âm thanh").</div>');
+    else L.push('<div class="good">✓ Trang lớp học đã bật âm thanh</div>');
+    if (o.vw) {
+      const px = Math.round(o.vw * o.dpr), py = Math.round(o.vh * o.dpr);
+      if (px < 1000 || py < 1800) L.push(`<div class="bad">✗ Khung lớp học chỉ ${px}×${py} → hình bị mờ</div><div>Trong LIVE Studio/OBS, sửa nguồn Link thành <b>rộng 1080, cao 1920</b>.</div>`);
+      else L.push(`<div class="good">✓ Khung lớp học ${px}×${py} (nét)</div>`);
+    }
+    L.push(o.sfx >= 9 ? '<div class="good">✓ Đã tải hiệu ứng</div>' : `<div class="warn">… Hiệu ứng mới tải ${o.sfx}/10 — kiểm tra thư mục public/sounds</div>`);
+    if (S.audio.musicOn) L.push(o.music ? '<div class="good">✓ Nhạc nền đang phát</div>' : '<div class="warn">… Nhạc nền chưa phát (đang tải, hoặc trình duyệt chặn)</div>');
+    if (S.audio.voiceOn) {
+      if (o.tts === 'ok') L.push(`<div class="good">✓ Giọng thầy hoạt động (${R.ttsEngine === 'google' ? 'Google Dịch — giọng nữ dự phòng' : 'Microsoft Edge — giọng nam'})</div>`);
+      else if (o.tts === 'trình duyệt') L.push(`<div class="warn">✓ Đang dùng giọng của trình duyệt: ${esc(o.browserVoice || '')}</div><div>Không tạo được giọng từ máy chủ${R.ttsError ? ': ' + esc(R.ttsError) : ''}</div>`);
+      else if (o.tts === 'lỗi') L.push(`<div class="bad">✗ Không tạo được giọng thầy</div><div style="font-size:12px;color:#8a7560">${esc(R.ttsError || '')}</div><div>Kiểm tra Internet / tường lửa. Có thể mở trang lớp học bằng trình duyệt <b>Microsoft Edge</b> để dùng giọng có sẵn của Edge.</div>`);
+      else L.push('<div class="warn">… Giọng thầy chưa nói câu nào — bấm "Nói" để thử</div>');
+    }
+  }
+  $('audioDiag').innerHTML = L.join('');
+}
+
+function connect() {
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=control`);
+  ws.onmessage = (m) => { const e = JSON.parse(m.data); if (e.type === 'state') { S = e; render(); } };
+  ws.onclose = () => { const c = $('conn'); c.className = 'conn offline'; c.textContent = 'Mất kết nối máy chủ — đang thử lại'; setTimeout(connect, 1500); };
+}
+connect();
+</script>
+</body>
+</html>

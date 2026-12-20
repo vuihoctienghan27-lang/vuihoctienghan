@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lớp giải đề TOPIK — màn hình live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wood-dark: #7a5534; --board: #1f4a3a; --board-2: #275a47; --chalk: #f4f1e6;
+    --gold: #ffcf4a; --ok: #3ddc84; --bad: #ff5d5d; --ink: #2b1d12; --skin: #f6d5bd; --skin-dark: #d9a988;
+    --font: 'Be Vietnam Pro', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, sans-serif;
+    --kr: 'Noto Sans KR', 'Noto Sans CJK KR', 'Be Vietnam Pro', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center;
+    font-family: var(--font); color: var(--ink); overflow: hidden;
+    background:
+      linear-gradient(180deg, #f6e7cf 0, #f2dfc2 1508px, transparent 1508px),
+      repeating-linear-gradient(90deg, #c9975f 0 118px, #bf8c55 118px 120px), #c9975f;
+  }
+  #stage::before { content: ''; position: absolute; left: 0; right: 0; top: 1508px; height: 14px; background: var(--wood-dark); }
+
+  /* header */
+  .header { position: absolute; left: 36px; right: 36px; top: 28px; height: 84px; display: flex; align-items: center; justify-content: space-between; }
+  .title { display: flex; align-items: center; gap: 16px; }
+  .bell { width: 72px; height: 72px; border-radius: 22px; background: var(--board); color: var(--gold); display: grid; place-items: center; font-size: 40px; box-shadow: 0 6px 0 #10291f; }
+  .title h1 { font-size: 40px; font-weight: 800; line-height: 1; }
+  .title small { display: block; font-size: 22px; font-weight: 600; color: #8a6a4b; margin-top: 6px; }
+  .stats { display: flex; gap: 12px; }
+  .pill { background: #fff8ec; border: 3px solid #e7cfa9; border-radius: 999px; padding: 10px 20px; font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .meter { width: 120px; height: 14px; background: #f1dcc0; border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff7aa2, #ff4d79); transition: width .4s; }
+
+  /* bảng vàng */
+  .leader { position: absolute; left: 36px; right: 36px; top: 132px; height: 112px; display: flex; gap: 12px; align-items: center; }
+  .leader .label { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 800; font-size: 22px; color: #a0763f; letter-spacing: 2px; }
+  .chip { flex: 1; min-width: 0; height: 100%; background: #fff8ec; border: 3px solid #ecd6b3; border-radius: 22px; display: flex; align-items: center; gap: 8px; padding: 0 10px; position: relative; }
+  .chip.r1 { background: linear-gradient(135deg, #fff1bf, #ffe08a); border-color: #f2c34b; }
+  .chip .rank { position: absolute; top: -12px; left: -6px; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 20px; font-weight: 800; display: grid; place-items: center; }
+  .chip.r1 .rank { background: #e0a100; }
+  .chip .who { min-width: 0; flex: 1; }
+  .chip b { display: block; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip span { font-size: 22px; font-weight: 800; color: #b07214; white-space: nowrap; }
+  .chip.empty { opacity: .45; justify-content: center; font-size: 22px; color: #a0763f; }
+
+  /* bảng đen (chừa chỗ bên phải cho thầy giáo) */
+  .board { position: absolute; left: 30px; width: 724px; top: 264px; height: 1240px; border-radius: 26px; background: var(--wood-dark); padding: 16px; box-shadow: 0 14px 0 rgba(0,0,0,.18); }
+  .board-in { position: relative; width: 100%; height: 100%; border-radius: 14px; overflow: hidden;
+    background: radial-gradient(ellipse at 30% 20%, var(--board-2), var(--board) 70%); color: var(--chalk); padding: 28px 32px; display: flex; flex-direction: column; }
+  .board-in::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 20px; background: #5e3f25; }
+  .qhead { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 92px; }
+  .qnum { font-family: 'Gaegu', var(--font); font-size: 52px; color: var(--gold); line-height: 1; }
+  .qsec { font-size: 24px; font-weight: 600; opacity: .85; margin-top: 6px; }
+  .timer { position: relative; width: 104px; height: 104px; flex: none; }
+  .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .timer circle { fill: none; stroke-width: 10; }
+  .timer .bg { stroke: rgba(255,255,255,.15); }
+  .timer .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke .3s; }
+  .timer.low .fg { stroke: var(--bad); }
+  .timer b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 42px; font-weight: 800; }
+  .qbody { flex: 1; display: flex; flex-direction: column; gap: 16px; margin-top: 12px; min-height: 0; padding-bottom: 24px; }
+  .instr { font-family: var(--kr); font-size: 25px; opacity: .85; }
+  .passage { font-family: var(--kr); font-size: 31px; line-height: 1.5; background: rgba(255,255,255,.07); border: 2px dashed rgba(255,255,255,.35); border-radius: 14px; padding: 14px 20px; white-space: pre-line; position: relative; }
+  /* đoạn văn dài: khung cố định, chữ tự cuộn từ từ; câu hỏi và đáp án luôn đứng yên bên dưới */
+  .passage.scroll { flex: 1 1 0; min-height: 160px; overflow: hidden; padding-bottom: 0; }
+  .passage.scroll .pin { will-change: transform; padding-bottom: 14px; }
+  .passage.scroll::after { content: '⬇'; position: absolute; right: 10px; bottom: 6px; font-size: 22px; opacity: .55; }
+  .passage.scroll.at-end::after { content: ''; }
+  .reveal .passage.fold { display: none; }
+  /* đang làm câu hỏi: bảng rộng gần hết màn hình, chữ to hơn; thầy giáo thu nhỏ đứng góc dưới bên phải */
+  .teacher, .tbubble { transition: left .5s, width .5s, height .5s, top .5s, right .5s; }
+  #stage.focus .board { left: 16px; width: 1048px; }
+  #stage.focus .board-in { padding: 24px 30px; }
+  #stage.focus .passage { font-size: 36px; line-height: 1.55; }
+  #stage.focus .question { font-size: 42px; }
+  #stage.focus .opt { font-size: 37px; }
+  #stage.focus .instr { font-size: 29px; }
+  #stage.focus .explain { font-size: 31px; }
+  #stage.focus .teacher { left: 900px; top: 1590px; width: 148px; height: 316px; z-index: 9; }
+  #stage.focus .tbubble { left: 660px; right: auto; width: 236px; top: 1604px; z-index: 9; font-size: 23px; padding: 12px 14px; }
+  #stage.focus .tbubble::after { display: none; }
+  /* câu dài: bảng kéo dài xuống (che tạm hàng ghế đầu), thanh trạng thái dời xuống theo */
+
+  /* công bố đáp án: khu học sinh thu nhỏ lùi xuống góc dưới trái, bảng dài ra chứa lời giải */
+  .room { transform-origin: 0 100%; transition: transform .5s; }
+  .status { transition: top .5s; }
+  /* câu dài hoặc lúc công bố đáp án: học sinh thu nhỏ lùi xuống, bảng dài ra (không bao giờ đè lên học sinh) */
+  #stage.focus.tall .room { transform: scale(.6); }
+  #stage.focus.tall .board { height: 1364px; }
+  #stage.focus.tall .status { top: 1640px; }
+  #stage.focus.tall .teacher { top: 1694px; width: 100px; height: 214px; }
+  #stage.focus.tall .tbubble { top: 1726px; }
+  .question { font-family: var(--kr); font-size: 36px; font-weight: 600; line-height: 1.45; }
+  .question u { text-decoration-color: var(--gold); text-decoration-thickness: 4px; text-underline-offset: 7px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: auto; }
+  .opts.long { grid-template-columns: 1fr; gap: 10px; } .opts.long .opt { padding: 8px 16px; }
+  .opt { position: relative; display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.1); border: 3px solid rgba(255,255,255,.25); border-radius: 18px; padding: 12px 16px; font-family: var(--kr); font-size: 31px; font-weight: 600; overflow: hidden; transition: opacity .4s, border-color .3s, background .3s, transform .3s; }
+  .opt .n { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--chalk); color: var(--board); display: grid; place-items: center; font-size: 29px; font-weight: 800; }
+  .opt .t { position: relative; z-index: 1; flex: 1; min-width: 0; }
+  .opt .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,255,255,.12); transition: width .8s ease-out; }
+  .opt .pct { position: relative; z-index: 1; font-family: var(--font); font-size: 26px; font-weight: 800; opacity: 0; transition: opacity .4s; }
+  .opt.hidden { opacity: .18; text-decoration: line-through; }
+  .opt.ok { border-color: var(--ok); background: rgba(61,220,132,.18); transform: scale(1.02); }
+  .opt.ok .n { background: var(--ok); color: #063; }
+  .opt.ok .bar { background: rgba(61,220,132,.3); }
+  .opt.dim { opacity: .55; }
+  .reveal .opt .pct { opacity: 1; }
+  .explain { font-size: 25px; line-height: 1.45; background: rgba(255, 207, 74, .14); border-left: 8px solid var(--gold); border-radius: 10px; padding: 12px 18px; display: none; }
+  .reveal .explain { display: block; animation: rise .5s ease-out; }
+  .reveal .instr { display: none; }
+  .idle-msg { margin: auto; text-align: center; font-family: 'Gaegu', var(--font); font-size: 60px; color: var(--gold); line-height: 1.2; }
+  .idle-msg small { display: block; font-family: var(--font); font-size: 28px; color: var(--chalk); opacity: .8; margin-top: 14px; }
+
+  /* thầy giáo */
+  .teacher { position: absolute; left: 768px; top: 866px; width: 300px; height: 640px; z-index: 6; }
+  .teacher svg { width: 100%; height: 100%; overflow: visible; }
+  .teacher svg * { transform-box: view-box; }
+  #tUpper { animation: breathe 3.2s ease-in-out infinite; }
+  #tArmL, #tArmR, #tForeL, #tForeR { transition: transform .55s cubic-bezier(.3,1.4,.5,1); }
+  #tArmL { transform-origin: 88px 250px; } #tForeL { transform-origin: 89px 342px; }
+  #tArmR { transform-origin: 212px 250px; } #tForeR { transform-origin: 211px 342px; }
+  #tHead { transform-origin: 150px 222px; transition: transform .4s; }
+  #tEyes { transform-origin: 150px 150px; animation: blink 4.6s infinite; }
+  #tStick { opacity: 0; transition: opacity .3s; }
+  .pose-point #tArmL { transform: rotate(122deg); } .pose-point #tForeL { transform: rotate(8deg); } .pose-point #tStick { opacity: 1; }
+  .pose-point #tArmR { transform: rotate(-12deg); } .pose-point #tHead { transform: rotate(-6deg); }
+  .pose-explain #tArmR { transform: rotate(-38deg); } .pose-explain #tForeR { transform: rotate(-75deg); }
+  .pose-explain #tArmL { transform: rotate(10deg); }
+  .pose-wave #tArmR { transform: rotate(-150deg); } .pose-wave #tForeR { animation: wave .45s ease-in-out infinite alternate; }
+  .pose-cheer #tArmL { transform: rotate(152deg); } .pose-cheer #tArmR { transform: rotate(-152deg); }
+  .pose-cheer #tUpper { animation: jump .5s ease-out 2; }
+  .teacher.face-r { transform: scaleX(-1); }
+  .teacher.walking svg { animation: walkbob .42s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .pose-think #tArmR { transform: rotate(22deg); } .pose-think #tForeR { transform: rotate(150deg); } .pose-think #tHead { transform: rotate(7deg); }
+  .pose-think #tArmL { transform: rotate(6deg); }
+  .pose-clap #tArmL { transform: rotate(-18deg); } .pose-clap #tArmR { transform: rotate(18deg); }
+  .pose-clap #tForeL { animation: clapL .2s ease-in-out infinite alternate; } .pose-clap #tForeR { animation: clapR .2s ease-in-out infinite alternate; }
+  .pose-bounce #tUpper { animation: jump .45s ease-out 3; } .pose-bounce #tArmL { transform: rotate(60deg); } .pose-bounce #tArmR { transform: rotate(-60deg); }
+  .pose-look #tHead { animation: look 1.6s ease-in-out 1; } .pose-look #tArmL { transform: rotate(14deg); } .pose-look #tArmR { transform: rotate(-14deg); }
+  .pose-nod #tHead { animation: nod .7s ease-in-out 2; } .pose-nod #tArmR { transform: rotate(-38deg); } .pose-nod #tForeR { transform: rotate(-95deg); }
+  .mouth-talk, .eyes-happy { display: none; }
+  .talking .mouth-smile { display: none; } .talking .mouth-talk { display: block; animation: talk .26s steps(2) infinite; }
+  .happy #tEyesOpen { display: none; } .happy .eyes-happy { display: block; }
+  .photo .cartoon-face { display: none; }
+  /* trang phục: mỗi bộ là một lớp o-<tên> trên #tsvg, đổi biến màu và hiện phụ kiện tương ứng */
+  :where(#tsvg) { --shirt: url(#plaid); --line: #121a30; --btn: #e8e8e8;   /* :where = ưu tiên thấp nhất, để lớp o-... ghi đè được */
+          --pants: #2b3040; --shoes: #151515; --belt: #2a1f18; --buckle: #c9a24a; --tie: #c0392b; }
+  .c-shirt { fill: var(--shirt); stroke: var(--line); } .c-collar { fill: var(--collar, var(--shirt)); stroke: var(--line); }
+  .c-pocket { fill: var(--pocket, var(--shirt)); stroke: var(--line); } .c-placket { stroke: var(--line); } .c-btn { fill: var(--btn); }
+  .c-pants { fill: var(--pants); } .c-shoes { fill: var(--shoes); } .c-belt { fill: var(--belt); } .c-buckle { fill: var(--buckle); }
+  .acc { display: none; }
+  .o-shirt-tie { --shirt: #f4f6fa; --line: #9aa3b5; --btn: #c9ced8; --pants: #3a3f4e; }
+  .o-shirt-tie .acc-tie { display: inline; } .o-shirt-tie .c-btn { display: none; }
+  .o-suit { --shirt: #22305a; --line: #0e1426; --collar: #f4f6fa; --pants: #22305a; --tie: #b8862f; }
+  .o-suit .acc-blazer, .o-suit .acc-tie { display: inline; } .o-suit .c-placket, .o-suit .c-btn, .o-suit .c-pocket, .o-suit .c-beltg { display: none; }
+  .o-hanbok { --shirt: #8fc1e3; --line: #3d6f93; --pants: #f3ecdf; --shoes: #5a3a28; }
+  .o-hanbok .acc-hanbok { display: inline; } .o-hanbok .c-collar, .o-hanbok .c-placket, .o-hanbok .c-btn, .o-hanbok .c-pocket, .o-hanbok .c-beltg { display: none; }
+  .o-hoodie { --shirt: #8a91a1; --line: #4a5060; --pants: #3d5a8a; --shoes: #f1f1f1; }
+  .o-hoodie .acc-hood { display: inline; } .o-hoodie .c-collar, .o-hoodie .c-placket, .o-hoodie .c-btn, .o-hoodie .c-pocket, .o-hoodie .c-beltg { display: none; }
+  .o-sweater { --shirt: url(#knit); --line: #7a3424; --pants: #4a3a2e; --shoes: #3a2618; }
+  .o-sweater .acc-sweater { display: inline; } .o-sweater .c-collar, .o-sweater .c-placket, .o-sweater .c-btn, .o-sweater .c-pocket, .o-sweater .c-beltg { display: none; }
+  .o-santa { --shirt: #d32f2f; --line: #8e1c1c; --pants: #d32f2f; --shoes: #1a1a1a; }
+  .o-santa .acc-santa { display: inline; } .o-santa .c-collar, .o-santa .c-placket, .o-santa .c-btn, .o-santa .c-pocket, .o-santa .c-beltg { display: none; }
+  .o-grad { --shirt: #1c1c1c; --line: #000; --collar: #f4f6fa; --pants: #1c1c1c; }
+  .o-grad .acc-grad { display: inline; } .o-grad .c-placket, .o-grad .c-btn, .o-grad .c-pocket, .o-grad .c-beltg { display: none; }
+  .o-polo { --shirt: #1f7a4d; --line: #0f4a2d; --collar: #f4f6fa; --pants: #e9dfc8; --shoes: #6b4a2b; }
+  .o-polo .acc-polo { display: inline; } .o-polo .c-placket, .o-polo .c-btn, .o-polo .c-pocket { display: none; }
+  .photo-face { display: none; } .photo .photo-face { display: block; }
+
+  .tbubble { position: absolute; left: 772px; right: 18px; top: 690px; min-height: 120px; background: #fff; border-radius: 22px; padding: 14px 18px 16px; box-shadow: 0 8px 0 rgba(0,0,0,.12); z-index: 7; font-size: 24px; font-weight: 600; line-height: 1.35; transition: transform .25s; }
+  .tbubble::after { content: ''; position: absolute; top: 100%; left: 120px; border: 18px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  .tbubble .who { display: block; font-size: 18px; font-weight: 800; color: #b07214; margin-bottom: 4px; }
+  .tbubble b { color: #c2410c; }
+  .tbubble.bump { transform: scale(1.04); }
+
+  /* dải trạng thái */
+  .status { position: absolute; left: 30px; right: 30px; top: 1530px; height: 72px; border-radius: 20px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 30px; font-weight: 800; box-shadow: 0 6px 0 rgba(0,0,0,.25); z-index: 5; }
+  .status .k { display: inline-grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--gold); color: var(--ink); font-size: 30px; }
+  .status.ok { background: #13643c; }
+  .status em { font-style: normal; color: var(--gold); }
+
+  /* học sinh */
+  .room { position: absolute; left: 20px; right: 20px; top: 1614px; bottom: 16px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); gap: 0 8px; }
+  .seat { position: relative; }
+  .desk { position: absolute; left: 4%; right: 4%; bottom: 4px; height: 42px; border-radius: 8px 8px 4px 4px; background: linear-gradient(#e9cba2, #d1a875); box-shadow: 0 5px 0 #9c7348; z-index: 3; display: flex; align-items: center; justify-content: center; }
+  .desk .name { font-size: 18px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92%; }
+  .kid { position: absolute; left: calc(50% - 60px); bottom: 30px; width: 120px; height: 118px; z-index: 2; transform-origin: 50% 100%; }
+  .kid .body { position: absolute; left: 0; bottom: 0; width: 120px; height: 70px; }
+  .kid .ava-wrap { position: absolute; left: 31px; top: 2px; z-index: 2; }
+  .ava { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; background: #ccc; object-fit: cover; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .kid .arm { position: absolute; right: 6px; bottom: 26px; width: 26px; height: 64px; transform-origin: 50% 100%; transform: rotate(70deg) scale(.4); opacity: 0; transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s; z-index: 1; }
+  .seat.answered .arm, .seat.right .arm { opacity: 1; transform: rotate(6deg); }
+  .seat.answered .arm { animation: handwave 1.2s ease-in-out infinite; }
+  .seat.free .kid { opacity: 0; }
+  .seat.free .desk { opacity: .6; }
+  .seat.free .desk .name { display: none; }
+  .seat.pop .kid { animation: pop .5s ease-out; }
+  .badge { position: absolute; right: 18px; top: -6px; width: 32px; height: 32px; border-radius: 50%; display: none; place-items: center; font-size: 19px; font-weight: 800; border: 3px solid #fff; z-index: 4; color: #fff; }
+  .seat.right .badge { display: grid; background: var(--ok); }
+  .seat.wrong .badge { display: grid; background: var(--bad); }
+  .seat.right .kid { animation: hop .6s ease-out; }
+  .seat.wrong .kid { animation: shake .5s ease-out; }
+  .seat.gifted .ava { border-color: var(--gold); box-shadow: 0 0 0 5px rgba(255,207,74,.65), 0 0 28px var(--gold); }
+  .crown { position: absolute; top: -26px; left: 44px; font-size: 28px; display: none; z-index: 4; }
+  .seat.top1 .crown { display: block; }
+  .bubble { position: absolute; bottom: 122px; left: 50%; transform: translateX(-50%); background: #fff; border-radius: 16px; padding: 6px 12px; font-size: 19px; font-weight: 600; white-space: nowrap; max-width: 250px; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 10px rgba(0,0,0,.15); z-index: 8; animation: bub 3s ease-out forwards; pointer-events: none; }
+
+  /* hiệu ứng */
+  #fx { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  #confetti { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 19; }
+  .banner { position: absolute; left: 50%; top: 1010px; transform: translateX(-50%); background: linear-gradient(135deg, #ff8a3d, #ff4d79); color: #fff; padding: 18px 34px; border-radius: 22px; font-size: 32px; font-weight: 800; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: banner 3.2s ease-out forwards; display: flex; align-items: center; gap: 12px; }
+  .banner img { width: 52px; height: 52px; }
+  .banner.hint { background: linear-gradient(135deg, #7b3dff, #2f80ff); font-size: 34px; top: 960px; }
+  .toast { position: absolute; left: 40px; top: 1060px; background: rgba(43,29,18,.85); color: #fff; padding: 8px 18px; border-radius: 99px; font-size: 22px; font-weight: 600; animation: toast 2.2s ease-out forwards; }
+  .heart { position: absolute; font-size: 34px; animation: heart 1.6s ease-out forwards; }
+  .offline { position: absolute; left: 40px; top: 1060px; font-size: 20px; color: #a33; font-weight: 800; display: none; z-index: 30; }
+
+  #unlock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 50; background: var(--ink); color: #fff; font-size: 40px; font-weight: 800; padding: 30px 46px; border-radius: 28px; box-shadow: 0 12px 40px rgba(0,0,0,.4); cursor: pointer; display: none; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes hop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-20px); } }
+  @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+  @keyframes handwave { 0%,100% { transform: rotate(6deg); } 50% { transform: rotate(-12deg); } }
+  @keyframes bub { 0% { opacity: 0; transform: translate(-50%, 10px); } 10%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+  @keyframes banner { 0% { opacity: 0; transform: translate(-50%, 30px) scale(.8); } 10%, 82% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+  @keyframes toast { 0% { opacity: 0; transform: translateX(-20px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes heart { 0% { opacity: 1; transform: translateY(0) scale(.6); } 100% { opacity: 0; transform: translateY(-160px) scale(1.2); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  @keyframes jump { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-26px); } }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  @keyframes wave { from { transform: rotate(-10deg); } to { transform: rotate(-45deg); } }
+  @keyframes walkbob { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-9px) rotate(2.5deg); } }
+  @keyframes clapL { from { transform: rotate(-88deg); } to { transform: rotate(-118deg); } }
+  @keyframes clapR { from { transform: rotate(88deg); } to { transform: rotate(118deg); } }
+  @keyframes look { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-10deg); } 70% { transform: rotate(10deg); } }
+  @keyframes nod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(9deg) translateY(4px); } }
+  @keyframes talk { 0% { transform: scaleY(1); } 100% { transform: scaleY(.35); } }
+  .mouth-talk { transform-origin: 150px 196px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="header">
+    <div class="title">
+      <div class="bell">한</div>
+      <div><h1 id="className">LỚP GIẢI ĐỀ TOPIK</h1><small id="brand">vuihoctienghan.online</small></div>
+    </div>
+    <div class="stats">
+      <div class="pill">👥 <span id="people">0</span></div>
+      <div class="pill">❤️ <span id="likes">0</span><div class="meter"><i id="likeBar"></i></div></div>
+    </div>
+  </div>
+
+  <div class="leader" id="leader"></div>
+  <div class="board"><div class="board-in" id="board"></div></div>
+
+  <!-- thầy giáo -->
+  <div class="tbubble" id="tbubble"><span class="who" id="tname">Thầy giáo</span><span id="tsay">Chào cả lớp! 안녕하세요 👋</span></div>
+  <div class="teacher" id="teacher">
+    <svg viewBox="0 0 300 640" id="tsvg" class="pose-idle">
+      <defs>
+        <pattern id="plaid" width="34" height="34" patternUnits="userSpaceOnUse">
+          <rect width="34" height="34" fill="#1d2846"/>
+          <rect x="0" y="12" width="34" height="9" fill="#d9dde6" opacity=".85"/>
+          <rect x="12" y="0" width="9" height="34" fill="#d9dde6" opacity=".85"/>
+          <rect x="0" y="15" width="34" height="3" fill="#1d2846" opacity=".7"/>
+          <rect x="15" y="0" width="3" height="34" fill="#1d2846" opacity=".7"/>
+          <rect x="0" y="4" width="34" height="2" fill="#7f8aa3" opacity=".7"/>
+          <rect x="4" y="0" width="2" height="34" fill="#7f8aa3" opacity=".7"/>
+          <rect x="0" y="27" width="34" height="2" fill="#7f8aa3" opacity=".7"/>
+          <rect x="27" y="0" width="2" height="34" fill="#7f8aa3" opacity=".7"/>
+        </pattern>
+        <pattern id="knit" width="20" height="16" patternUnits="userSpaceOnUse">
+          <rect width="20" height="16" fill="#b5523b"/>
+          <path d="M0,4 L5,10 L10,4 L15,10 L20,4" stroke="#9c4330" stroke-width="3" fill="none"/>
+          <rect y="13" width="20" height="3" fill="#e8c9a0" opacity=".55"/>
+        </pattern>
+        <clipPath id="faceClip"><circle cx="150" cy="140" r="74"/></clipPath>
+      </defs>
+      <ellipse cx="150" cy="628" rx="96" ry="10" fill="rgba(0,0,0,.18)"/>
+      <!-- chân -->
+      <path class="c-pants" d="M82,436 L218,436 L212,612 L162,612 L150,498 L138,612 L88,612 Z"/>
+      <ellipse class="c-shoes" cx="112" cy="618" rx="32" ry="11"/>
+      <ellipse class="c-shoes" cx="188" cy="618" rx="32" ry="11"/>
+      <g id="tUpper">
+        <!-- tay phải của người xem (sau thân) -->
+        <g id="tArmR">
+          <path d="M200,242 L226,244 L224,346 L200,346 Z" class="c-shirt" stroke-width="2"/>
+          <g id="tForeR">
+            <path d="M201,340 L223,340 L221,418 L203,418 Z" class="c-shirt" stroke-width="2"/>
+            <rect class="acc acc-santa" x="198" y="404" width="28" height="16" rx="6" fill="#fff"/>
+            <rect class="acc acc-sweater" x="201" y="406" width="22" height="12" rx="3" fill="#9c4330"/>
+            <circle cx="212" cy="430" r="14" fill="var(--skin)" stroke="var(--skin-dark)" stroke-width="2"/>
+          </g>
+        </g>
+        <!-- thân áo (màu theo trang phục) -->
+        <rect x="136" y="200" width="28" height="40" fill="var(--skin)"/>
+        <path d="M84,240 Q150,222 216,240 L228,300 L222,442 L78,442 L72,300 Z" class="c-shirt" stroke-width="2"/>
+        <path d="M134,232 L150,258 L166,232 Z" fill="var(--skin)"/>
+        <path class="c-collar" d="M126,230 L150,262 L140,276 L114,240 Z" stroke-width="2"/>
+        <path class="c-collar" d="M174,230 L150,262 L160,276 L186,240 Z" stroke-width="2"/>
+        <line class="c-placket" x1="150" y1="262" x2="150" y2="440" stroke-width="2"/>
+        <g class="c-btn"><circle cx="150" cy="292" r="3.5"/><circle cx="150" cy="334" r="3.5"/>
+        <circle cx="150" cy="376" r="3.5"/><circle cx="150" cy="418" r="3.5"/></g>
+        <rect class="c-pocket" x="166" y="290" width="36" height="32" stroke-width="2"/>
+        <g class="c-beltg"><rect class="c-belt" x="80" y="430" width="140" height="14" rx="3"/>
+        <rect class="c-buckle" x="142" y="430" width="16" height="14" rx="2"/></g>
+        <!-- phụ kiện theo trang phục -->
+        <g class="acc acc-blazer">
+          <path d="M130,232 L170,232 L150,334 Z" fill="#f4f6fa"/>
+          <path d="M84,240 L128,231 L148,334 L146,442 L78,442 L72,300 Z" fill="var(--shirt)" stroke="var(--line)" stroke-width="2"/>
+          <path d="M216,240 L172,231 L152,334 L154,442 L222,442 L228,300 Z" fill="var(--shirt)" stroke="var(--line)" stroke-width="2"/>
+          <path d="M128,231 L112,244 L128,262 L120,276 L148,334 Z" fill="#141c33" stroke="var(--line)" stroke-width="2"/>
+          <path d="M172,231 L188,244 L172,262 L180,276 L152,334 Z" fill="#141c33" stroke="var(--line)" stroke-width="2"/>
+          <rect x="172" y="300" width="30" height="6" rx="2" fill="#141c33"/>
+          <path d="M178,300 L184,288 L190,300 Z" fill="#fff"/>
+          <circle cx="162" cy="372" r="4" fill="#0e1426"/><circle cx="162" cy="404" r="4" fill="#0e1426"/>
+        </g>
+        <g class="acc acc-tie">
+          <path d="M144,258 L156,258 L158,270 L142,270 Z" fill="var(--tie)"/>
+          <path d="M142,270 L158,270 L162,350 L150,364 L138,350 Z" fill="var(--tie)"/>
+          <path d="M141,290 L159,282 M140,312 L160,304 M139,334 L161,326" stroke="rgba(255,255,255,.28)" stroke-width="4"/>
+        </g>
+        <g class="acc acc-hanbok">
+          <path d="M116,236 L134,231 L184,306 L168,312 Z" fill="#2d4a7a"/>
+          <path d="M118,235 L128,232 L172,300 L166,303 Z" fill="#fff"/>
+          <path d="M184,236 L168,231 L152,256 Z" fill="#2d4a7a"/>
+          <ellipse cx="174" cy="310" rx="10" ry="7" fill="#c0392b"/>
+          <path d="M168,312 L156,396 L168,398 L176,314 Z" fill="#c0392b"/>
+          <path d="M176,312 L194,388 L204,382 L182,310 Z" fill="#a93226"/>
+        </g>
+        <g class="acc acc-hood">
+          <path d="M106,238 Q150,210 194,238 Q176,258 150,260 Q124,258 106,238 Z" fill="#6f7686" stroke="var(--line)" stroke-width="2"/>
+          <path d="M140,258 L137,316 M160,258 L163,316" stroke="#f1f1f1" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="137" cy="320" r="5" fill="#f1f1f1"/><circle cx="163" cy="320" r="5" fill="#f1f1f1"/>
+          <path d="M108,368 L192,368 L204,430 L96,430 Z" fill="#7d8494" stroke="var(--line)" stroke-width="2"/>
+          <text x="150" y="410" text-anchor="middle" font-size="26" font-weight="800" fill="#ffcf4a" font-family="sans-serif">한국어</text>
+        </g>
+        <g class="acc acc-sweater">
+          <path d="M118,230 Q150,252 182,230 L188,250 Q150,274 112,250 Z" fill="#2e6b4f"/>
+          <path d="M160,250 L178,248 L184,340 L166,342 Z" fill="#2e6b4f"/>
+          <path d="M166,342 L168,352 M172,341 L174,351 M178,340 L180,350" stroke="#2e6b4f" stroke-width="3" stroke-linecap="round"/>
+          <rect x="78" y="424" width="144" height="18" rx="4" fill="#9c4330"/>
+        </g>
+        <g class="acc acc-santa">
+          <rect x="141" y="258" width="18" height="184" fill="#fff"/>
+          <rect x="76" y="424" width="148" height="20" rx="6" fill="#fff"/>
+          <path d="M118,232 Q150,250 182,232 L178,248 Q150,264 122,248 Z" fill="#fff"/>
+          <rect x="78" y="404" width="144" height="16" rx="3" fill="#1a1a1a"/>
+          <rect x="138" y="401" width="24" height="22" rx="3" fill="none" stroke="#e8c04a" stroke-width="5"/>
+        </g>
+        <g class="acc acc-grad">
+          <path d="M116,236 L134,236 L132,442 L114,442 Z" fill="#e8b93a"/>
+          <path d="M184,236 L166,236 L168,442 L186,442 Z" fill="#e8b93a"/>
+          <path d="M122,300 l6,-8 l6,8 M178,300 l-6,-8 l-6,8" stroke="#8a6512" stroke-width="2" fill="none"/>
+        </g>
+        <g class="acc acc-polo">
+          <line x1="150" y1="262" x2="150" y2="316" stroke="var(--line)" stroke-width="2"/>
+          <circle cx="150" cy="284" r="3.5" fill="#fff"/><circle cx="150" cy="306" r="3.5" fill="#fff"/>
+          <circle cx="184" cy="308" r="17" fill="#fff"/>
+          <text x="184" y="316" text-anchor="middle" font-size="22" font-weight="900" fill="var(--shirt)" font-family="sans-serif">한</text>
+        </g>
+        <!-- đầu -->
+        <g id="tHead">
+          <g class="cartoon-face">
+            <ellipse cx="91" cy="152" rx="11" ry="17" fill="var(--skin)" stroke="var(--skin-dark)" stroke-width="2"/>
+            <ellipse cx="209" cy="152" rx="11" ry="17" fill="var(--skin)" stroke="var(--skin-dark)" stroke-width="2"/>
+            <path d="M92,140 C92,96 116,78 150,78 C184,78 208,96 208,140 C208,190 186,218 150,218 C114,218 92,190 92,140 Z" fill="var(--skin)" stroke="var(--skin-dark)" stroke-width="2"/>
+            <!-- tóc đen ngắn, vuốt nhẹ lên -->
+            <path d="M88,150 C82,104 100,66 150,62 C200,60 220,100 212,150 C208,130 204,118 196,108 C182,100 160,102 138,98 C118,102 102,114 96,150 Z" fill="#141414"/>
+            <path d="M104,92 C116,56 170,46 200,74 C184,66 150,62 128,74 C120,78 110,84 104,92 Z" fill="#141414"/>
+            <path d="M120,70 C134,58 150,56 162,58 C150,62 138,66 126,76 Z" fill="#3a3a3a"/>
+            <!-- lông mày -->
+            <path d="M114,128 Q128,120 142,126" stroke="#1a1410" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M158,126 Q172,120 186,128" stroke="#1a1410" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <!-- mắt -->
+            <g id="tEyes">
+              <g id="tEyesOpen">
+                <ellipse cx="128" cy="150" rx="9" ry="6" fill="#fff"/>
+                <circle cx="129" cy="150" r="5.5" fill="#2a1a12"/><circle cx="131" cy="148" r="1.8" fill="#fff"/>
+                <ellipse cx="172" cy="150" rx="9" ry="6" fill="#fff"/>
+                <circle cx="171" cy="150" r="5.5" fill="#2a1a12"/><circle cx="173" cy="148" r="1.8" fill="#fff"/>
+              </g>
+              <g class="eyes-happy">
+                <path d="M119,152 Q128,142 137,152" stroke="#2a1a12" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M163,152 Q172,142 181,152" stroke="#2a1a12" stroke-width="4" fill="none" stroke-linecap="round"/>
+              </g>
+            </g>
+            <ellipse cx="116" cy="174" rx="10" ry="5" fill="#f2a7a0" opacity=".35"/>
+            <ellipse cx="184" cy="174" rx="10" ry="5" fill="#f2a7a0" opacity=".35"/>
+            <path d="M150,154 Q145,172 149,178 Q154,181 158,177" stroke="var(--skin-dark)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="photo-face">
+            <circle cx="150" cy="140" r="77" fill="#fff"/>
+            <image id="tPhoto" href="" x="76" y="66" width="148" height="148" clip-path="url(#faceClip)" preserveAspectRatio="xMidYMid slice"/>
+          </g>
+          <g class="acc acc-santa">
+            <path d="M94,94 Q118,40 168,46 Q214,52 236,110 L224,118 Q206,78 190,96 Z" fill="#d32f2f"/>
+            <path d="M88,100 Q150,74 212,100 L210,124 Q150,98 90,124 Z" fill="#fff"/>
+            <circle cx="232" cy="118" r="13" fill="#fff"/>
+          </g>
+          <g class="acc acc-grad">
+            <path d="M104,96 Q150,84 196,96 L196,116 Q150,104 104,116 Z" fill="#161616"/>
+            <path d="M70,86 L150,58 L230,86 L150,112 Z" fill="#1f1f1f" stroke="#000" stroke-width="2"/>
+            <circle cx="150" cy="85" r="5" fill="#e8b93a"/>
+            <path d="M150,85 L214,96 L214,136" stroke="#e8b93a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M208,134 L220,134 L222,152 L206,152 Z" fill="#e8b93a"/>
+          </g>
+          <path class="mouth-smile cartoon-face" d="M134,194 Q150,204 166,194" stroke="#a0524a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <g class="mouth-talk"><ellipse class="cartoon-face" cx="150" cy="196" rx="10" ry="7" fill="#8a3a34"/></g>
+        </g>
+        <!-- tay trái của người xem: cầm thước chỉ bảng -->
+        <g id="tArmL">
+          <path d="M74,244 L100,242 L100,346 L76,346 Z" class="c-shirt" stroke-width="2"/>
+          <g id="tForeL">
+            <path d="M77,340 L99,340 L97,418 L79,418 Z" class="c-shirt" stroke-width="2"/>
+            <g id="tStick"><line x1="88" y1="430" x2="88" y2="540" stroke="#c98b3c" stroke-width="7" stroke-linecap="round"/><circle cx="88" cy="542" r="6" fill="#e0453a"/></g>
+            <rect class="acc acc-santa" x="74" y="404" width="28" height="16" rx="6" fill="#fff"/>
+            <rect class="acc acc-sweater" x="77" y="406" width="22" height="12" rx="3" fill="#9c4330"/>
+            <circle cx="88" cy="430" r="14" fill="var(--skin)" stroke="var(--skin-dark)" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="offline" id="offline">⚠ mất kết nối máy chủ</div>
+  <div class="room" id="room"></div>
+  <canvas id="confetti" width="1080" height="1920"></canvas>
+  <div id="fx"></div>
+  <div id="unlock">🔊 Bấm vào đây để bật âm thanh</div>
+</div>
+
+<!-- mẫu học sinh ngồi -->
+<template id="kidTpl">
+  <div class="kid">
+    <svg class="arm" viewBox="0 0 26 64"><rect x="6" y="20" width="14" height="44" rx="5" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><circle cx="13" cy="13" r="10" fill="#f6d5bd" stroke="#d9a988" stroke-width="2"/></svg>
+    <svg class="body" viewBox="0 0 120 70">
+      <rect x="52" y="12" width="16" height="20" fill="#f6d5bd"/>
+      <path d="M8,70 C10,42 28,28 60,28 C92,28 110,42 112,70 Z" fill="#fdfdfd" stroke="#d6d6d6" stroke-width="2"/>
+      <path d="M42,28 L58,33 L50,44 Z" fill="#fff" stroke="#d0d0d0" stroke-width="1.5"/>
+      <path d="M78,28 L62,33 L70,44 Z" fill="#fff" stroke="#d0d0d0" stroke-width="1.5"/>
+      <path class="tie" d="M56,32 L64,32 L66,40 L60,62 L54,40 Z"/>
+      <ellipse cx="26" cy="64" rx="22" ry="9" fill="#fdfdfd" stroke="#d6d6d6" stroke-width="2"/>
+      <ellipse cx="94" cy="64" rx="22" ry="9" fill="#fdfdfd" stroke="#d6d6d6" stroke-width="2"/>
+    </svg>
+    <div class="ava-wrap"></div>
+    <div class="crown">👑</div>
+    <div class="badge"></div>
+  </div>
+  <div class="desk"><span class="name"></span></div>
+</template>
+
+<script>
+const CIRCLED = ['①', '②', '③', '④', '⑤'];
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+let S = null, clockOffset = 0, prevSeats = [], giftGlow = new Map();
+
+function fit() { const s = Math.min(innerWidth / 1080, innerHeight / 1920); stage.style.transform = `translate(-50%, -50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const qNo = () => S.question?.number ?? S.qIndex + 1; // số câu trong đề thật
+const richEsc = (s) => esc(s).replace(/&lt;(\/?)(u|b)&gt;/g, '<$1$2>');
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function hue(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function initials(name) { const w = String(name || '?').trim().split(/\s+/); return (w.length > 1 ? w[w.length - 1][0] : w[0][0] || '?').toUpperCase(); }
+function avatarHTML(u, extra = '') {
+  const fb = `background:hsl(${hue(u.id)} 55% 55%);${extra}`;
+  if (u.avatar) return `<img class="ava" style="${extra}" src="${esc(u.avatar)}" referrerpolicy="no-referrer" data-fb="${fb}" data-ini="${esc(initials(u.name))}" onerror="avaFail(this)">`;
+  return `<div class="ava" style="${fb}">${esc(initials(u.name))}</div>`;
+}
+function avaFail(img) { const d = document.createElement('div'); d.className = 'ava'; d.style.cssText = img.dataset.fb; d.textContent = img.dataset.ini; img.replaceWith(d); }
+
+// ================= âm thanh =================
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+const AU = { tts: 'chưa dùng', ctx: null, buffers: {}, musicSrc: null, musicUrl: '', ducked: 0, last: {}, voicesReady: false };
+const SFX = ['question', 'tick', 'timeup', 'drumroll', 'reveal', 'join', 'answer', 'gift', 'hint', 'correct'];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function initAudio() {
+  if (PREVIEW || AU.ctx) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  AU.ctx = ctx;
+  AU.master = ctx.createGain(); AU.master.connect(ctx.destination);
+  for (const k of ['music', 'sfx', 'voice']) { AU[k] = ctx.createGain(); AU[k].connect(AU.master); }
+  SFX.forEach((n) => loadBuf(`sounds/${n}.mp3`).then((b) => { AU.buffers[n] = b; }).catch(() => {}));
+  const unlock = $('unlock');
+  const tryResume = () => ctx.resume().then(() => { if (ctx.state === 'running') unlock.style.display = 'none'; });
+  setTimeout(() => { if (ctx.state !== 'running') unlock.style.display = 'block'; }, 800);
+  unlock.onclick = tryResume;
+  addEventListener('pointerdown', tryResume); addEventListener('keydown', tryResume);
+  ctx.onstatechange = () => { if (ctx.state === 'running') unlock.style.display = 'none'; };
+}
+async function loadBuf(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+  return await AU.ctx.decodeAudioData(await r.arrayBuffer());
+}
+function sfx(name, vol = 1, throttleMs = 0) {
+  if (!AU.ctx || !AU.buffers[name]) return;
+  const now = performance.now();
+  if (throttleMs && now - (AU.last[name] || 0) < throttleMs) return;
+  AU.last[name] = now;
+  const src = AU.ctx.createBufferSource(); src.buffer = AU.buffers[name];
+  const g = AU.ctx.createGain(); g.gain.value = vol;
+  src.connect(g); g.connect(AU.sfx); src.start();
+}
+function applyAudio() {
+  if (!AU.ctx || !S?.audio) return;
+  const A = S.audio, t = AU.ctx.currentTime;
+  AU.music.gain.setTargetAtTime((A.musicOn ? A.music : 0) * (AU.ducked ? 0.3 : 1), t, 0.25);
+  AU.sfx.gain.setTargetAtTime(A.sfx, t, 0.05);
+  AU.voice.gain.setTargetAtTime(A.voice, t, 0.05);
+  const url = A.musicFile || 'sounds/bgm.mp3';
+  if (A.musicOn && AU.musicUrl !== url) {
+    AU.musicUrl = url;
+    loadBuf(url).then((b) => {
+      try { AU.musicSrc?.stop(); } catch {}
+      const src = AU.ctx.createBufferSource(); src.buffer = b; src.loop = true; src.connect(AU.music); src.start();
+      AU.musicSrc = src;
+    }).catch(() => console.warn('Không tải được nhạc nền', url));
+  }
+}
+
+// giọng thầy: tách đoạn tiếng Việt / tiếng Hàn để đọc bằng đúng giọng
+function speechText(html) {
+  return String(html).replace(/<br\s*\/?>/gi, '. ').replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/[①②③④⑤]/g, (c) => ' số ' + ('①②③④⑤'.indexOf(c) + 1) + ' ')
+    .replace(/50\/50/g, 'năm mươi năm mươi')
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ')
+    .replace(/\s+/g, ' ').replace(/\s+([!?.,])/g, '$1').trim();
+}
+function splitLang(text) {
+  const parts = [], re = /[\uAC00-\uD7A3\u3131-\u318E]+(?:[\s,.!?~…]*[\uAC00-\uD7A3\u3131-\u318E]+)*[!?.~]*/g;
+  let i = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > i) parts.push({ lang: 'vi', text: text.slice(i, m.index) });
+    parts.push({ lang: 'ko', text: m[0] }); i = m.index + m[0].length;
+  }
+  if (i < text.length) parts.push({ lang: 'vi', text: text.slice(i) });
+  return parts.map((p) => ({ ...p, text: p.text.replace(/^[\s,.!?:·—-]+|[\s,:·—-]+$/g, '').trim() })).filter((p) => /[\p{L}\p{N}]/u.test(p.text));
+}
+function voiceOn() { return !PREVIEW && AU.ctx && AU.ctx.state === 'running' && S?.audio?.voiceOn && S.audio.voiceEngine !== 'off'; }
+
+// chuẩn bị câu nói; trả về hàm play() -> Promise(thời lượng giây)
+async function prepareSpeech(html) {
+  const text = speechText(html); if (!text) return null;
+  if (S.audio.voiceEngine !== 'browser') {
+    try {
+      const segs = splitLang(text);
+      const bufs = await Promise.all(segs.map((sg) => loadBuf(`/tts?lang=${sg.lang}&text=${encodeURIComponent(sg.text)}`)));
+      AU.tts = 'ok';
+      return { play: () => playBuffers(bufs) };
+    } catch { AU.tts = 'lỗi'; /* chuyển sang giọng trình duyệt */ }
+  }
+  return browserSpeech(text);
+}
+function playBuffers(bufs) {
+  const ctx = AU.ctx; let t = ctx.currentTime + 0.05;
+  for (const b of bufs) { const src = ctx.createBufferSource(); src.buffer = b; src.connect(AU.voice); src.start(t); t += b.duration + 0.08; }
+  const dur = t - ctx.currentTime;
+  AU.ducked++; applyAudio();
+  return sleep(dur * 1000).then(() => { AU.ducked = Math.max(0, AU.ducked - 1); applyAudio(); return dur; });
+}
+function pickVoice(prefix) {
+  const vs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(prefix));
+  return vs.find((v) => /natural|online/i.test(v.name) && /nam ?minh|injoon|male/i.test(v.name)) || vs.find((v) => /natural|online/i.test(v.name)) || vs.find((v) => /google/i.test(v.name)) || vs[0];
+}
+function browserSpeech(text) {
+  if (!('speechSynthesis' in window)) return null;
+  const vi = pickVoice('vi'), ko = pickVoice('ko');
+  if (!vi && !ko) return null;
+  const segs = splitLang(text).filter((sg) => (sg.lang === 'ko' ? ko : vi));
+  if (!segs.length) return null;
+  AU.tts = AU.tts === 'ok' ? 'ok' : 'trình duyệt';
+  return {
+    play: () => new Promise((resolve) => {
+      const t0 = performance.now(); let finished = false;
+      AU.ducked++; applyAudio();
+      const done = () => { if (finished) return; finished = true; AU.ducked = Math.max(0, AU.ducked - 1); applyAudio(); resolve((performance.now() - t0) / 1000); };
+      segs.forEach((sg, i) => {
+        const v = sg.lang === 'ko' ? ko : vi;
+        const u = new SpeechSynthesisUtterance(sg.text); u.voice = v; u.lang = v.lang; u.rate = 1.05; u.volume = S.audio.voice;
+        if (i === segs.length - 1) { u.onend = done; u.onerror = done; }
+        speechSynthesis.speak(u);
+      });
+      setTimeout(done, 20000);
+    }),
+  };
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+initAudio();
+function reportAudio() {
+  if (!WS || WS.readyState !== 1) return;
+  const vi = 'speechSynthesis' in window && speechSynthesis.getVoices().some((v) => /^vi/i.test(v.lang));
+  WS.send(JSON.stringify({ type: 'audioStatus', preview: PREVIEW, ctx: AU.ctx ? AU.ctx.state : 'none', sfx: Object.keys(AU.buffers).length, music: !!AU.musicSrc, tts: AU.tts, browserVi: vi, browserVoice: ('speechSynthesis' in window && pickVoice('vi')?.name) || '', ua: navigator.userAgent.slice(0, 80), vw: innerWidth, vh: innerHeight, dpr: devicePixelRatio || 1 }));
+}
+setInterval(reportAudio, 2000);
+
+// ================= thầy giáo =================
+const tsvg = $('tsvg');
+const T = { pose: 'idle', queue: [], busy: false, poseTimer: null, moodTimer: null, lastGreet: 0, warned5: false };
+function basePose() { return S && (S.phase === 'question') ? 'point' : 'idle'; }
+function setPose(p, ms) {
+  clearTimeout(T.poseTimer); T.poseTimer = null;
+  if (T.pose !== p) {
+    tsvg.classList.remove('pose-idle', 'pose-point', 'pose-explain', 'pose-wave', 'pose-cheer', 'pose-nod', 'pose-think', 'pose-clap', 'pose-bounce', 'pose-look');
+    void tsvg.getBoundingClientRect();
+    tsvg.classList.add('pose-' + p);
+    T.pose = p;
+  }
+  if (ms) T.poseTimer = setTimeout(() => { T.poseTimer = null; setPose(basePose()); }, ms);
+}
+function setMood(m, ms) { clearTimeout(T.moodTimer); tsvg.classList.toggle('happy', m === 'happy'); if (ms) T.moodTimer = setTimeout(() => tsvg.classList.remove('happy'), ms); }
+function say(html, opt = {}) {
+  if (!opt.important && T.queue.length >= 2) return;
+  if (opt.important) T.queue = T.queue.filter((x) => x.important);
+  T.queue.push({ html, ...opt });
+  if (!T.busy) nextSay();
+}
+async function nextSay() {
+  const s = T.queue.shift();
+  if (!s) { T.busy = false; return; }
+  T.busy = true;
+  let speech = null;
+  if (voiceOn()) speech = await Promise.race([prepareSpeech(s.html).catch(() => null), sleep(3000).then(() => null)]);
+  $('tsay').innerHTML = s.html;
+  const b = $('tbubble'); b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 200);
+  const ms = s.ms || 3000;
+  if (s.pose) setPose(s.pose, s.poseMs || ms);
+  if (s.mood) setMood(s.mood, ms);
+  const t0 = performance.now();
+  tsvg.classList.add('talking');
+  if (speech) {
+    await speech.play();
+    tsvg.classList.remove('talking');
+  } else {
+    await sleep(Math.min(ms - 300, 400 + s.html.replace(/<[^>]+>/g, '').length * 55));
+    tsvg.classList.remove('talking');
+  }
+  await sleep(Math.max(350, ms - (performance.now() - t0)));
+  nextSay();
+}
+let tPhotoSet = false;
+function applyTeacherLook() {
+  if (!S.teacher) return;
+  $('tname').textContent = S.teacher.name;
+  const photo = S.teacher.style === 'photo' && S.teacher.photo;
+  tsvg.classList.toggle('photo', !!photo);
+  if (photo && !tPhotoSet) { $('tPhoto').setAttribute('href', S.teacher.photo); tPhotoSet = true; }
+  const outfit = 'o-' + (S.teacher.outfit || 'caro');
+  if (!tsvg.classList.contains(outfit)) {
+    [...tsvg.classList].filter((c) => c.startsWith('o-')).forEach((c) => tsvg.classList.remove(c));
+    tsvg.classList.add(outfit);
+  }
+}
+
+let prev = { phase: null, qIndex: null, setIndex: null };
+function teacherReact() {
+  const q = S.question;
+  if (prev.phase === null) {
+    say(q && S.phase !== 'idle' ? `Cả lớp tập trung nào! 집중! 📖` : `Chào cả lớp! 안녕하세요 👋<br>Bình luận để vào chỗ ngồi nhé!`, { pose: 'wave', ms: 3500 });
+  } else if (S.setIndex !== prev.setIndex && S.setTitle) {
+    say(`Bắt đầu đề <b>${esc(S.setTitle)}</b> nhé! 시작합시다! 📚`, { pose: 'wave', important: true, ms: 3400 });
+  } else if (S.phase !== prev.phase || S.qIndex !== prev.qIndex) {
+    if (S.phase === 'question') {
+      T.warned5 = false; sfx('question', 0.9);
+      say(`Câu <b>${qNo()}</b> đây! ${pick(['Đọc kỹ đề nhé 📖', 'Chọn 1, 2, 3 hay 4? 🤔', 'Ai nhanh nhất nào? ⚡', 'Câu này hay lắm!', '잘 읽어 보세요!'])}`, { pose: 'point', important: true, ms: 3400 });
+    } else if (S.phase === 'closed') {
+      sfx('timeup', 0.8); setTimeout(() => S.phase === 'closed' && sfx('drumroll', 0.7), 700);
+      say(`Hết giờ rồi! ⏰ Xem ai đúng nào…`, { pose: 'explain', important: true, ms: 2200 });
+    } else if (S.phase === 'reveal' && q && S.result) {
+      sfx('reveal', 0.9);
+      const n = S.result.correctIds.length;
+      say(`Đáp án là <b>${CIRCLED[q.answer]}</b>! ${n ? `<b>${n}</b> bạn đúng 👏` : 'Câu này khó nhỉ 😅'}`, { pose: 'cheer', mood: 'happy', important: true, ms: 3200, poseMs: 2400 });
+      if (S.result.first) say(`Giỏi lắm <b>${esc(S.result.first)}</b>, nhanh nhất lớp! 최고! ⚡`, { pose: 'explain', mood: 'happy', important: true, ms: 3000 });
+      say(pick(['Đọc giải thích trên bảng nhé 💡', 'Ghi nhớ ngữ pháp này nha ✍️', 'Câu tiếp theo sắp tới! 🔥']), { pose: 'explain', important: true, ms: 3000 });
+    } else if (S.phase === 'idle' && q) {
+      say(`Chuẩn bị câu <b>${qNo()}</b> nào! 준비됐어요? 🙌`, { pose: 'explain', ms: 2600 });
+    }
+  }
+  if (S.phase === 'question' && !T.warned5) {
+    const left = (S.deadline - (Date.now() + clockOffset)) / 1000;
+    if (left <= 5.5 && left > 0) { T.warned5 = true; say(`Còn 5 giây! 빨리빨리! ⏰`, { pose: 'explain', important: true, ms: 2400 }); }
+  }
+  if (!T.busy && !T.poseTimer) setPose(basePose());
+  prev = { phase: S.phase, qIndex: S.qIndex, setIndex: S.setIndex };
+}
+setInterval(() => S && teacherReact(), 500);
+
+// Thầy đi lại trước lớp khi đang có câu hỏi: đi tới một chỗ ngẫu nhiên, dừng lại làm một động tác, rồi đi tiếp.
+// Bong bóng lời nói đi theo thầy (bên phải thầy nếu thầy ở nửa trái, bên trái nếu ở nửa phải).
+const W = { x: null, timer: null };
+const teacherEl = $('teacher'), bubbleEl = $('tbubble');
+function bubbleX(x, side) {
+  const tall = stage.classList.contains('tall');
+  const w = parseFloat(getComputedStyle(teacherEl).width) || 148;
+  return Math.round(Math.max(8, Math.min(1072 - 236, side === 'r' && !tall ? x + w + 4 : x - 244)));
+}
+// bong bóng giữ nguyên một bên của thầy suốt quãng đi (cùng quãng đường, cùng thời gian → luôn đi sát thầy)
+function placeBubble(from, to, dur) {
+  const side = to < 540 ? 'r' : 'l';
+  bubbleEl.style.transition = 'none';
+  bubbleEl.style.left = bubbleX(from, side) + 'px';
+  void bubbleEl.offsetWidth;
+  bubbleEl.style.transition = `left ${dur}s linear, top .5s`;
+  bubbleEl.style.left = bubbleX(to, side) + 'px';
+}
+function walkTick() {
+  clearTimeout(W.timer);
+  if (!stage.classList.contains('focus')) {
+    if (W.x !== null) { teacherEl.removeAttribute('style'); bubbleEl.removeAttribute('style'); teacherEl.classList.remove('walking', 'face-r'); W.x = null; }
+    W.timer = setTimeout(walkTick, 800); return;
+  }
+  const tall = stage.classList.contains('tall');
+  const lo = tall ? 680 : 10, hi = tall ? 980 : 920;
+  if (W.x === null) { W.x = parseFloat(getComputedStyle(teacherEl).left) || 900; placeBubble(W.x, W.x, 0); }
+  if (W.x < lo || W.x > hi || Math.random() < 0.6) {
+    let to = lo + Math.random() * (hi - lo);
+    if (Math.abs(to - W.x) < 140) to = W.x > (lo + hi) / 2 ? lo + Math.random() * 120 : hi - Math.random() * 120;
+    const dur = Math.max(1, Math.abs(to - W.x) / 120);
+    teacherEl.classList.toggle('face-r', to > W.x);
+    teacherEl.classList.add('walking');
+    teacherEl.style.transition = `left ${dur}s linear, top .5s, width .5s, height .5s`;
+    teacherEl.style.left = Math.round(to) + 'px';
+    placeBubble(W.x, to, dur);
+    W.timer = setTimeout(() => {
+      teacherEl.classList.remove('walking'); W.x = to;
+      if (to < 380) teacherEl.classList.add('face-r'); else teacherEl.classList.remove('face-r'); // dừng lại thì quay mặt vào giữa lớp
+      W.timer = setTimeout(walkTick, 1200 + Math.random() * 2200);
+    }, dur * 1000);
+  } else {
+    if (!T.busy && !T.poseTimer) setPose(pick(['wave', 'explain', 'nod', 'think', 'clap', 'bounce', 'look', 'think', 'explain']), 2200);
+    W.timer = setTimeout(walkTick, 2600 + Math.random() * 1800);
+  }
+}
+walkTick();
+
+// ================= học sinh =================
+const room = $('room'), kidTpl = $('kidTpl');
+const TIES = ['#2f6fe0', '#d64545', '#1f8a5b', '#8b4fd6', '#e08a1f', '#1aa0b8'];
+function buildRoom(n) {
+  room.innerHTML = '';
+  for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'seat free'; d.appendChild(kidTpl.content.cloneNode(true)); room.appendChild(d); }
+}
+function renderSeats() {
+  if (room.children.length !== S.seats.length) { buildRoom(S.seats.length); prevSeats = []; }
+  const top1 = S.leaderboard[0]?.id;
+  const answered = new Set(S.answeredIds || []);
+  const q = S.question;
+  S.seats.forEach((u, i) => {
+    const el = room.children[i], p = prevSeats[i];
+    if (!u) { el.className = 'seat free'; el.dataset.uid = ''; return; }
+    if (!p || p.id !== u.id || p.avatar !== u.avatar || p.name !== u.name) {
+      el.querySelector('.ava-wrap').innerHTML = avatarHTML(u);
+      el.querySelector('.name').textContent = u.name;
+      el.querySelector('.tie').setAttribute('fill', TIES[hue(u.id) % TIES.length]);
+      el.dataset.uid = u.id;
+      if (!p || p.id !== u.id) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    }
+    const cls = ['seat'];
+    if (el.classList.contains('pop')) cls.push('pop');
+    if (u.id === top1) cls.push('top1');
+    if (giftGlow.get(u.id) > Date.now()) cls.push('gifted');
+    const badge = el.querySelector('.badge');
+    if (S.phase === 'reveal' && S.answersByUser && u.id in S.answersByUser) {
+      const ok = S.answersByUser[u.id] === q.answer; cls.push(ok ? 'right' : 'wrong'); badge.textContent = ok ? '✓' : '✗';
+    } else if ((S.phase === 'question' || S.phase === 'closed') && answered.has(u.id)) cls.push('answered');
+    el.className = cls.join(' ');
+  });
+  prevSeats = S.seats.map((u) => u && { id: u.id, avatar: u.avatar, name: u.name });
+}
+function seatEl(userId) { return [...room.children].find((el) => el.dataset.uid === userId); }
+
+// ================= bảng đen =================
+let boardKey = '';
+function renderBoard() {
+  const b = $('board'), q = S.question;
+  const key = [S.qIndex, S.phase, (S.hidden || []).join(','), q?.answer].join('|');
+  b.classList.toggle('reveal', S.phase === 'reveal');
+  stage.classList.toggle('revealing', S.phase === 'reveal');
+  if (key !== boardKey) {
+    boardKey = key;
+    if (!q || (S.phase === 'idle' && S.qIndex < 0)) {
+      stage.classList.remove('tall', 'focus');
+      b.innerHTML = `<div class="idle-msg">수업 곧 시작합니다!<small>Lớp sắp bắt đầu — bình luận để vào chỗ ngồi 👋</small></div>`;
+    } else {
+      stage.classList.add('focus');
+      const long = true; // luôn xếp 1 cột cho dễ đọc
+      b.innerHTML = `
+        <div class="qhead">
+          <div><div class="qnum">Câu ${qNo()}<span style="font-size:32px;opacity:.7"> · ${S.qIndex + 1}/${S.qTotal}</span></div><div class="qsec">${esc(q.section)}</div></div>
+          <div class="timer" id="timer"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="48"/><circle class="fg" id="timerFg" cx="56" cy="56" r="48" stroke-dasharray="301.6" stroke-dashoffset="0"/></svg><b id="timerNum">${S.qDuration || S.timerSeconds}</b></div>
+        </div>
+        <div class="qbody" id="qbody">
+          ${q.instruction ? `<div class="instr">${richEsc(q.instruction)}</div>` : ''}
+          ${q.passage ? `<div class="passage"><div class="pin">${richEsc(q.passage)}</div></div>` : ''}
+          ${q.image ? `<img src="${esc(q.image)}" style="max-height:240px;max-width:100%;align-self:center;border-radius:12px;background:#fff">` : ''}
+          <div class="question">${richEsc(q.question)}</div>
+          <div class="opts ${long ? 'long' : ''}" id="opts">
+            ${q.options.map((o, k) => `<div class="opt" data-k="${k}"><div class="bar"></div><div class="n">${k + 1}</div><div class="t">${richEsc(o)}</div><div class="pct"></div></div>`).join('')}
+          </div>
+          ${q.explanation ? `<div class="explain">💡 ${richEsc(q.explanation)}</div>` : ''}
+        </div>`;
+      fitBoard();
+      clearTimeout(refitTimer); refitTimer = setTimeout(fitBoard, 600); // đo lại khi bảng đã giãn rộng xong
+    }
+  }
+  if (q) document.querySelectorAll('#opts .opt').forEach((el) => {
+    const k = Number(el.dataset.k);
+    el.classList.toggle('hidden', (S.hidden || []).includes(k) && S.phase !== 'reveal');
+    if (S.phase === 'reveal' && S.result) {
+      const pct = S.result.total ? Math.round((S.result.counts[k] / S.result.total) * 100) : 0;
+      el.querySelector('.pct').textContent = pct + '%';
+      requestAnimationFrame(() => { el.querySelector('.bar').style.width = pct + '%'; });
+      el.classList.toggle('ok', k === q.answer); el.classList.toggle('dim', k !== q.answer);
+    }
+  });
+}
+// Cho nội dung vừa bảng mà chữ vẫn đọc được trên điện thoại:
+//  1) thu nhỏ chữ tối đa còn 85% (không nhỏ hơn nữa)
+//  2) vẫn tràn và có đoạn văn → khung đoạn văn cố định, chữ tự cuộn; câu hỏi + đáp án đứng yên
+//  3) lúc công bố đáp án mà còn tràn → ẩn đoạn văn để nhường chỗ cho lời giải
+const MIN_SCALE = 0.85;
+let scrollAnim = null, refitTimer = null;
+document.fonts?.ready.then(() => fitBoard()); // phông chữ tải xong thì đo lại
+// lưới an toàn: nếu nội dung vẫn bị tràn (đo sai lúc trang chưa hiện, phông chưa tải…) thì đo lại
+setInterval(() => { const b = $('qbody'); if (b && b.scrollHeight > b.clientHeight + 2) fitBoard(); }, 1000);
+function fitBoard() {
+  const body = $('qbody'); if (!body) return;
+  cancelAnimationFrame(scrollAnim);
+  stage.classList.remove('tall');
+  const parts = [...body.querySelectorAll('.question, .passage, .opt, .instr, .explain')];
+  parts.forEach((p) => { p.style.fontSize = ''; });
+  body.querySelector('.passage')?.classList.remove('scroll', 'fold', 'at-end');
+  body.querySelector('.passage .pin')?.style.removeProperty('transform');
+  const base = parts.map((p) => parseFloat(getComputedStyle(p).fontSize));
+  const over = () => body.scrollHeight > body.clientHeight + 2;
+  const setScale = (sc) => parts.forEach((p, k) => { p.style.fontSize = base[k] * sc + 'px'; });
+  for (let sc = 1; over() && sc > MIN_SCALE + 0.001; ) { sc = Math.max(MIN_SCALE, sc - 0.05); setScale(sc); }
+  if (over()) { stage.classList.add('tall'); }
+  const pass = body.querySelector('.passage');
+  if (!over() || !pass) return;
+  pass.classList.add('scroll');
+  if (S.phase === 'reveal' && over()) { pass.classList.remove('scroll'); pass.classList.add('fold'); return; }
+  autoScroll(pass);
+}
+function autoScroll(box) {
+  const pin = box.querySelector('.pin');
+  const dist = () => Math.max(0, pin.scrollHeight - box.clientHeight);
+  const SPEED = 34, PAUSE = 2500; // px/giây trên khổ 1080, dừng 2,5 giây ở đầu và cuối
+  let y = 0, mode = 'top', t0 = performance.now(), last = t0;
+  const step = (t) => {
+    if (!box.isConnected) return;
+    const dt = (t - last) / 1000; last = t;
+    const d = dist();
+    if (mode === 'top' && t - t0 > PAUSE) mode = 'down';
+    else if (mode === 'down') { y = Math.min(d, y + SPEED * dt); if (y >= d) { mode = 'end'; t0 = t; } }
+    else if (mode === 'end' && t - t0 > PAUSE) mode = 'up';
+    else if (mode === 'up') { y = Math.max(0, y - SPEED * 6 * dt); if (y <= 0) { mode = 'top'; t0 = t; } }
+    pin.style.transform = `translateY(${-y}px)`;
+    box.classList.toggle('at-end', y >= d - 1);
+    scrollAnim = requestAnimationFrame(step);
+  };
+  scrollAnim = requestAnimationFrame(step);
+}
+function tickTimer() {
+  requestAnimationFrame(tickTimer);
+  if (!S) return;
+  const fg = $('timerFg'), num = $('timerNum'), box = $('timer'); if (!fg) return;
+  const total = S.qDuration || S.timerSeconds;
+  let left = total;
+  if (S.phase === 'question') left = Math.max(0, (S.deadline - (Date.now() + clockOffset)) / 1000); else if (S.phase !== 'idle') left = 0;
+  fg.setAttribute('stroke-dashoffset', String(301.6 * (1 - left / total)));
+  num.textContent = S.phase === 'reveal' ? '✓' : Math.ceil(left);
+  const sec = Math.ceil(left);
+  if (S.phase === 'question' && sec <= 5 && sec > 0 && sec !== AU.lastTick) { AU.lastTick = sec; sfx('tick', sec <= 3 ? 1 : 0.7); }
+  if (S.phase !== 'question') AU.lastTick = null;
+  box.classList.toggle('low', S.phase === 'question' && left <= 5);
+}
+tickTimer();
+
+function renderStatus() {
+  const st = $('status'), q = S.question; st.className = 'status';
+  if (!q || S.phase === 'idle') st.innerHTML = q ? `Chuẩn bị câu ${qNo()}… bình luận để vào lớp 👋` : `Bình luận bất kỳ để vào chỗ ngồi 👋`;
+  else if (S.phase === 'question') st.innerHTML = `Bình luận ${q.options.map((_, k) => `<span class="k">${k + 1}</span>`).join('')} để trả lời · <em>${S.answeredCount}</em> bạn đã chọn`;
+  else if (S.phase === 'closed') st.innerHTML = `⏰ Hết giờ! <em>${S.answeredCount}</em> bạn đã trả lời — chờ đáp án…`;
+  else if (S.phase === 'reveal' && S.result) {
+    st.className = 'status ok';
+    st.innerHTML = `Đáp án ${CIRCLED[q.answer]} · <em>${S.result.correctIds.length}/${S.result.total}</em> bạn đúng${S.result.first ? ` · ⚡ Nhanh nhất: <em>${esc(S.result.first)}</em>` : ''}`;
+  }
+}
+function renderLeader() {
+  let html = '<div class="label">BẢNG VÀNG</div>';
+  for (let i = 0; i < 5; i++) {
+    const u = S.leaderboard[i];
+    html += u ? `<div class="chip ${i === 0 ? 'r1' : ''}"><div class="rank">${i + 1}</div>${avatarHTML(u, 'width:46px;height:46px;border-width:3px;font-size:20px;flex:none')}<div class="who"><b>${esc(u.name)}</b><span>${u.score}đ</span></div></div>` : `<div class="chip empty">—</div>`;
+  }
+  $('leader').innerHTML = html;
+}
+function render() {
+  $('className').textContent = S.className; $('brand').textContent = S.brand;
+  $('people').textContent = S.people; $('likes').textContent = S.likes.toLocaleString('vi-VN');
+  $('likeBar').style.width = Math.min(100, (S.likes % S.likeGoal) / S.likeGoal * 100) + '%';
+  applyTeacherLook(); applyAudio(); renderLeader(); renderBoard(); renderStatus(); renderSeats(); teacherReact();
+}
+
+// ================= hiệu ứng =================
+const fxLayer = $('fx');
+function addFx(html, cls, ms) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; fxLayer.appendChild(d); setTimeout(() => d.remove(), ms); return d; }
+function bubble(userId, text) {
+  const el = seatEl(userId); if (!el) return;
+  el.querySelector('.bubble')?.remove();
+  const b = document.createElement('div'); b.className = 'bubble'; b.textContent = text; el.appendChild(b); setTimeout(() => b.remove(), 3000);
+}
+let lastToast = 0, bannerQueue = [], bannerBusy = false;
+function toast(text) { const t = Date.now(); if (t - lastToast < 700) return; lastToast = t; addFx(esc(text), 'toast', 2200); }
+function banner(html, cls) { bannerQueue.push([html, cls]); if (!bannerBusy) nextBanner(); }
+function nextBanner() { const b = bannerQueue.shift(); if (!b) { bannerBusy = false; return; } bannerBusy = true; addFx(b[0], 'banner ' + (b[1] || ''), 3200); setTimeout(nextBanner, 2200); }
+function hearts(userId) {
+  const el = seatEl(userId); if (!el) return;
+  const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = sr.width / 1080;
+  for (let i = 0; i < 2; i++) { const h = addFx('❤️', 'heart', 1600); h.style.left = ((r.left - sr.left) / k + 70 + Math.random() * 50) + 'px'; h.style.top = ((r.top - sr.top) / k) + 'px'; h.style.animationDelay = i * .15 + 's'; }
+}
+const cv = $('confetti'), cx = cv.getContext('2d'); let bits = [];
+function confetti(n = 140) {
+  const start = !bits.length;
+  for (let i = 0; i < n; i++) bits.push({ x: 540 + (Math.random() - .5) * 300, y: 1000, vx: (Math.random() - .5) * 26, vy: -Math.random() * 30 - 10, s: 8 + Math.random() * 10, c: `hsl(${Math.random() * 360} 90% 60%)`, r: Math.random() * 6, life: 140 });
+  if (start) requestAnimationFrame(drawConfetti);
+}
+function drawConfetti() {
+  cx.clearRect(0, 0, 1080, 1920);
+  bits.forEach((p) => { p.vy += .9; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += .2; p.life--; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); });
+  bits = bits.filter((p) => p.life > 0 && p.y < 1960);
+  if (bits.length) requestAnimationFrame(drawConfetti); else cx.clearRect(0, 0, 1080, 1920);
+}
+function nameOf(id) { return S?.seats.find((u) => u && u.id === id)?.name || ''; }
+function handleFx(e) {
+  if (e.type === 'join') {
+    const n = nameOf(e.userId);
+    if (n) { toast(`👋 ${n} vào lớp`); sfx('join', 0.5, 400); if (Date.now() - T.lastGreet > 7000 && !T.busy) { T.lastGreet = Date.now(); say(`Chào <b>${esc(n)}</b>! 어서 오세요 👋`, { pose: 'wave', ms: 2600 }); } }
+  }
+  if (e.type === 'bubble' && !e.answered) bubble(e.userId, e.text);
+  if (e.type === 'bubble' && e.answered) sfx('answer', 0.45, 120);
+  if (e.type === 'say') say(esc(e.text), { pose: 'explain', important: true, ms: 3500 });
+  if (e.type === 'like') hearts(e.userId);
+  if (e.type === 'gift') {
+    if (e.userId) { giftGlow.set(e.userId, Date.now() + 6000); setTimeout(() => S && renderSeats(), 6100); }
+    const img = e.image ? `<img src="${esc(e.image)}" referrerpolicy="no-referrer">` : '🎁';
+    sfx(e.hint ? 'hint' : 'gift', 0.9);
+    if (e.hint) { banner(`⚡ ${esc(e.name)} kích hoạt <u>50/50</u> — loại 2 đáp án sai!`, 'hint'); confetti(160); say(`Wow! <b>${esc(e.name)}</b> mở 50/50 cho cả lớp! ⚡`, { pose: 'cheer', mood: 'happy', important: true, ms: 3000 }); }
+    else { banner(`${img} ${esc(e.name)} tặng ${esc(e.gift)}${e.count > 1 ? ' ×' + e.count : ''}`); if (e.diamonds >= 30) confetti(120); say(`Cảm ơn <b>${esc(e.name)}</b> đã tặng ${esc(e.gift)}! 감사합니다 🙇`, { pose: 'nod', mood: 'happy', ms: 3000 }); }
+  }
+  if (e.type === 'reveal') setTimeout(() => confetti(90), 300);
+}
+
+let WS = null;
+function connect() {
+  const ws = WS = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=overlay`);
+  ws.onopen = () => { $('offline').style.display = 'none'; };
+  ws.onmessage = (m) => { const e = JSON.parse(m.data); if (e.type === 'state') { clockOffset = e.serverNow - Date.now(); S = e; render(); } else if (e.fx) handleFx(e); };
+  ws.onclose = () => { $('offline').style.display = 'block'; setTimeout(connect, 1500); };
+}
+connect();
+</script>
+</body>
+</html>
