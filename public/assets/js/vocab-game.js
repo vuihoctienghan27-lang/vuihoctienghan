@@ -116,9 +116,9 @@ function startStudy(type, list, startIndex) {
     if (type==='flashcard') { document.getElementById('gameFlashcard').style.display='block';document.getElementById('studyTitle').innerText="Ôn tập Flashcard";initFc(currentData, startIndex); }
     else if (type==='match') { document.getElementById('gameMatch').style.display='flex'; document.getElementById('studyTitle').innerText="Ghép thẻ từ vựng"; initMatch(currentData); }
     else if (type==='bansung') { document.getElementById('gameBansung').style.display='flex'; document.getElementById('studyTitle').innerText="Bắn từ vựng 🎯"; if(typeof initBansung==='function') initBansung(currentData); }
-    else if (type==='mugonghwa') { document.getElementById('gameMugonghwa').style.display='flex'; document.getElementById('studyTitle').innerText="Hoa Dâm Bụt 🌺"; if(typeof initMugonghwa==='function') initMugonghwa(currentData); }
-    else if (type==='froggame') { document.getElementById('gameFroggame').style.display='flex'; document.getElementById('studyTitle').innerText="Ếch Săn Từ Vựng 🐸"; if(typeof initFroggame==='function') initFroggame(currentData); }
-    else if (type==='starship') { document.getElementById('gameStarship').style.display='flex'; document.getElementById('studyTitle').innerText="Phi Thuyền Vũ Trụ 🚀"; if(typeof initStarship==='function') initStarship(currentData); }
+    else if (type==='mugonghwa') { document.getElementById('gameMugonghwa').style.display='flex'; document.getElementById('studyTitle').innerText="Hoa dâm bụt 🌺"; if(typeof initMugonghwa==='function') initMugonghwa(currentData); }
+    else if (type==='froggame') { document.getElementById('gameFroggame').style.display='flex'; document.getElementById('studyTitle').innerText="Ếch săn từ vựng 🐸"; if(typeof initFroggame==='function') initFroggame(currentData); }
+    else if (type==='starship') { document.getElementById('gameStarship').style.display='flex'; document.getElementById('studyTitle').innerText="Phi thuyền vũ trụ 🚀"; if(typeof initStarship==='function') initStarship(currentData); }
     else if (type==='dictation') { document.getElementById('gameDictationWrapper').style.display='block'; document.getElementById('studyTitle').innerText="Nghe Viết 🎧"; if(typeof initDictation==='function') initDictation(currentData); }
     else if (type==='speaking') { document.getElementById('gameSpeakingWrapper').style.display='block'; document.getElementById('studyTitle').innerText="Luyện Nói 🎤"; if(typeof initSpeaking==='function') initSpeaking(currentData); }
 }

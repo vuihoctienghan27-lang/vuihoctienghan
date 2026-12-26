@@ -76,7 +76,7 @@
     margin-bottom: 0;
     padding: 10px 14px 8px;
     background: rgba(10,15,36,0.65);
-    border-bottom: 1px solid rgba(244,185,66,0.15);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 #studyModal .bansung-modal .modal-title {
     color: #f5f3ea;
@@ -88,9 +88,72 @@
 #studyModal .bansung-modal .close-btn:hover {
     color: #ffffff;
 }
-#studyModal .bansung-modal .bgb {
-    border-radius: 0;
+
+/* KHUNG CHUNG CỦA 4 TRÒ CHƠI (Bắn từ vựng, Hoa dâm bụt, Ếch săn từ vựng, Phi thuyền)
+   Mỗi trò chỉ khác cảnh chơi và màu nhấn --vg-accent; thanh điểm, màn bắt đầu,
+   màn kết thúc, nút, ô nhập và thẻ câu hỏi đều lấy ở đây. */
+.vg { --vg-accent: #f4b942; --vg-text: #f4f5fb; --vg-sub: #b4bbd6; --vg-line: rgba(255,255,255,0.16); --vg-soft: rgba(255,255,255,0.07); font-family: 'Pretendard', sans-serif; }
+.vg.mgh { --vg-accent: #ff6f9c; }
+.vg.frg { --vg-accent: #7cffb2; }
+.vg.shp { --vg-accent: #4fd1e8; }
+.vg button, .vg input { font-family: inherit; margin: 0; }
+
+.vg-hud { position: relative; z-index: 6; flex-shrink: 0; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 8px; background: rgba(8,11,28,0.45); }
+.vg-chip { height: 32px; padding: 0 11px; display: flex; align-items: center; gap: 5px; white-space: nowrap; box-sizing: border-box; background: var(--vg-soft); border: 1px solid var(--vg-line); border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1; color: var(--vg-sub); }
+.vg-chip b { font-size: 15px; font-weight: 800; color: var(--vg-text); font-variant-numeric: tabular-nums; }
+.vg-chip.vg-lives { color: #ff5d73; font-size: 14px; letter-spacing: 1px; }
+.vg-chip.vg-sound { cursor: pointer; font-size: 14px; padding: 0 9px; }
+
+.vg-overlay { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; padding: 20px 18px; overflow-y: auto; text-align: center; background: rgba(8,11,28,0.88); color: var(--vg-text); }
+.vg-overlay::before, .vg-overlay::after { content: ''; margin: auto; }
+.vg-overlay.hidden { display: none; }
+.vg-title { margin: 0; font-size: 36px; font-weight: 900; line-height: 1.25; color: var(--vg-accent); word-break: keep-all; }
+.vg-title small { display: block; margin-top: 4px; font-size: 16px; font-weight: 700; color: var(--vg-text); }
+.vg-desc { max-width: 440px; margin: 14px 0 20px; font-size: 15px; line-height: 1.7; color: var(--vg-sub); }
+.vg-desc b { color: var(--vg-text); }
+.vg-label { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--vg-sub); }
+.vg-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+.vg-mode { min-height: 42px; padding: 0 16px; border: 1.5px solid var(--vg-line); border-radius: 999px; background: var(--vg-soft); color: var(--vg-text); font-size: 14px; font-weight: 700; cursor: pointer; }
+.vg-mode:hover { border-color: var(--vg-accent); }
+.vg-mode.active { background: var(--vg-accent); border-color: var(--vg-accent); color: #0a0f24; }
+.vg-note { max-width: 440px; margin: 0 0 18px; font-size: 13px; line-height: 1.6; color: var(--vg-sub); }
+.vg-actions { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 10px; }
+.vg-btn { min-height: 50px; padding: 0 24px; border: none; border-radius: 999px; background: var(--vg-accent); color: #0a0f24; font-size: 17px; font-weight: 800; cursor: pointer; }
+.vg-btn:hover { filter: brightness(1.08); }
+.vg-btn:active { transform: translateY(1px); }
+.vg-btn-sm { min-height: 44px; font-size: 15px; flex-shrink: 0; }
+.vg-ghost { min-height: 46px; padding: 0 24px; border: 1.5px solid var(--vg-line); border-radius: 999px; background: transparent; color: var(--vg-sub); font-size: 15px; font-weight: 700; cursor: pointer; }
+.vg-ghost:hover { color: var(--vg-text); border-color: var(--vg-accent); }
+.vg button:focus-visible { outline: 2px solid var(--vg-text); outline-offset: 2px; }
+
+.vg-final { font-size: 48px; font-weight: 900; line-height: 1.15; color: var(--vg-accent); font-variant-numeric: tabular-nums; }
+.vg-msg { max-width: 400px; margin: 8px 0 18px; font-size: 15px; line-height: 1.6; color: var(--vg-sub); }
+.vg-stats { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 320px; margin-bottom: 20px; }
+.vg-stats > div { flex: 1; min-width: 0; padding: 11px 6px; border: 1px solid var(--vg-line); border-radius: 14px; background: var(--vg-soft); }
+.vg-stats b { display: block; font-size: 20px; font-weight: 800; color: var(--vg-text); }
+.vg-stats span { font-size: 12px; font-weight: 600; color: var(--vg-sub); }
+
+.vg-input { width: min(420px, 94%); height: 46px; padding: 0 18px; box-sizing: border-box; border: 1.5px solid var(--vg-line); border-radius: 999px; background: var(--vg-soft); color: var(--vg-text); font-size: 17px; font-weight: 700; text-align: center; outline: none; -webkit-appearance: none; appearance: none; }
+.vg-input::placeholder { font-size: 13px; font-weight: 600; color: var(--vg-sub); }
+.vg-input:focus { border-color: var(--vg-accent); }
+.vg-input.shake { animation: vg-shake .3s; border-color: #ff5d73; }
+@keyframes vg-shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+.vg-card { width: 100%; max-width: 440px; max-height: 88%; padding: 22px 18px; box-sizing: border-box; overflow-y: auto; border: 1px solid var(--vg-line); border-radius: 20px; background: #141830; color: var(--vg-text); text-align: center; }
+
+@media (max-width: 480px) {
+    .vg-hud { gap: 4px; padding: 7px 5px; }
+    .vg-chip { height: 30px; padding: 0 8px; font-size: 12px; }
+    .vg-chip b { font-size: 14px; }
+    .vg-chip.vg-lives { font-size: 13px; letter-spacing: 0; }
+    .vg-title { font-size: 30px; }
+    .vg-desc { font-size: 14px; }
+    .vg-mode { padding: 0 13px; }
 }
+/* Bàn phím điện thoại đang mở: thu gọn để còn thấy từ rơi */
+.vg.bgb-compact .vg-hud { padding: 4px; }
+.vg.bgb-compact .vg-chip { height: 25px; font-size: 11px; }
+.vg.bgb-compact .vg-chip b { font-size: 12px; }
+.vg.bgb-compact .vg-input { height: 38px; font-size: 16px; }
 
 .modal-header {
     display: flex;

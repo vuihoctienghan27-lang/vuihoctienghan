@@ -18,18 +18,9 @@ function injectMghCss(){
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .mgh *{ box-sizing:border-box; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 
-.mgh-topbar{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; z-index:5; flex-shrink:0; }
-.mgh-btn{ border:1px solid rgba(243,236,225,0.14); background:rgba(243,236,225,0.05); color:#f3ece1; border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; font-weight:700; font-family:'Pretendard', sans-serif; }
-.mgh-lives{ display:flex; gap:4px; }
-.mgh-life{ width:13px; height:17px; opacity:.35; }
-.mgh-life.on{ opacity:1; }
-.mgh-life svg{ width:100%; height:100%; display:block; }
-.mgh-status{ width:40px; height:40px; border-radius:50%; border:1px solid rgba(243,236,225,0.14); background:rgba(243,236,225,0.05); display:flex; align-items:center; justify-content:center; }
-.mgh-dot{ width:30px; height:30px; border-radius:50%; background:#24e6a0; box-shadow:0 0 20px #24e6a0, 0 0 40px rgba(36,230,160,0.45); transition:background .25s, box-shadow .25s; }
-.mgh-status.red .mgh-dot{ background:#ff2f6e; box-shadow:0 0 20px #ff2f6e, 0 0 40px rgba(255,47,110,0.45); }
-.mgh-hs{ font-size:12px; font-weight:800; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,207,92,.35); background:rgba(255,207,92,0.08); color:#ffcf5c; white-space:nowrap; }
-.mgh-timer{ font-size:12px; font-weight:800; padding:6px 10px; border-radius:999px; border:1px solid rgba(243,236,225,0.14); background:rgba(243,236,225,0.05); color:#f3ece1; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.mgh-timer.low{ color:#ff2f6e; border-color:#ff2f6e; }
+.mgh-dot{ width:16px; height:16px; border-radius:50%; background:#24e6a0; box-shadow:0 0 12px #24e6a0; transition:background .25s, box-shadow .25s; }
+.mgh-status.red .mgh-dot{ background:#ff2f6e; box-shadow:0 0 12px #ff2f6e; }
+.mgh-timer.low, .mgh-timer.low b{ color:#ff2f6e; border-color:#ff2f6e; }
 
 .mgh-arena{ position:relative; flex:1; min-height:0; margin:0 12px 12px; border-radius:16px; overflow:hidden;
   background: linear-gradient(180deg, #241a35 0%, #180f24 38%, #0e0a17 100%); border:1px solid rgba(243,236,225,0.12); }
@@ -81,27 +72,10 @@ function injectMghCss(){
 .mgh-footpad.active{ transform:scale(.94); border-color:#24e6a0; box-shadow:0 0 0 8px rgba(36,230,160,.12); }
 .mgh-footpad svg{ width:34px; height:34px; fill:#f3ece1; }
 
-.mgh-overlay{ position:absolute; inset:0; z-index:10; background:rgba(8,7,12,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:18px; overflow-y:auto; }
-.mgh-overlay.hidden{ display:none; }
-.mgh-title{ font-family:'Pretendard', sans-serif; font-weight:900; font-size:40px; color:#ff2f6e; margin:0 0 4px; }
-.mgh-title small{ display:block; font-family:'Pretendard', sans-serif; font-size:15px; color:rgba(243,236,225,.6); font-weight:600; margin-top:6px; }
-.mgh-desc{ max-width:420px; color:rgba(243,236,225,.75); font-size:15px; line-height:1.75; margin:10px 0 18px; }
-.mgh-sel-label{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:rgba(243,236,225,.55); margin:2px 0 10px; }
-.mgh-modes{ display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; justify-content:center; }
-.mgh-mode{ font-family:'Pretendard', sans-serif; font-weight:800; font-size:15px; color:rgba(243,236,225,.75); background:rgba(243,236,225,.06); border:2px solid rgba(243,236,225,.16); padding:11px 20px; border-radius:24px; cursor:pointer; transition:all .15s; }
-.mgh-mode.active{ color:#0d0d16; background:#24e6a0; border-color:#24e6a0; box-shadow:0 0 14px rgba(36,230,160,.4); }
-.mgh-startbtn{ font-family:'Pretendard', sans-serif; font-weight:800; font-size:18px; color:#0d0d16; background:linear-gradient(180deg,#ffcf5c,#e0a02e); border:none; padding:15px 40px; border-radius:30px; cursor:pointer; box-shadow:0 4px 0 #8a6a1f, 0 8px 20px rgba(255,207,92,.3); }
-.mgh-startbtn:active{ transform:translateY(3px); }
-.mgh-ghost{ font-family:'Pretendard', sans-serif; font-weight:700; font-size:15px; color:rgba(243,236,225,.75); background:transparent; border:2px solid rgba(243,236,225,.16); padding:11px 28px; border-radius:30px; cursor:pointer; margin-top:14px; }
-.mgh-final-label{ font-size:11px; letter-spacing:2px; color:rgba(243,236,225,.6); text-transform:uppercase; }
-.mgh-final{ font-family:'Pretendard', sans-serif; font-weight:900; font-size:40px; color:#24e6a0; margin:4px 0 2px; }
-.mgh-overmsg{ color:rgba(243,236,225,.7); font-size:14px; margin:6px 0 16px; }
 
 .mgh-quiz{ position:absolute; inset:0; z-index:11; background:rgba(8,7,12,.88); display:flex; align-items:center; justify-content:center; padding:16px; opacity:0; pointer-events:none; transition:opacity .25s; }
 .mgh-quiz.show{ opacity:1; pointer-events:all; }
-.mgh-quizcard{ background:#16121f; border:1px solid rgba(243,236,225,.14); border-radius:16px; padding:20px 18px; width:100%; max-width:460px; max-height:86vh; overflow-y:auto; text-align:left; }
-.mgh-quizhint{ font-size:11px; letter-spacing:.12em; color:#ffcf5c; font-weight:700; text-transform:uppercase; margin-bottom:8px; }
-.mgh-quizq{ font-family:'Noto Sans KR', sans-serif; font-size:24px; font-weight:800; color:#f3ece1; margin:0 0 16px; line-height:1.5; word-break:break-word; }
+.mgh-quizq{ font-size:24px; font-weight:800; color:#f3ece1; margin:0 0 16px; line-height:1.5; word-break:break-word; }
 .mgh-quizopts{ display:flex; flex-direction:column; gap:9px; }
 .mgh-opt{ text-align:left; padding:11px 13px; border-radius:11px; border:1px solid rgba(243,236,225,.14); background:rgba(243,236,225,.03); color:#f3ece1; font-size:14px; line-height:1.5; cursor:pointer; font-family:'Pretendard', 'Noto Sans KR', sans-serif; transition:border-color .12s, background .12s; }
 .mgh-opt.correct{ border-color:#24e6a0; background:rgba(36,230,160,.14); }
@@ -113,10 +87,6 @@ function injectMghCss(){
 .mgh-flash{ position:absolute; inset:0; background:#ff2f6e; opacity:0; pointer-events:none; z-index:8; }
 @media (max-width:600px){
   .mgh-arena{ margin:0 6px 8px; border-radius:14px; }
-  .mgh-topbar{ padding:8px 8px; gap:6px; }
-  .mgh-hs, .mgh-timer{ font-size:11px; padding:5px 8px; }
-  .mgh-status{ width:34px; height:34px; }
-  .mgh-dot{ width:26px; height:26px; }
   .mgh-footpad{ right:10px; bottom:10px; width:56px; height:56px; }
   .mgh-footpad svg{ width:30px; height:30px; }
   .mgh-progress{ right:8px; }
@@ -125,7 +95,6 @@ function injectMghCss(){
   document.head.appendChild(st);
 }
 
-const MGH_LIFE_SVG = `<svg viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="5" r="5" fill="#f3ece1"/><path d="M2 20 L4 8 L12 8 L14 20 Z" fill="#ff2f6e"/></svg>`;
 function mghRunnerSvg(color){
   return `<svg viewBox="0 0 34 56" xmlns="http://www.w3.org/2000/svg"><circle cx="17" cy="10" r="8" fill="#f3ece1"/><rect x="8" y="18" width="18" height="26" rx="6" fill="${color}"/><rect x="9" y="42" width="7" height="12" rx="3" fill="#241a2d"/><rect x="18" y="42" width="7" height="12" rx="3" fill="#241a2d"/></svg>`;
 }
@@ -135,14 +104,13 @@ const MGH_DOLL_DRESS = `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000
 const MGH_FOOT = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="40" rx="17" ry="22"/><circle cx="13" cy="18" r="5.5"/><circle cx="23" cy="12" r="6"/><circle cx="34" cy="11" r="6.2"/><circle cx="45" cy="13" r="5.6"/><circle cx="53" cy="19" r="5"/></svg>`;
 
 const MGH_HTML = `
-  <div class="mgh" id="mgh-root">
-    <div class="mgh-topbar">
-      <button class="mgh-btn" id="mgh-close" title="Đóng">✕</button>
-      <div class="mgh-lives" id="mgh-lives"></div>
-      <div class="mgh-status" id="mgh-status"><span class="mgh-dot" id="mgh-dot"></span></div>
-      <div class="mgh-hs">🏆 <b id="mgh-hs">0%</b></div>
-      <div class="mgh-timer" id="mgh-timer">⏱ <b>5:00</b></div>
-      <button class="mgh-btn" id="mgh-mute" title="Bật/tắt âm thanh">🔊</button>
+  <div class="mgh vg" id="mgh-root">
+    <div class="vg-hud">
+      <div class="vg-chip mgh-status" id="mgh-status" title="Đèn xanh: chạy · Đèn đỏ: đứng yên"><span class="mgh-dot" id="mgh-dot"></span></div>
+      <div class="vg-chip mgh-timer" id="mgh-timer" title="Thời gian còn lại">⏱ <b>5:00</b></div>
+      <div class="vg-chip vg-lives" id="mgh-lives" title="Mạng">♥♥♥</div>
+      <div class="vg-chip" title="Kỷ lục">🏆 <b id="mgh-hs">0%</b></div>
+      <button class="vg-chip vg-sound" id="mgh-mute" type="button" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">🔊</button>
     </div>
 
     <div class="mgh-arena" id="mgh-arena">
@@ -182,30 +150,38 @@ const MGH_HTML = `
     <div class="mgh-flash" id="mgh-flash"></div>
     <div class="mgh-caught" id="mgh-caught"><div class="mgh-caughttext" id="mgh-caughttext">BỊ PHÁT HIỆN</div></div>
 
-    <div class="mgh-overlay mgh-start" id="mgh-start">
-      <h2 class="mgh-title">무궁화<small>Hoa Dâm Bụt · Trò chơi từ vựng</small></h2>
-      <p class="mgh-desc" id="mgh-desc"></p>
-      <div class="mgh-sel-label">Chế độ chơi</div>
-      <div class="mgh-modes">
-        <button class="mgh-mode active" data-mode="han2vn">Hàn → Việt</button>
-        <button class="mgh-mode" data-mode="vn2han">Việt → Hàn</button>
-        <button class="mgh-mode" data-mode="mixed">Xáo trộn</button>
+    <div class="vg-overlay" id="mgh-start">
+      <h2 class="vg-title">무궁화 꽃이 피었습니다<small>Hoa dâm bụt</small></h2>
+      <p class="vg-desc" id="mgh-desc"></p>
+      <div class="vg-label">Chế độ chơi</div>
+      <div class="vg-modes">
+        <button class="vg-mode mgh-mode active" data-mode="han2vn">Hàn → Việt</button>
+        <button class="vg-mode mgh-mode" data-mode="vn2han">Việt → Hàn</button>
+        <button class="vg-mode mgh-mode" data-mode="mixed">Xáo trộn</button>
       </div>
-      <button class="mgh-startbtn" id="mgh-startbtn">BẮT ĐẦU</button>
-      <button class="mgh-ghost" id="mgh-startclose">Đóng</button>
+      <div class="vg-actions">
+        <button class="vg-btn" id="mgh-startbtn">Bắt đầu</button>
+        <button class="vg-ghost" id="mgh-startclose">Đóng</button>
+      </div>
     </div>
 
-    <div class="mgh-overlay hidden" id="mgh-over">
-      <div class="mgh-final-label">KẾT THÚC</div>
-      <div class="mgh-final" id="mgh-final">0%</div>
-      <p class="mgh-overmsg" id="mgh-overmsg"></p>
-      <button class="mgh-startbtn" id="mgh-retry">CHƠI LẠI</button>
-      <button class="mgh-ghost" id="mgh-overclose">Đóng</button>
+    <div class="vg-overlay hidden" id="mgh-over">
+      <div class="vg-label">Kết thúc</div>
+      <div class="vg-final" id="mgh-final">0</div>
+      <p class="vg-msg" id="mgh-overmsg"></p>
+      <div class="vg-stats">
+        <div><b id="mgh-over-correct">0</b><span>Câu đúng</span></div>
+        <div><b id="mgh-over-hs">0</b><span>Kỷ lục</span></div>
+      </div>
+      <div class="vg-actions">
+        <button class="vg-btn" id="mgh-retry">Chơi lại</button>
+        <button class="vg-ghost" id="mgh-overclose">Đóng</button>
+      </div>
     </div>
 
     <div class="mgh-quiz" id="mgh-quiz">
-      <div class="mgh-quizcard">
-        <div class="mgh-quizhint" id="mgh-quizhint"></div>
+      <div class="vg-card mgh-quizcard">
+        <div class="vg-label mgh-quizhint" id="mgh-quizhint"></div>
         <div class="mgh-quizq" id="mgh-quizq"></div>
         <div class="mgh-quizopts" id="mgh-quizopts"></div>
       </div>
@@ -332,13 +308,7 @@ window.initMugonghwa = function(list){
 
   // ---- lives / timer / status ----
   function renderLives(){
-    livesEl.innerHTML = '';
-    for(let i=0;i<TOTAL_LIVES;i++){
-      const d = document.createElement('div');
-      d.className = 'mgh-life' + (i<lives ? ' on' : '');
-      d.innerHTML = MGH_LIFE_SVG;
-      livesEl.appendChild(d);
-    }
+    livesEl.textContent = '♥'.repeat(Math.max(lives,0)) + '♡'.repeat(Math.max(TOTAL_LIVES-lives,0));
   }
   function updateStatus(){ statusEl.classList.toggle('red', !lightGreen); }
   function updateTimer(){
@@ -582,6 +552,8 @@ window.initMugonghwa = function(list){
     stopCall();
     saveHighScore(Math.round(progress));
     finalEl.textContent = Math.round(progress) + '%';
+    root.querySelector('#mgh-over-correct').textContent = correctCount;
+    root.querySelector('#mgh-over-hs').textContent = highScore + '%';
     if(won){
       overMsg.textContent = 'Bạn đã băng qua vạch đích an toàn! 정말 잘했어요 — làm rất tốt!';
     } else {
@@ -623,11 +595,10 @@ window.initMugonghwa = function(list){
   });
 
   // desc + word count
-  descEl.innerHTML = 'Kho từ vựng của bạn có <b style="color:#ffcf5c;">'+userWords.length+'</b> từ. Giữ bàn chân (hoặc phím <b>Space</b>) để chạy khi búp bê quay lưng, đứng yên khi búp bê quay lại rồi trả lời câu hỏi. Có 3 mạng, 5 phút để về đích!';
+  descEl.innerHTML = 'Danh sách có <b>'+userWords.length+'</b> từ. Giữ bàn chân (hoặc phím <b>Space</b>) để chạy khi búp bê quay lưng, đứng yên khi búp bê quay lại rồi trả lời câu hỏi. Có 3 mạng, 5 phút để về đích!';
 
   root.querySelector('#mgh-startbtn').addEventListener('click', startGame);
   root.querySelector('#mgh-retry').addEventListener('click', startGame);
-  root.querySelector('#mgh-close').addEventListener('click', closeStudy);
   root.querySelector('#mgh-startclose').addEventListener('click', closeStudy);
   root.querySelector('#mgh-overclose').addEventListener('click', closeStudy);
 

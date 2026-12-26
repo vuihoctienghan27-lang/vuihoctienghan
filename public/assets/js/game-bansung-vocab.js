@@ -102,7 +102,7 @@ function injectBansungCss(){
 .bgb{
   position:relative; flex:1; min-height:0;
   display:flex; flex-direction:column;
-  overflow:hidden; border-radius:14px;
+  overflow:hidden;
   background:radial-gradient(ellipse at 50% 0%, #1f2c5c 0%, #141d42 45%, #0a0f24 100%);
   font-family:'Pretendard', sans-serif; color:#f5f3ea;
 }
@@ -113,21 +113,6 @@ function injectBansungCss(){
 .bgb-flash.hit{ animation:bgb-flash-hit .35s ease-out; }
 @keyframes bgb-flash-hit{ 0%{opacity:.35;} 100%{opacity:0;} }
 
-.bgb-hud{
-  position:relative; z-index:5;
-  display:flex; justify-content:center; gap:6px;
-  padding:10px 8px 4px; flex-wrap:nowrap;
-}
-.bgb-hud-item{
-  background:rgba(245,243,234,0.06); border:1px solid rgba(244,185,66,0.25);
-  border-radius:8px; padding:5px 12px;
-  font-family:'Pretendard', sans-serif; font-size:12px; letter-spacing:.5px; color:#9aa3c9;
-  display:flex; align-items:center; gap:6px; white-space:nowrap;
-}
-.bgb-hud-item b{ font-size:15px; color:#f4b942; font-weight:800; }
-.bgb-hud-item.bgb-lives b{ color:#ff5d73; letter-spacing:1px; }
-.bgb-sound{ cursor:pointer; border:none; background:transparent; font-size:14px; padding:4px 6px; }
-
 .bgb-field{ position:relative; flex:1; min-height:0; margin:4px 0 0; overflow:hidden; }
 .bgb-word{
   position:absolute; transform:translateX(-50%);
@@ -135,7 +120,7 @@ function injectBansungCss(){
   border:1.5px solid #4fd1c5; border-radius:12px; padding:7px 14px 6px;
   text-align:center; box-shadow:0 0 14px rgba(79,209,197,.25);
   transition:border-color .15s, box-shadow .15s;
-  max-width:78%; white-space:normal; will-change:top;
+  max-width:78%; white-space:normal; word-break:keep-all; will-change:top;
   cursor:pointer;
 }
 .bgb-word.matched{ border-color:#f4b942; box-shadow:0 0 20px rgba(244,185,66,.55); }
@@ -155,61 +140,11 @@ function injectBansungCss(){
 .bgb-projectile{ position:absolute; width:6px; height:16px; background:linear-gradient(180deg,#f4b942,#fff2c9); border-radius:3px; box-shadow:0 0 8px #f4b942; pointer-events:none; }
 
 .bgb-inputbar{ position:relative; z-index:7; display:flex; justify-content:center; padding:8px 10px 12px; }
-.bgb-input{
-  width:min(420px, 94%);
-  background:rgba(245,243,234,.08); border:2px solid rgba(244,185,66,.25); border-radius:30px;
-  padding:11px 18px; font-size:17px; font-family:'Pretendard', sans-serif; font-weight:700;
-  color:#f5f3ea; text-align:center; outline:none; appearance:none; -webkit-appearance:none;
-  transition:border-color .15s, box-shadow .15s;
-}
-.bgb-input::placeholder{ font-family:'Pretendard', sans-serif; font-size:13px; color:#9aa3c9; }
-.bgb-input:focus{ border-color:#4fd1c5; box-shadow:0 0 16px rgba(79,209,197,.35); }
-.bgb-input.shake{ animation:bgb-shake .3s; border-color:#ff5d73; box-shadow:0 0 16px rgba(255,93,115,.45); }
-@keyframes bgb-shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
-
-.bgb-overlay{
-  position:absolute; inset:0; z-index:10;
-  background:rgba(6,9,24,.92);
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  text-align:center; padding:18px;
-  overflow-y:auto;
-}
-.bgb-overlay.hidden{ display:none; }
-.bgb-title{ font-family:'Pretendard', sans-serif; font-weight:900; font-size:42px; color:#f4b942; letter-spacing:1px; margin:0 0 4px; }
-.bgb-sub{ display:block; font-family:'Pretendard', sans-serif; font-size:16px; color:#9aa3c9; font-weight:600; margin-top:6px; letter-spacing:.5px; }
-.bgb-desc{ max-width:420px; color:#9aa3c9; font-size:16px; line-height:1.7; margin:10px 0 16px; }
-.bgb-sel-label{ font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#9aa3c9; margin:2px 0 8px; }
-.bgb-modes{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; justify-content:center; }
-.bgb-mode{
-  font-family:'Pretendard', sans-serif; font-weight:600; font-size:15px; color:#9aa3c9;
-  background:rgba(245,243,234,.06); border:2px solid rgba(244,185,66,.25); padding:10px 18px; border-radius:24px; cursor:pointer; transition:all .15s;
-}
-.bgb-mode:hover{ color:#f5f3ea; border-color:#4fd1c5; }
-.bgb-mode.active{ color:#0a0f24; background:#4fd1c5; border-color:#4fd1c5; box-shadow:0 0 14px rgba(79,209,197,.4); }
-.bgb-btn{
-  font-family:'Pretendard', sans-serif; font-weight:800; font-size:18px; color:#0a0f24;
-  background:linear-gradient(180deg,#f4b942,#d99a1f); border:none; padding:14px 38px; border-radius:30px;
-  cursor:pointer; box-shadow:0 4px 0 #8a6a1f, 0 8px 20px rgba(244,185,66,.3); transition:transform .1s;
-}
-.bgb-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #8a6a1f; }
-.bgb-btn-ghost{
-  font-family:'Pretendard', sans-serif; font-weight:700; font-size:16px; color:#9aa3c9;
-  background:transparent; border:2px solid rgba(244,185,66,.25); padding:11px 28px; border-radius:30px;
-  cursor:pointer; margin-top:14px; transition:all .15s;
-}
-.bgb-btn-ghost:hover{ color:#f5f3ea; border-color:#4fd1c5; }
-.bgb-final-label{ font-size:12px; letter-spacing:2px; color:#9aa3c9; text-transform:uppercase; }
-.bgb-final-score{ font-family:'Pretendard', sans-serif; font-weight:800; font-size:36px; color:#4fd1c5; margin:4px 0 2px; }
-.bgb-msg{ color:#9aa3c9; font-size:14px; margin:8px 0 16px; }
 
 /* Compact khi bàn phím mobile mở (thu gọn để từ rơi vẫn nhìn thấy) */
-.bgb.bgb-compact .bgb-hud{ padding:5px 4px 2px; gap:4px; }
-.bgb.bgb-compact .bgb-hud-item{ padding:3px 7px; font-size:10px; }
-.bgb.bgb-compact .bgb-hud-item b{ font-size:12px; }
 .bgb.bgb-compact .bgb-cannon{ height:40px; }
 .bgb.bgb-compact .bgb-cannon svg{ width:96px; height:46px; }
 .bgb.bgb-compact .bgb-inputbar{ padding:5px 8px 7px; }
-.bgb.bgb-compact .bgb-input{ padding:8px 14px; font-size:14px; }
 .bgb.bgb-compact .bgb-word{ padding:5px 10px 4px; }
 .bgb.bgb-compact .bgb-ko{ font-size:16px; }
 .bgb.bgb-compact .bgb-vi{ font-size:8px; }
@@ -219,16 +154,16 @@ function injectBansungCss(){
 }
 
 const BANSUNG_HTML = `
-  <div class="bgb" id="bgb-root">
+  <div class="bgb vg" id="bgb-root">
     <div class="bgb-stars"></div>
     <div class="bgb-flash"></div>
 
-    <div class="bgb-hud">
-      <div class="bgb-hud-item">ĐIỂM <b class="bgb-score">0</b></div>
-      <div class="bgb-hud-item">CẤP <b class="bgb-level">1</b></div>
-      <div class="bgb-hud-item bgb-lives">MẠNG <b class="bgb-livesv">♥♥♥♥♥</b></div>
-      <div class="bgb-hud-item">KỶ LỤC <b class="bgb-hs">0</b></div>
-      <button class="bgb-hud-item bgb-sound" type="button" title="Bật/tắt âm thanh">🔊</button>
+    <div class="vg-hud">
+      <div class="vg-chip">Điểm <b class="bgb-score">0</b></div>
+      <div class="vg-chip">Cấp <b class="bgb-level">1</b></div>
+      <div class="vg-chip vg-lives bgb-livesv" title="Mạng">♥♥♥♥♥</div>
+      <div class="vg-chip" title="Kỷ lục">🏆 <b class="bgb-hs">0</b></div>
+      <button class="vg-chip vg-sound bgb-sound" type="button" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">🔊</button>
     </div>
 
     <div class="bgb-field"></div>
@@ -251,27 +186,35 @@ const BANSUNG_HTML = `
     </div>
 
     <div class="bgb-inputbar">
-      <input class="bgb-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="...">
+      <input class="vg-input bgb-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="...">
     </div>
 
-    <div class="bgb-overlay bgb-start">
-      <h2 class="bgb-title">한글 화차<small class="bgb-sub">Bắn Từ Vựng · Từ sổ từ vựng của bạn</small></h2>
-      <p class="bgb-desc"></p>
-      <div class="bgb-sel-label">Chế độ chơi</div>
-      <div class="bgb-modes">
-        <button class="bgb-mode active" data-mode="kv">Hàn hiện · Gõ Việt</button>
-        <button class="bgb-mode" data-mode="vk">Việt hiện · Gõ Hàn</button>
+    <div class="vg-overlay bgb-start">
+      <h2 class="vg-title">한글 화차<small>Bắn từ vựng</small></h2>
+      <p class="vg-desc bgb-desc"></p>
+      <div class="vg-label">Chế độ chơi</div>
+      <div class="vg-modes">
+        <button class="vg-mode bgb-mode active" data-mode="kv">Hàn hiện · Gõ Việt</button>
+        <button class="vg-mode bgb-mode" data-mode="vk">Việt hiện · Gõ Hàn</button>
       </div>
-      <button class="bgb-btn bgb-start-btn">BẮT ĐẦU</button>
-      <button class="bgb-btn-ghost bgb-close">Đóng</button>
+      <div class="vg-actions">
+        <button class="vg-btn bgb-start-btn">Bắt đầu</button>
+        <button class="vg-ghost bgb-close">Đóng</button>
+      </div>
     </div>
 
-    <div class="bgb-overlay bgb-over hidden">
-      <div class="bgb-final-label">KẾT THÚC</div>
-      <div class="bgb-final-score">0</div>
-      <p class="bgb-msg"></p>
-      <button class="bgb-btn bgb-restart-btn">CHƠI LẠI</button>
-      <button class="bgb-btn-ghost bgb-close">Đóng</button>
+    <div class="vg-overlay bgb-over hidden">
+      <div class="vg-label">Kết thúc</div>
+      <div class="vg-final bgb-final-score">0</div>
+      <p class="vg-msg bgb-msg"></p>
+      <div class="vg-stats">
+        <div><b class="bgb-over-level">0</b><span>Cấp</span></div>
+        <div><b class="bgb-over-hs">0</b><span>Kỷ lục</span></div>
+      </div>
+      <div class="vg-actions">
+        <button class="vg-btn bgb-restart-btn">Chơi lại</button>
+        <button class="vg-ghost bgb-close">Đóng</button>
+      </div>
     </div>
   </div>
 `;
@@ -318,7 +261,7 @@ window.initBansung = function(list){
   }
 
   // Số lượng từ trong kho
-  root.querySelector('.bgb-desc').innerHTML = 'Kho từ vựng của bạn có <b style="color:#f4b942;">'+data.length+'</b> từ. Gõ đúng đáp án rồi nhấn <b>Enter</b> để bắn hạ từ trước khi nó chạm đất! Để lỡ 5 từ là thua cuộc. Không biết từ nào? <b>Nhấn vào từ</b> để bỏ qua (mất 1 mạng).';
+  root.querySelector('.bgb-desc').innerHTML = 'Danh sách có <b>'+data.length+'</b> từ. Gõ đúng đáp án rồi nhấn <b>Enter</b> để bắn hạ từ trước khi nó chạm đất! Để lỡ 5 từ là thua cuộc. Không biết từ nào? <b>Nhấn vào từ</b> để bỏ qua (mất 1 mạng).';
 
   // Kỷ lục (localStorage, riêng cho bản sổ từ vựng)
   let highScore = 0;
@@ -584,6 +527,8 @@ window.initBansung = function(list){
     } else {
       msgEl.textContent = 'Luyện thêm để phá kỷ lục '+highScore+' điểm nhé!';
     }
+    root.querySelector('.bgb-over-level').textContent = state.level;
+    root.querySelector('.bgb-over-hs').textContent = highScore;
     setTimeout(()=>overScreen.classList.remove('hidden'), 300);
   }
 

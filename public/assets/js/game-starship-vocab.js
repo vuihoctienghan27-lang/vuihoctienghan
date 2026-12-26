@@ -12,7 +12,7 @@ function injectShpCss(){
   const st = document.createElement('style');
   st.textContent = `
 #gameStarship{ display:flex; flex-direction:column; flex:1; min-height:0; }
-.shp{ position:relative; flex:1; min-height:0; overflow:hidden; font-family:'Be Vietnam Pro','Pretendard',sans-serif; color:#eef1ff; background:#03040f;
+.shp{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; font-family:'Pretendard',sans-serif; color:#eef1ff; background:#03040f;
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .shp *{ box-sizing:border-box; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 
@@ -25,14 +25,8 @@ function injectShpCss(){
 .shp-nebula{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.5; animation:shp-drift 20s ease-in-out infinite; }
 @keyframes shp-drift{ 0%,100%{transform:translate(0,0);} 50%{transform:translate(20px,-14px);} }
 
-.shp-hud{ position:absolute; top:0; left:0; right:0; z-index:20; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px 8px 4px; flex-wrap:nowrap; }
-.shp-hud-item{ background:rgba(238,241,255,0.06); border:1px solid rgba(79,209,232,0.28); border-radius:8px; padding:5px 10px; font-size:11px; letter-spacing:.5px; color:#9aa3d9; display:flex; align-items:center; gap:6px; white-space:nowrap; }
-.shp-hud-item b{ font-size:14px; color:#ffd166; font-weight:700; }
-.shp-hud-item.shp-lives b{ color:#ff5d73; letter-spacing:1px; }
-.shp-close{ position:absolute; top:10px; left:10px; z-index:21; width:34px; height:34px; border-radius:50%; border:1px solid rgba(79,209,232,0.28); background:rgba(238,241,255,0.06); color:#eef1ff; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-.shp-hs-pill{ position:absolute; top:10px; right:10px; z-index:21; font-size:11px; font-weight:800; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,209,102,.35); background:rgba(255,209,102,0.08); color:#ffd166; white-space:nowrap; }
 
-.shp-space{ position:absolute; inset:0; z-index:5; }
+.shp-space{ position:relative; flex:1; min-height:0; overflow:hidden; z-index:5; }
 .shp-ship{ position:absolute; width:62px; height:62px; left:50%; top:70%; transform:translate(-50%,-50%); z-index:6; pointer-events:none; will-change:left,top,transform; filter:drop-shadow(0 0 10px rgba(79,209,232,0.55)); }
 .shp-ship svg{ overflow:visible; }
 .shp-engine{ animation:shp-engine 0.6s ease-in-out infinite; }
@@ -53,30 +47,10 @@ function injectShpCss(){
 
 .shp-challenge{ position:absolute; inset:0; z-index:30; background:rgba(3,4,15,0.85); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:16px; }
 .shp-challenge.hidden{ display:none; }
-.shp-ch-box{ width:min(94%,400px); background:linear-gradient(160deg, rgba(26,33,102,0.6), rgba(3,4,15,0.9)); border:1px solid rgba(79,209,232,0.35); border-radius:20px; padding:22px 18px; text-align:center; }
-.shp-ch-label{ font-size:11px; letter-spacing:2px; color:#9aa3d9; text-transform:uppercase; font-weight:700; margin-bottom:12px; }
-.shp-listen-btn{ border:1px solid rgba(79,209,232,0.4); background:rgba(79,209,232,0.12); color:#4fd1e8; border-radius:999px; padding:10px 24px; font-weight:800; font-size:14px; cursor:pointer; }
 .shp-ch-hint{ color:#9aa3d9; font-size:12px; line-height:1.6; margin:10px 0 14px; }
-.shp-input{ width:100%; max-width:300px; padding:12px 16px; font-size:17px; font-family:'Noto Sans KR',sans-serif; text-align:center; border:2px solid rgba(79,209,232,0.35); border-radius:12px; background:rgba(238,241,255,0.06); color:#eef1ff; outline:none; }
-.shp-input:focus{ border-color:#4fd1e8; box-shadow:0 0 16px rgba(79,209,232,0.35); }
-.shp-input.shake{ animation:shp-shake .3s; border-color:#ff5d73; }
-.shp-confirm-btn{ border:none; background:linear-gradient(135deg,#ffd166,#ff9d5c); color:#2b1d00; border-radius:999px; padding:12px 30px; font-weight:800; font-size:14px; cursor:pointer; margin-top:12px; }
 .shp-feedback{ min-height:22px; font-weight:700; font-size:13px; margin-top:10px; }
 
-.shp-overlay{ position:absolute; inset:0; z-index:40; background:rgba(3,4,15,0.9); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:18px; overflow-y:auto; }
-.shp-overlay.hidden{ display:none; }
-.shp-title{ font-family:'Noto Sans KR',sans-serif; font-weight:900; font-size:32px; color:#4fd1e8; margin:0 0 4px; }
-.shp-title span{ display:block; font-family:'Be Vietnam Pro','Pretendard',sans-serif; font-size:13px; color:#9aa3d9; font-weight:600; margin-top:6px; }
-.shp-desc{ max-width:400px; color:#9aa3d9; font-size:13px; line-height:1.7; margin:10px 0 18px; }
-.shp-startbtn{ font-family:'Pretendard',sans-serif; font-weight:800; font-size:16px; color:#03040f; background:linear-gradient(180deg,#ffd166,#e8a63d); border:none; padding:13px 36px; border-radius:30px; cursor:pointer; box-shadow:0 4px 0 #8a6410, 0 8px 20px rgba(255,209,102,0.3); }
-.shp-startbtn:active{ transform:translateY(3px); }
-.shp-ghost{ font-family:'Pretendard',sans-serif; font-weight:700; font-size:14px; color:#9aa3d9; background:transparent; border:2px solid rgba(79,209,232,0.28); padding:10px 26px; border-radius:30px; cursor:pointer; margin-top:12px; }
-.shp-final-label{ font-size:11px; letter-spacing:2px; color:#9aa3d9; text-transform:uppercase; }
-.shp-final{ font-family:'Pretendard',sans-serif; font-weight:900; font-size:40px; color:#ffd166; margin:4px 0 2px; }
-.shp-overmsg{ color:#9aa3d9; font-size:14px; margin:6px 0 16px; }
 @media (max-width:600px){
-  .shp-hud-item{ font-size:10px; padding:4px 7px; }
-  .shp-hud-item b{ font-size:12px; }
   .shp-ship{ width:54px; height:54px; }
 }
 `;
@@ -86,47 +60,53 @@ function injectShpCss(){
 const SHP_SHIP_SVG = `<svg width="78" height="78" viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shpHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bdf3ff"/><stop offset="60%" stop-color="#4fd1e8"/><stop offset="100%" stop-color="#1f8fa3"/></linearGradient></defs><polygon points="23,1 34,33 23,26 12,33" fill="url(#shpHull)" stroke="#0a3a42" stroke-width="1.4"/><polygon points="23,6 28,26 23,22 18,26" fill="#e8fbff" opacity="0.35"/><circle cx="23" cy="15" r="5.2" fill="#e8fbff" stroke="#0a3a42" stroke-width="1"/><circle cx="23" cy="15" r="2.6" fill="#0fd7ff"/><polygon points="12,33 5,42 15,37" fill="#ffd166" stroke="#8a5f10" stroke-width="1"/><polygon points="34,33 41,42 31,37" fill="#ffd166" stroke="#8a5f10" stroke-width="1"/><g class="shp-engine"><ellipse cx="19" cy="34" rx="2.4" ry="4" fill="#ffe38a"/><ellipse cx="27" cy="34" rx="2.4" ry="4" fill="#ffe38a"/></g></svg>`;
 
 const SHP_HTML = `
-  <div class="shp" id="shp-root">
+  <div class="shp vg" id="shp-root">
     <div class="shp-starfield" id="shp-starfield"></div>
     <div class="shp-flash" id="shp-flash"></div>
 
-    <button class="shp-close" id="shp-close" title="Đóng">✕</button>
-    <div class="shp-hud">
-      <div class="shp-hud-item">ĐIỂM <b id="shp-score">0</b></div>
-      <div class="shp-hud-item">CẤP <b id="shp-level">1</b></div>
-      <div class="shp-hud-item shp-lives">MẠNG <b id="shp-lives">♥♥♥♥♥</b></div>
-      <button class="shp-listen-btn" id="shp-listen-small" style="display:none;">🔊</button>
+    <div class="vg-hud">
+      <div class="vg-chip">Điểm <b id="shp-score">0</b></div>
+      <div class="vg-chip">Cấp <b id="shp-level">1</b></div>
+      <div class="vg-chip vg-lives" id="shp-lives" title="Mạng">♥♥♥♥♥</div>
+      <div class="vg-chip" title="Kỷ lục">🏆 <b id="shp-hs">0</b></div>
     </div>
-    <div class="shp-hs-pill" id="shp-hs">🏆 0</div>
 
     <div class="shp-space" id="shp-space">
       <div class="shp-ship" id="shp-ship">${SHP_SHIP_SVG}</div>
     </div>
 
     <div class="shp-challenge hidden" id="shp-challenge">
-      <div class="shp-ch-box">
-        <div class="shp-ch-label">NGHE VÀ GÕ TỪ</div>
-        <button class="shp-listen-btn" id="shp-listen">🔊 NGHE TỪ</button>
+      <div class="vg-card shp-ch-box">
+        <div class="vg-label">Nghe và gõ từ</div>
+        <button class="vg-mode active" id="shp-listen">🔊 Nghe từ</button>
         <p class="shp-ch-hint">Nghe từ tiếng Hàn rồi gõ đúng vào ô bên dưới — đúng thì bay tiếp, sai thì nổ mất 1 mạng.</p>
-        <input class="shp-input" id="shp-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Hàn...">
-        <div><button class="shp-confirm-btn" id="shp-confirm">XÁC NHẬN</button></div>
+        <input class="vg-input" id="shp-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Hàn...">
+        <div style="margin-top:12px;"><button class="vg-btn vg-btn-sm" id="shp-confirm">Kiểm tra</button></div>
         <div class="shp-feedback" id="shp-feedback"></div>
       </div>
     </div>
 
-    <div class="shp-overlay" id="shp-start">
-      <h2 class="shp-title">우주 비행<span>Phi Thuyền Vũ Trụ · Từ sổ từ vựng của bạn</span></h2>
-      <p class="shp-desc" id="shp-desc"></p>
-      <button class="shp-startbtn" id="shp-startbtn">BẮT ĐẦU</button>
-      <button class="shp-ghost" id="shp-startclose">Đóng</button>
+    <div class="vg-overlay" id="shp-start">
+      <h2 class="vg-title">우주 비행<small>Phi thuyền vũ trụ</small></h2>
+      <p class="vg-desc" id="shp-desc"></p>
+      <div class="vg-actions">
+        <button class="vg-btn" id="shp-startbtn">Bắt đầu</button>
+        <button class="vg-ghost" id="shp-startclose">Đóng</button>
+      </div>
     </div>
 
-    <div class="shp-overlay hidden" id="shp-over">
-      <div class="shp-final-label">KẾT THÚC</div>
-      <div class="shp-final" id="shp-final">0</div>
-      <p class="shp-overmsg" id="shp-overmsg"></p>
-      <button class="shp-startbtn" id="shp-retry">CHƠI LẠI</button>
-      <button class="shp-ghost" id="shp-overclose">Đóng</button>
+    <div class="vg-overlay hidden" id="shp-over">
+      <div class="vg-label">Kết thúc</div>
+      <div class="vg-final" id="shp-final">0</div>
+      <p class="vg-msg" id="shp-overmsg"></p>
+      <div class="vg-stats">
+        <div><b id="shp-over-level">0</b><span>Cấp</span></div>
+        <div><b id="shp-over-hs">0</b><span>Kỷ lục</span></div>
+      </div>
+      <div class="vg-actions">
+        <button class="vg-btn" id="shp-retry">Chơi lại</button>
+        <button class="vg-ghost" id="shp-overclose">Đóng</button>
+      </div>
     </div>
   </div>
 `;
@@ -167,7 +147,7 @@ window.initStarship = function(list){
 
   let highScore = 0;
   try{ const v = localStorage.getItem('starship-vocab-best'); if(v) highScore = parseInt(v)||0; }catch(e){}
-  hsEl.textContent = '🏆 ' + highScore;
+  hsEl.textContent = highScore;
 
   // sao + tinh vân
   for(let i=0;i<80;i++){
@@ -474,12 +454,14 @@ window.initStarship = function(list){
     finalEl.textContent = state.score;
     if(state.score > highScore){
       highScore = state.score;
-      hsEl.textContent = '🏆 ' + highScore;
+      hsEl.textContent = highScore;
       try{ localStorage.setItem('starship-vocab-best', String(highScore)); }catch(e){}
       overMsg.textContent = 'Kỷ lục mới! Phi công cừ khôi!';
     } else {
       overMsg.textContent = 'Luyện thêm để phá kỷ lục '+highScore+' điểm nhé!';
     }
+    root.querySelector('#shp-over-level').textContent = state.level;
+    root.querySelector('#shp-over-hs').textContent = highScore;
     setTimeout(()=>{ overScreen.classList.remove('hidden'); }, 300);
   }
 
@@ -490,11 +472,10 @@ window.initStarship = function(list){
   challengeInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); resolveChallenge(); } });
   root.querySelector('#shp-confirm').addEventListener('click', resolveChallenge);
 
-  descEl.innerHTML = 'Sổ từ vựng của bạn có <b style="color:#ffd166;">'+userWords.length+'</b> từ. Tàu bay tự động — tàu sẽ đâm vào hành tinh sau mỗi <b>1–5 giây</b> ngẫu nhiên, nghe từ tiếng Hàn rồi gõ đúng để bay tiếp. Sai thì nổ mất 1 mạng, hết 5 mạng là thua!';
+  descEl.innerHTML = 'Danh sách có <b>'+userWords.length+'</b> từ. Tàu bay tự động — tàu sẽ đâm vào hành tinh sau mỗi <b>1–5 giây</b> ngẫu nhiên, nghe từ tiếng Hàn rồi gõ đúng để bay tiếp. Sai thì nổ mất 1 mạng, hết 5 mạng là thua!';
 
   root.querySelector('#shp-startbtn').addEventListener('click', startGame);
   root.querySelector('#shp-retry').addEventListener('click', startGame);
-  root.querySelector('#shp-close').addEventListener('click', closeStudy);
   root.querySelector('#shp-startclose').addEventListener('click', closeStudy);
   root.querySelector('#shp-overclose').addEventListener('click', closeStudy);
 
