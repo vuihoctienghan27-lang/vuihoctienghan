@@ -27,10 +27,10 @@ const DEADLINE_MS = 50000;       // Firebase Hosting rewrite cắt request sau 6
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODEL = 'openai/gpt-oss-120b';
-const GEMINI_MODEL = 'gemini-2.0-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
 const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const OR_MODEL = 'google/gemini-2.5-flash';
+const OR_MODEL = 'google/gemini-3.5-flash-lite';
 
 // ── Tiện ích ──
 function splitKeys(secret) {

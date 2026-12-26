@@ -19,10 +19,10 @@
     var GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
     var GROQ_MODEL = 'openai/gpt-oss-120b';
 
-    var GEMINI_MODEL = 'gemini-2.0-flash';
+    var GEMINI_MODEL = 'gemini-3.5-flash-lite';
     var GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=';
 
-    var OR_MODEL = 'google/gemini-2.5-flash';
+    var OR_MODEL = 'google/gemini-3.5-flash-lite';
     var OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
     var _keysLoaded = false;

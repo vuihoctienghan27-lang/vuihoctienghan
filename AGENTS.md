@@ -82,13 +82,14 @@ public/
 
 - `auth.js` is at `public/auth.js` (not in assets/js) — loaded before all other scripts to ensure Firebase readiness
 - All fix scripts in root (`fix.js`, `fix-exam.js`, `fix-type.js`) have **hardcoded absolute paths** to another machine — they will not work without editing
-- `copy_script.js` duplicates `index.html` into `home/` with adjusted relative paths; `restore.js` fetches HTML from Firebase hosting to restore lost files
 - `.github/`, `.cursor*`, and `opencode.json` do not exist; key instruction files: `AGENTS.md` (primary), `README.md` (project overview), `public/implementation_plan.md` (historical carousel spec)
 - `public/temp_navbar.js` is a variant of `navbar.js` used by exam pages
 - Everything in `public/` is deployed publicly — keep tests, logs, `.env` and other apps out of it. `topik-writing-app/` (Next.js, not deployed) lives at the repo root.
 - `public/assets/js/vocab-dictionary-full.js` is ~27 MB (lazy-loaded by hover/click lookup) — avoid loading it eagerly. Mỗi từ là một mục, từ đồng âm gộp chung và chia nhóm bằng `h` (định dạng ở đầu `convert_krdict.js`).
 - `vocab-dictionary-full.id.js` (~25 MB) = cùng KRDict nhưng nghĩa tiếng Indonesia (`node convert_krdict.js id`, đọc `Dict Json/`); tài khoản có `localStorage.uiLang = 'id'` (ui-i18n.js) nạp file này thay bản tiếng Việt, và câu ví dụ được Google dịch sang `tl=id` (hover-lookup, vocab-external, dict.html).
 - Firestore rules: users can only read a class (`shared_folders`) after enrolling with the right Key Code; teachers' folder list keeps `folder_keys/{code}` in sync automatically.
+- Collection `users` đọc công khai: email và ngày sinh (`dob`) chỉ được để ở `user_private/{uid}`, rules chặn ghi vào `users`. `data.html` có nút chuyển dữ liệu cũ.
+- Thêm / xoá trang thì chạy `node tools/build-sitemap.js` để cập nhật `public/sitemap.xml`; trang nội bộ gắn `<meta name="robots" content="noindex">`.
 
 ## Tests
 
@@ -112,6 +113,7 @@ node tests/hanhan.test.js          # trang Hán Hàn: mỗi từ có chữ Hán,
 node tests/hanhan-teach.test.mjs    # trang giảng dạy Hán Hàn (web/src/hanhan/logic.js) + dữ liệu tools/hanhan/teaching.json
 node tests/listening-key.test.js    # đề nghe TOPIK II: 50 câu, 1 đáp án đúng, khớp bảng đáp án (tests/listening-keys.json)
 node tests/reading-score.test.js    # đọc TOPIK I: bảng điểm khớp điểm in trên đề, tổng 100
+node tests/reading-key.test.js      # đề đọc: 1 đáp án đúng, khớp bảng đáp án (tests/reading-keys.json)
 node tests/login-name.test.js       # đăng nhập lại không đè tên tự đặt (auth.js)
 node tests/ko-deconj.test.js        # tra từ: tách đuôi/cấu trúc (assets/js/ko-deconj.js, dùng bởi hover-lookup.js & vocab-click-lookup.js)
 cd tests/rules && npm install && npm test   # Firestore rules (emulator, needs Java 11+)

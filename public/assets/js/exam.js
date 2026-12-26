@@ -332,12 +332,13 @@ function finalizeResultModal(score, opts) {
 
 let isExamMode = false, isExamSubmitted = false, timeLeft = 70 * 60, examTimer = null;
 let globalExamSeconds = 0, globalExamInterval = null;
+let practiceSeconds = 0; // thời gian làm ở chế độ luyện tập (không có đồng hồ đếm ngược), chỉ tính khi đang mở trang
 let _savedVocabPref = null;
 let examDeadline = 0; // mốc hết giờ thật, để đồng hồ không chậm khi tắt màn hình / chuyển tab
 
 // ===== LƯU NHÁP BÀI ĐANG LÀM (trên máy của người học) =====
 // Lỡ tải lại trang hoặc thoát giữa chừng thì màn hình bắt đầu có nút "Làm tiếp". Nộp / lưu kết quả xong thì xoá.
-// { mode, answers: { <id câu>: [các đáp án đã bấm] }, left: số giây còn lại, audio: giây đang nghe, uid, at }
+// { mode, answers: { <id câu>: [các đáp án đã bấm] }, left: số giây còn lại, spent: số giây đã luyện tập, audio: giây đang nghe, uid, at }
 const DRAFT_KEY = /\/topik\d+(\.html)?$/.test(window.location.pathname) ? 'examDraft:' + window.location.pathname.replace(/\.html$/, '') : null;
 const DRAFT_DAYS = 14;
 let _draftMode = null, _draftAudio = 0;
@@ -354,7 +355,7 @@ function saveDraft() {
     if (!Object.keys(answers).length) return; // chưa làm câu nào thì giữ bản nháp cũ
     try { _draftAudio = window.ytPlayer.getCurrentTime() || _draftAudio; } catch (e) { /* trang đọc, hoặc player chưa sẵn sàng */ }
     try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ mode: _draftMode, answers, left: timeLeft, audio: Math.floor(_draftAudio), uid: draftUid(), at: Date.now() }));
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ mode: _draftMode, answers, left: timeLeft, spent: practiceSeconds, audio: Math.floor(_draftAudio), uid: draftUid(), at: Date.now() }));
     } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
 }
 
@@ -449,6 +450,7 @@ window.doExamGoogleLogin = function() {
 window.selectMode = (mode, draft) => {
     _draftMode = mode;
     _draftAudio = draft ? draft.audio || 0 : 0;
+    practiceSeconds = (draft && draft.spent) || 0;
     if (draft) restoreAnswers(draft);
     updateExamProgress();
     document.body.classList.add('exam-bar-on');
@@ -524,6 +526,7 @@ window.selectMode = (mode, draft) => {
     if (!globalExamInterval) {
         globalExamInterval = setInterval(() => {
             globalExamSeconds++;
+            if (!document.hidden && !isExamSubmitted) practiceSeconds++;
             if (globalExamSeconds >= 60) {
                 globalExamSeconds = 0;
                 saveExamTime();
@@ -702,7 +705,7 @@ function saveExamResult(score, correctCount, answeredCount, totalQuestions, answ
     const examName = headerEl ? headerEl.innerText.trim() : examId;
 
     const totalSecs = window.examTimeLimit ? window.examTimeLimit * 60 : 0;
-    const durationSeconds = Math.max(0, totalSecs - timeLeft);
+    const durationSeconds = isExamMode ? Math.max(0, totalSecs - timeLeft) : practiceSeconds;
 
     const attemptData = {
         examId: examId,

@@ -61,7 +61,8 @@ service cloud.firestore {
     // Hồ sơ: giới hạn kiểu + độ dài; avatar chỉ nhận https
     function profileOk(d) {
       return strMax(d, 'fullName', 60) && strMax(d, 'name', 60) && strMax(d, 'bio', 200)
-        && strMax(d, 'dob', 20) && strMax(d, 'studyPurpose', 200) && strMax(d, 'studyDuration', 50)
+        && !('dob' in d)     // ngày sinh cũng riêng tư → user_private
+        && strMax(d, 'studyPurpose', 200) && strMax(d, 'studyDuration', 50)
         && (!('avatar' in d) || (d.avatar is string && d.avatar.size() <= 1000 && d.avatar.matches('^https://.*')))
         && !('email' in d)   // email KHÔNG lưu trong users (đọc công khai) → user_private
         && (!('role' in d) || d.role == 'member')
@@ -130,7 +131,7 @@ service cloud.firestore {
       return (!uChanged('fullName') || strMax(d, 'fullName', 60))
         && (!uChanged('name') || strMax(d, 'name', 60))
         && (!uChanged('bio') || strMax(d, 'bio', 200))
-        && (!uChanged('dob') || strMax(d, 'dob', 20))
+        && (!uChanged('dob') || !('dob' in d))       // chỉ được XOÁ ngày sinh cũ
         && (!uChanged('studyPurpose') || strMax(d, 'studyPurpose', 200))
         && (!uChanged('studyDuration') || strMax(d, 'studyDuration', 50))
         && (!uChanged('avatar') || (d.avatar is string && d.avatar.size() <= 1000 && d.avatar.matches('^https://.*')))
@@ -192,17 +193,19 @@ service cloud.firestore {
       }
     }
 
-    // ===== EMAIL RIÊNG TƯ =====
-    // Email của người dùng: chỉ chính chủ + admin đọc (collection users đọc công khai nên không để email ở đó)
+    // ===== EMAIL, NGÀY SINH RIÊNG TƯ =====
+    // Email và ngày sinh (dob) của người dùng: chỉ chính chủ + admin đọc (collection users đọc công khai nên không để email ở đó)
     match /user_private/{userId} {
       allow read, write: if isAdmin();
       allow read, delete: if isSignedIn() && request.auth.uid == userId;
-      // lang (ngôn ngữ giải thích, vd "id") chỉ admin ghi — người dùng chỉ được đổi email/updatedAt của mình
+      // lang (ngôn ngữ giải thích, vd "id") chỉ admin ghi — người dùng chỉ được đổi email/dob/updatedAt của mình
       allow create: if isSignedIn() && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly(['email', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['email', 'dob', 'updatedAt'])
+        && strMax(request.resource.data, 'dob', 20)
         && request.resource.data.email == request.auth.token.email;
       allow update: if isSignedIn() && request.auth.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'dob', 'updatedAt'])
+        && strMax(request.resource.data, 'dob', 20)
         && request.resource.data.email == request.auth.token.email;
     }
     // Tra cứu kết bạn theo email (forum.js): chỉ GET đúng 1 email đã biết → không liệt kê được danh sách email
@@ -568,7 +571,8 @@ service cloud.firestore {
         // Ghi danh lần đầu: phải gửi kèm đúng Key Code hiện tại của lớp
         // (get() trong rules không bị chặn bởi quyền đọc nên đối chiếu được mã).
         allow create: if isSignedIn() && request.auth.uid == studentId
-          && request.resource.data.get('keyCode', '') == get(/databases/$(database)/documents/shared_folders/$(folderId)).data.get('keyCode', null)
+          && request.resource.data.get('keyCode', '') is string && request.resource.data.get('keyCode', '') != ''
+          && request.resource.data.keyCode == get(/databases/$(database)/documents/shared_folders/$(folderId)).data.get('keyCode', null)
           && strMax(request.resource.data, 'displayName', 60)
           && strMax(request.resource.data, 'email', 200)
           && strMax(request.resource.data, 'photoURL', 1000)
@@ -600,7 +604,7 @@ service cloud.firestore {
 
           // Học viên đọc bài của mình; nộp/nộp lại được nhưng KHÔNG đụng vào phần chấm của giáo viên
           allow read: if isSignedIn() && request.auth.uid == studentId;
-          allow create, update: if isSignedIn() && request.auth.uid == studentId
+          allow create, update: if isFolderStudent(folderId) && request.auth.uid == studentId
             && request.resource.data.get('status', 'submitted') == 'submitted'
             && request.resource.data.get('studentUid', studentId) == studentId
             && !request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
@@ -612,7 +616,7 @@ service cloud.firestore {
         match /quiz_attempts/{studentId} {
           allow read: if isAdmin() || (isSignedIn() && request.auth.uid == studentId);
           allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == studentId);
-          allow create, update: if isSignedIn() && request.auth.uid == studentId
+          allow create, update: if isFolderStudent(folderId) && request.auth.uid == studentId
             && request.resource.data.answers is map
             && request.resource.data.answers.size() <= 500
             && request.resource.data.answered is int

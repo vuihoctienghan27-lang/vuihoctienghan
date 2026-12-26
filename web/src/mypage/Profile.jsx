@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { userDoc } from '../shared/firebase.js';
 import { formatDob } from './logic.js';
+import { saveProfile } from './useProfile.js';
 
 const PURPOSES = ['Du học', 'Công việc', 'Sở thích / Du lịch', 'Khác'];
 const DURATIONS = ['Mới bắt đầu', 'Dưới 6 tháng', '6 tháng - 1 năm', 'Trên 1 năm', 'Trên 2 năm'];
@@ -44,7 +45,10 @@ function ProfileForm({ user, data, onDone, onCancel }) {
     if (!fullName) { setError('Vui lòng nhập Họ và tên!'); return; }
     setError('');
     try {
-      await userDoc(user.uid).set({ ...form, fullName }, { merge: true });
+      const { dob, ...rest } = form;
+      // Ngày sinh không đổi thì không đụng tới: lúc mở form có thể chưa đọc được bản riêng tư
+      if (dob !== (data.dob || '')) await saveProfile(user, dob, { ...rest, fullName });
+      else await userDoc(user.uid).set({ ...rest, fullName }, { merge: true });
       onDone();
       window.Swal?.fire({ icon: 'success', title: 'Thành công', text: 'Lưu thông tin thành công!', confirmButtonColor: '#2563eb' });
     } catch (err) {

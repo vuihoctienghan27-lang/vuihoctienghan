@@ -741,9 +741,22 @@
     try{ localStorage.setItem(LEVELS_CACHE, JSON.stringify({ L1: LEVEL1, L2: LEVEL2, L3: LEVEL3 })); }catch(e){}
   }
 
-  // Đáp án nhiễu ngẫu nhiên từ từ điển 49k cho một nghĩa đúng
-  function makeDictOptions(correct){
-    const dict = window.AutoVocabDictFull;
+  // Từ điển đầy đủ (~28 MB) chỉ cần cho CAO CẤP → chỉ tải khi chọn mức đó. Lỗi mạng thì chơi bằng LEVEL3.
+  let fullDictPromise = null;
+  function loadFullDict(){
+    if(window.AutoVocabDictFull) return Promise.resolve();
+    if(!fullDictPromise) fullDictPromise = new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = '../assets/js/vocab-dictionary-full.js';
+      s.onload = resolve;
+      s.onerror = () => { fullDictPromise = null; resolve(); };
+      document.head.appendChild(s);
+    });
+    return fullDictPromise;
+  }
+
+  // Đáp án nhiễu cho một nghĩa đúng, lấy ngẫu nhiên từ một kho từ ({m})
+  function makeDictOptions(correct, dict){
     if(!dict || !dict.length) return null;
     const dist = [];
     let g2 = 0;
@@ -771,7 +784,7 @@
       const m = (item.m||'').trim();
       if(!w || !m) continue;
       if(m.indexOf('Không có từ tương ứng') >= 0) continue;
-      const o = makeDictOptions(m);
+      const o = makeDictOptions(m, pool);
       if(!o) continue;
       return { q: w, hint: label, opts: o.opts, a: o.a };
     }
@@ -792,7 +805,7 @@
       if(m.indexOf('Không có từ tương ứng') >= 0) continue;
       if(w.length < 2 || m.length < 3) continue;
       if(filterFn && !filterFn(e)) continue;
-      const o = makeDictOptions(m);
+      const o = makeDictOptions(m, dict);
       if(!o) continue;
       return { q: w, hint: label || (e.t || 'Từ vựng'), opts: o.opts, a: o.a };
     }
@@ -820,7 +833,7 @@
         if(!rq) rq = randomDictQuestion(e => {
           const k = normW(e.w);
           return !LEVEL1_KEYS.has(k) && !LEVEL2_KEYS.has(k) && !LEVEL3_KEYS.has(k);
-        }, 'Cao cấp');
+        }, 'Cao cấp') || randomPoolQuestion(LEVEL3, 'Cao cấp');
       }
       if(rq) return rq;
       // Fallback về ngân hàng cố định nếu chưa có dữ liệu cấp độ
@@ -1603,10 +1616,10 @@
         btnDiffStart.disabled = false;
         btnDiffStart.textContent = '시작하기 · Bắt đầu';
       }
-    } else if(!levelsLoaded){
+    } else if(!levelsLoaded || (selectedDifficulty === 'hard' && !window.AutoVocabDictFull)){
       btnDiffStart.disabled = true;
       btnDiffStart.textContent = '⏳ Đang tải từ vựng theo cấp độ...';
-      await loadLevelWords();
+      await Promise.all([loadLevelWords(), selectedDifficulty === 'hard' && loadFullDict()]);
       btnDiffStart.disabled = false;
       btnDiffStart.textContent = '시작하기 · Bắt đầu';
     }
@@ -1732,7 +1745,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="../assets/js/vocab-dictionary-full.js" defer></script>
 <script src="../assets/js/vocab-hwacha-levels.js"></script>
 <script>
   // ── Firebase init (đồng bộ với toàn app) ──

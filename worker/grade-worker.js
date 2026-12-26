@@ -14,9 +14,9 @@ const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODEL = 'openai/gpt-oss-120b';
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const OR_MODEL = 'google/gemini-2.5-flash';
+const OR_MODEL = 'google/gemini-3.5-flash-lite';
 
 // ── Prompt câu 51/52 (nguồn: public/assets/js/gemini-grader.js) ──
 function buildSystemPrompt(config, qNo) {

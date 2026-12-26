@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Vui Học Tiếng Hàn</title>
+    <meta name="robots" content="noindex">
     <link rel="icon" type="image/png" sizes="16x16"  href="/assets/img/favicon.png">
     <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="theme-color" content="#ffffff">
@@ -409,6 +410,10 @@
             // Email riêng tư (user_private — chỉ admin đọc được)
             if (privSnap) privSnap.forEach(p => { const d = byUid[p.id]; if (d && !d.email && p.data().email) d.email = p.data().email; });
             usersWithPublicEmail = snap.docs.filter(doc => doc.data().email).map(doc => ({ uid: doc.id, email: doc.data().email }));
+            const priv = {};
+            if (privSnap) privSnap.forEach(p => { priv[p.id] = p.data(); });
+            // Chỉ chuyển khi đọc được user_private, để không đè ngày sinh mới hơn ở đó
+            usersWithPublicDob = privSnap ? snap.docs.filter(doc => 'dob' in doc.data()).map(doc => ({ uid: doc.id, dob: (priv[doc.id] || {}).dob ?? doc.data().dob })) : [];
             lastAuthList = authList;
             updateMigrateBtn();
             // Gộp danh sách tài khoản đăng nhập (Cloud Function listAuthUsers): bổ sung email thiếu
@@ -436,14 +441,17 @@
         }
     }
 
-    // ===== Chuyển email ra khỏi hồ sơ công khai (users) → user_private + email_index =====
-    let usersWithPublicEmail = [], lastAuthList = null;
+    // ===== Chuyển email, ngày sinh ra khỏi hồ sơ công khai (users) → user_private + email_index =====
+    let usersWithPublicEmail = [], usersWithPublicDob = [], lastAuthList = null;
     function updateMigrateBtn() {
         const b = document.getElementById('btnMigrateEmail');
         if (!b) return;
-        b.style.display = usersWithPublicEmail.length || lastAuthList ? '' : 'none';
-        b.textContent = usersWithPublicEmail.length
-            ? '🔒 Ẩn ' + usersWithPublicEmail.length + ' email công khai'
+        b.style.display = usersWithPublicEmail.length || usersWithPublicDob.length || lastAuthList ? '' : 'none';
+        const parts = [];
+        if (usersWithPublicEmail.length) parts.push(usersWithPublicEmail.length + ' email');
+        if (usersWithPublicDob.length) parts.push(usersWithPublicDob.length + ' ngày sinh');
+        b.textContent = parts.length
+            ? '🔒 Ẩn ' + parts.join(', ') + ' công khai'
             : '🔒 Đồng bộ chỉ mục email';
     }
     async function migrateEmails() {
@@ -452,10 +460,10 @@
         (lastAuthList || []).forEach(a => { if (a.email) map[a.uid] = a.email; });
         usersWithPublicEmail.forEach(u => { if (!map[u.uid]) map[u.uid] = u.email; });
         const uids = Object.keys(map);
-        if (!uids.length) return Swal.fire('Không có gì để chuyển', 'Không tìm thấy email nào.', 'info');
+        if (!uids.length && !usersWithPublicDob.length) return Swal.fire('Không có gì để chuyển', 'Không tìm thấy email hay ngày sinh nào.', 'info');
         const ok = await Swal.fire({
-            icon: 'question', title: 'Chuyển email sang vùng riêng tư?',
-            html: 'Sẽ lưu <b>' + uids.length + '</b> email vào <code>user_private</code> (chỉ admin + chính chủ đọc) và chỉ mục kết bạn,<br>rồi <b>xoá ' + usersWithPublicEmail.length + '</b> email khỏi hồ sơ công khai <code>users</code>.',
+            icon: 'question', title: 'Chuyển email, ngày sinh sang vùng riêng tư?',
+            html: 'Sẽ lưu <b>' + uids.length + '</b> email vào <code>user_private</code> (chỉ admin + chính chủ đọc) và chỉ mục kết bạn,<br>rồi <b>xoá ' + usersWithPublicEmail.length + '</b> email và <b>' + usersWithPublicDob.length + '</b> ngày sinh (cũng chuyển sang vùng riêng tư) khỏi hồ sơ công khai <code>users</code>.',
             showCancelButton: true, confirmButtonText: 'Chuyển', cancelButtonText: 'Huỷ', confirmButtonColor: '#2563eb'
         });
         if (!ok.isConfirmed) return;
@@ -467,15 +475,20 @@
             ops.push(b => b.set(db.collection('email_index').doc(email.toLowerCase()), { uid }));
             if (publicSet.has(uid)) ops.push(b => b.update(db.collection('users').doc(uid), { email: firebase.firestore.FieldValue.delete() }));
         });
+        // Hai việc của một người gộp vào một phần tử để luôn nằm chung một batch
+        usersWithPublicDob.forEach(u => ops.push(b => {
+            if (u.dob) b.set(db.collection('user_private').doc(u.uid), { dob: String(u.dob) }, { merge: true });
+            b.update(db.collection('users').doc(u.uid), { dob: firebase.firestore.FieldValue.delete() });
+        }));
         Swal.fire({ title: 'Đang chuyển…', html: '0 / ' + ops.length, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         try {
-            for (let i = 0; i < ops.length; i += 450) {
+            for (let i = 0; i < ops.length; i += 240) {
                 const batch = db.batch();
-                ops.slice(i, i + 450).forEach(f => f(batch));
+                ops.slice(i, i + 240).forEach(f => f(batch));
                 await batch.commit();
-                Swal.update({ html: Math.min(i + 450, ops.length) + ' / ' + ops.length });
+                Swal.update({ html: Math.min(i + 240, ops.length) + ' / ' + ops.length });
             }
-            await Swal.fire({ icon: 'success', title: 'Xong', text: 'Đã chuyển ' + uids.length + ' email sang vùng riêng tư.', confirmButtonColor: '#2563eb' });
+            await Swal.fire({ icon: 'success', title: 'Xong', text: 'Đã chuyển ' + uids.length + ' email và ' + usersWithPublicDob.length + ' ngày sinh sang vùng riêng tư.', confirmButtonColor: '#2563eb' });
             loadData();
         } catch (e) {
             Swal.fire({ icon: 'error', title: 'Lỗi', text: e.message + ' — hãy chắc chắn đã deploy firestore.rules mới.', confirmButtonColor: '#2563eb' });

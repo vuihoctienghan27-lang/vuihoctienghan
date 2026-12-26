@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react';
-import { userDoc } from '../shared/firebase.js';
+import { fieldValue, privateDoc, userDoc } from '../shared/firebase.js';
 import { dayKey } from '../shared/dates.js';
+
+// Ghi ngày sinh vào vùng riêng tư và xoá bản cũ trong hồ sơ công khai; extra = các trường khác của hồ sơ
+export function saveProfile(user, dob, extra = {}) {
+  const batch = window.db.batch();
+  batch.set(privateDoc(user.uid), { email: user.email, dob, updatedAt: fieldValue().serverTimestamp() }, { merge: true });
+  batch.set(userDoc(user.uid), { ...extra, dob: fieldValue().delete() }, { merge: true });
+  return batch.commit();
+}
 
 // Người đang đăng nhập + hồ sơ Firestore (cập nhật trực tiếp). Chưa đăng nhập → về trang chủ.
 export function useProfile() {
   const [user, setUser] = useState(null);
   const [data, setData] = useState(null); // null = đang tải
+  const [secret, setSecret] = useState(null); // user_private: null = đang tải, false = không đọc được
 
   useEffect(() => window.auth.onAuthStateChanged((u) => {
     if (!u) { window.location.href = 'index.html'; return; }
@@ -39,5 +48,19 @@ export function useProfile() {
     }, (e) => console.warn('[MyPage] Không đọc được hồ sơ:', e && e.message));
   }, [user]);
 
-  return { user, data };
+  useEffect(() => {
+    if (!user) return undefined;
+    return privateDoc(user.uid).onSnapshot((doc) => {
+      if (doc.exists || !doc.metadata.fromCache) setSecret(doc.data() || {});
+    }, (e) => { console.warn('[MyPage] Không đọc được ngày sinh:', e && e.message); setSecret(false); });
+  }, [user]);
+
+  // Hồ sơ cũ còn để ngày sinh ở chỗ công khai → chuyển đi (bản riêng tư, nếu có, là bản mới hơn)
+  const oldDob = data?.dob;
+  useEffect(() => {
+    if (!user || !secret || oldDob === undefined) return;
+    saveProfile(user, secret.dob ?? oldDob).catch((e) => console.warn('[MyPage] Chưa chuyển được ngày sinh:', e && e.message));
+  }, [user, secret, oldDob]);
+
+  return { user, data, dob: secret?.dob ?? oldDob ?? '', ready: !!data && secret !== null };
 }

@@ -381,6 +381,16 @@ window.initMugonghwa = function(list){
         if(dist.length >= 3) break;
       }
     }
+    // 4) Danh sách quá ngắn mà chưa tải từ điển đầy đủ: lấy từ bộ từ soạn sẵn (vocab-dictionary.js)
+    if(dist.length < 3){
+      const extra = (window.AutoVocabDict || []).slice().sort(() => Math.random()-0.5);
+      for(const e of extra){
+        const val = (kind === 'v' ? e.meaning : e.base) || '';
+        if(isBadDistractorVal(val) || val === target.meaning || val === target.word || dist.includes(val)) continue;
+        dist.push(val);
+        if(dist.length >= 3) break;
+      }
+    }
     // Ghi nhớ các đáp án vừa dùng để câu sau không lặp lại ngay (giới hạn 60 giá trị gần nhất)
     dist.forEach(d => {
       recentDistractors.push(d);

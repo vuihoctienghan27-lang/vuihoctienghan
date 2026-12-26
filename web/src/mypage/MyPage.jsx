@@ -16,7 +16,7 @@ const TABS = [
 ];
 
 export default function MyPage() {
-  const { user, data } = useProfile();
+  const { user, data, dob, ready } = useProfile();
   const [tab, setTab] = useState('progress');
   const [history, setHistory] = useState(false);
 
@@ -28,7 +28,7 @@ export default function MyPage() {
           {TABS.map((t) => <TabButton key={t.id} tab={t} active={t.id === tab} onSelect={() => setTab(t.id)} />)}
         </div>
         <div className={`tab-content${tab === 'info' ? ' active' : ''}`}>
-          <div className="profile-card">{user && data && <Profile user={user} data={data} />}</div>
+          <div className="profile-card">{user && ready && <Profile user={user} data={{ ...data, dob }} />}</div>
         </div>
         {/* Luôn giữ trong trang: weekly-report.js và badges.js tự vẽ vào hai ô bên trong */}
         <div id="tab-progress" className={`tab-content${tab === 'progress' ? ' active' : ''}`}>

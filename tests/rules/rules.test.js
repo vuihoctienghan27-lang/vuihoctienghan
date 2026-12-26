@@ -12,7 +12,7 @@ const {
   initializeTestEnvironment, assertSucceeds, assertFails,
 } = require('@firebase/rules-unit-testing');
 const {
-  doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, query, where, collection, addDoc, writeBatch,
+  doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, query, where, collection, addDoc, writeBatch, deleteField,
   serverTimestamp, increment, Timestamp,
 } = require('firebase/firestore');
 
@@ -105,7 +105,7 @@ test('avatar javascript:/tên quá dài bị chặn; sửa hồ sơ mypage đư�
   const ref = doc(db(ALICE), 'users', ALICE);
   await assertFails(updateDoc(ref, { avatar: 'javascript:alert(1)' }));
   await assertFails(updateDoc(ref, { fullName: 'x'.repeat(500) }));
-  await assertSucceeds(setDoc(ref, { fullName: 'Alice B', dob: '2000-01-01', studyPurpose: 'TOPIK', studyDuration: '6 tháng' }, { merge: true }));
+  await assertSucceeds(setDoc(ref, { fullName: 'Alice B', studyPurpose: 'TOPIK', studyDuration: '6 tháng' }, { merge: true }));
 });
 
 test('ghi vocabLists / điểm game / bio vẫn được', async () => {
@@ -212,6 +212,8 @@ test('Key Code: tra đúng 1 mã được, liệt kê mã bị chặn; sai mã k
 
 test('Bài nộp: học viên nộp / nộp lại được nhưng không tự chấm điểm', async () => {
   const p = `shared_folders/f1/exercises/e1/submissions/${ALICE}`;
+  await seed('shared_folders/f1', { name: 'Lớp 1', keyCode: 'K' });
+  await seed(`shared_folders/f1/students/${ALICE}`, { uid: ALICE, keyCode: 'K' });
   const sub = { studentUid: ALICE, studentName: 'Alice', studentWorksheetHtml: '<p>bài</p>', originalText: 'bài', status: 'submitted', submittedAt: serverTimestamp() };
   await assertSucceeds(setDoc(doc(db(ALICE), p), sub, { merge: true }));
   await assertFails(setDoc(doc(db(ALICE), p), { score: '10', status: 'graded' }, { merge: true }));
@@ -223,6 +225,22 @@ test('Bài nộp: học viên nộp / nộp lại được nhưng không tự ch
   // Học viên nộp lại (giữ nguyên điểm cũ) được, sửa điểm thì không
   await assertSucceeds(setDoc(doc(db(ALICE), p), sub, { merge: true }));
   await assertFails(setDoc(doc(db(ALICE), p), { ...sub, score: '10' }, { merge: true }));
+});
+
+test('Người ngoài lớp không nộp bài / lưu bài làm được; lớp không có Key Code thì không tự vào được', async () => {
+  await seed('shared_folders/f1', { name: 'Lớp 1', keyCode: 'K' });
+  await seed('shared_folders/nokey', { name: 'Lớp chưa có mã' });
+  await seed(`shared_folders/f1/students/${ALICE}`, { uid: ALICE, keyCode: 'K' });
+  const sub = (uid) => ({ studentUid: uid, status: 'submitted' });
+  const quiz = { answers: { q1: 0 }, answered: 1, correct: 1, total: 5 };
+  const at = (uid, kind) => doc(db(uid), `shared_folders/f1/exercises/e1/${kind}/${uid}`);
+  await assertFails(setDoc(at(BOB, 'submissions'), sub(BOB)));
+  await assertFails(setDoc(at(BOB, 'quiz_attempts'), quiz));
+  await assertSucceeds(setDoc(at(ALICE, 'submissions'), sub(ALICE)));
+  await assertSucceeds(setDoc(at(ALICE, 'quiz_attempts'), quiz));
+  for (const keyCode of [null, '']) {
+    await assertFails(setDoc(doc(db(BOB), 'shared_folders/nokey/students', BOB), { uid: BOB, keyCode }));
+  }
 });
 
 // ───────── BẠN BÈ / NHẮN TIN RIÊNG ─────────
@@ -580,6 +598,27 @@ test('user_private.lang (ngôn ngữ giải thích): chỉ admin ghi; chủ tài
   await assertSucceeds(setDoc(doc(alice, p), { email: aliceEmail, updatedAt: serverTimestamp() }, { merge: true }));
   await assertFails(setDoc(doc(alice, p), { lang: 'vi' }, { merge: true }));
   await assertFails(setDoc(doc(alice, p), { email: aliceEmail, updatedAt: serverTimestamp() })); // ghi đè cả doc = xoá lang
+});
+
+test('ngày sinh: không ghi vào users (công khai), chuyển sang user_private được; người khác không đọc được', async () => {
+  await seed(`users/${ALICE}`, { fullName: 'Alice', dob: '2000-01-01' });
+  const alice = db(ALICE, aliceEmail);
+  const pub = doc(alice, 'users', ALICE), priv = doc(alice, 'user_private', ALICE);
+  await assertFails(updateDoc(pub, { dob: '2001-01-01' }));
+  await assertFails(setDoc(doc(db(BOB), 'users', BOB), { fullName: 'Bob', dob: '2001-01-01' }));
+  await assertFails(setDoc(priv, { email: aliceEmail, dob: 'x'.repeat(50) }, { merge: true }));
+  // Trang cá nhân: ghi vùng riêng rồi xoá bản công khai trong cùng một lượt
+  const move = writeBatch(alice);
+  move.set(priv, { email: aliceEmail, dob: '2000-01-01', updatedAt: serverTimestamp() }, { merge: true });
+  move.update(pub, { dob: deleteField() });
+  await assertSucceeds(move.commit());
+  // Lưu form hồ sơ: cả hồ sơ công khai lẫn ngày sinh mới
+  const form = writeBatch(alice);
+  form.set(priv, { email: aliceEmail, dob: '2000-02-02', updatedAt: serverTimestamp() }, { merge: true });
+  form.set(pub, { fullName: 'Alice B', studyPurpose: 'Du học', studyDuration: 'Trên 1 năm', dob: deleteField() }, { merge: true });
+  await assertSucceeds(form.commit());
+  await assertSucceeds(setDoc(priv, { email: aliceEmail, dob: '2001-01-01', updatedAt: serverTimestamp() }, { merge: true }));
+  await assertFails(getDoc(doc(db(BOB), 'user_private', ALICE)));
 });
 
 // ───────── EMAIL CHƯA XÁC MINH ─────────

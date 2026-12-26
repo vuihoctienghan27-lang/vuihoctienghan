@@ -284,6 +284,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
             document.head.appendChild(s);
         });
     }
+    window.loadFullDict=loadDict; // trang khác cần từ điển đầy đủ (~28 MB) thì gọi hàm này, đừng gắn thẻ script
 
     // ── Unfold ──
     function unfold(word){

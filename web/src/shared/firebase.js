@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 export const db = () => window.db;
 export const fieldValue = () => window.firebase.firestore.FieldValue;
 export const userDoc = (uid) => db().collection('users').doc(uid);
+// Email, ngày sinh: chỉ chủ tài khoản + admin đọc được (collection users đọc công khai)
+export const privateDoc = (uid) => db().collection('user_private').doc(uid);
 
 // uid của người đang đăng nhập; undefined = chưa biết, null = chưa đăng nhập
 export function useUid() {

@@ -437,7 +437,8 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
         }
 
         // ── KRDict helpers ───────────────────────────────────────────
-        function findInFullDict(word) {
+        async function findInFullDict(word) {
+            if (!window.AutoVocabDictFull && window.loadFullDict) await window.loadFullDict(); // hover-lookup.js
             if (!window.AutoVocabDictFull) return null;
             var q = word.toLowerCase();
             for (var i = 0; i < window.AutoVocabDictFull.length; i++) {
@@ -461,7 +462,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
                     }
                 }
                 // 2. KRDict full
-                var full = findInFullDict(word);
+                var full = await findInFullDict(word);
                 if (full) {
                     var sense = full.s ? full.s[0] : full;
                     result.definition = sense.d || full.d || '';
@@ -481,7 +482,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
             var suggestBox = document.getElementById('naVocabSuggestBox');
             if (!word) { suggestBox.style.display = 'none'; return; }
             clearTimeout(suggestTimer);
-            suggestTimer = setTimeout(function() {
+            suggestTimer = setTimeout(async function() {
                 var html = '';
                 // Hand-edited dict
                 if (window.AutoVocabDict) {
@@ -491,7 +492,8 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
                     }
                 }
                 // KRDict full
-                var full = findInFullDict(word);
+                var full = await findInFullDict(word);
+                if (document.getElementById('naVocabWord').value.trim() !== word) return; // đã gõ từ khác trong lúc chờ tải
                 if (full) {
                     var senses = full.s || [full];
                     for (var i = 0; i < Math.min(senses.length, 5); i++) {

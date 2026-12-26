@@ -14,9 +14,9 @@
 
   function initFirebaseAndWidget() {
     if (typeof firebase === 'undefined') {
-      loadScript('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js', function () {
-        loadScript('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js', function () {
-          loadScript('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js', function () {
+      loadScript('https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js', function () {
+        loadScript('https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js', function () {
+          loadScript('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js', function () {
             startWidgetApp();
           });
         });
