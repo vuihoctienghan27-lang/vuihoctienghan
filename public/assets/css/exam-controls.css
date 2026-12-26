@@ -8,9 +8,26 @@
 .icon-home svg { width: 100%; height: 100%; fill: currentColor; }
 
 /* ========== EXAM TIMER & SUBMIT ========== */
-#examControls { display: none; position: fixed; bottom: 20px; left: 8px; background: rgba(255, 255, 255, 0.95); padding: 9px 11px; border-radius: 12px; border: 1px solid #cbd5e0; z-index: 999; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); backdrop-filter: blur(5px); }
-.timer-display { font-size: 1.5em; font-weight: bold; color: #e53e3e; font-family: monospace; margin-bottom: 8px; line-height: 1; }
-.btn-submit { background: #e53e3e; color: white; border: none; padding: 7px 12px; font-size: 0.8em; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+/* Thanh dưới cùng, trải hết bề ngang nên không đè lên đáp án; bên phải chừa chỗ cho nút mở bảng câu hỏi */
+#examControls { display: none; position: fixed; left: 0; right: 0; bottom: 0; align-items: center; gap: 14px; box-sizing: border-box; min-height: 56px; padding: 8px 130px 8px 16px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--bg-card, #fff); border-top: 1px solid var(--border-color, #cbd5e0); z-index: 999; }
+.timer-display { font-size: 1.35em; font-weight: 700; color: #c53030; font-variant-numeric: tabular-nums; line-height: 1; }
+.exam-progress { color: var(--text-sub, #4a5568); font-size: 0.95em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.btn-submit { margin-left: auto; min-height: 40px; background: #c53030; color: #fff; border: none; padding: 8px 18px; font: inherit; font-size: 0.9em; font-weight: 700; border-radius: 8px; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
+.btn-submit:hover { background: #9b2c2c; }
+body.dark-mode .timer-display { color: #fc8181; }
+body.exam-bar-on { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+body.exam-bar-on #nav-toggle-btn { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) { body.nav-open #examControls { right: var(--nav-panel-w, 260px); padding-right: 16px; } }
+@media (max-width: 767px) { #examControls { padding-right: 72px; padding-left: 12px; } }
+
+.option:focus-visible { outline: 3px solid #3182ce; outline-offset: 2px; }
+
+/* Nút làm tiếp bài đang dở ở màn hình bắt đầu */
+.mode-resume { width: 100%; max-width: 480px; box-sizing: border-box; padding: 16px 20px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.mode-resume:hover { background: #1d4ed8; }
+.mode-resume b { display: block; font-size: 1.1em; }
+.mode-resume span { display: block; margin-top: 4px; font-size: 0.9em; }
+.mode-resume-note { color: #4a5568; font-size: 0.9em; }
 
 /* ========== RESULT MODAL & SCORE CIRCLE ========== */
 .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); z-index: 9999; justify-content: center; align-items: center; }

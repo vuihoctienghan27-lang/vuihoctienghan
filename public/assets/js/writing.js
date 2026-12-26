@@ -110,3 +110,35 @@ function runDiffCheck() {
     ans.innerText = `Câu chuẩn: ${correctAns}`;
     ans.style.display = 'block';
 }
+
+// --- LƯU NHÁP CÂU 51, 52 TRÊN MÁY NGƯỜI HỌC ---
+// Lỡ tải lại trang thì chữ đã gõ vẫn còn. Mỗi tài khoản một bản nháp, máy dùng chung không thấy bài của nhau.
+(function () {
+    if (!/\/topik\d+(\.html)?$/.test(location.pathname)) return;
+    const page = location.pathname.replace(/\.html$/, '');
+    let key = null;
+    const fields = () => document.querySelectorAll('textarea[id^="ans-"]');
+
+    function save() {
+        if (!key) return;
+        const text = {};
+        fields().forEach(f => { if (f.value.trim()) text[f.id] = f.value; });
+        try {
+            if (Object.keys(text).length) localStorage.setItem(key, JSON.stringify(text));
+            else localStorage.removeItem(key);
+        } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
+    }
+
+    function restore(user) {
+        key = 'writingDraft:' + (user ? user.uid : 'guest') + ':' + page;
+        let text = {};
+        try { text = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { /* không có bản nháp */ }
+        fields().forEach(f => { if (!f.value && text[f.id]) f.value = text[f.id]; });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('input', (e) => { if (e.target.matches('textarea[id^="ans-"]')) save(); });
+        if (typeof firebase !== 'undefined' && firebase.auth) firebase.auth().onAuthStateChanged(restore);
+        else restore(null);
+    });
+})();

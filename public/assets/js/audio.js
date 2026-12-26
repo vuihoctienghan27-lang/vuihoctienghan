@@ -123,9 +123,10 @@ function onPlayerReady(event) {
 }
 
 // Được gọi từ exam.js sau khi chọn chế độ Luyện tập
-window.startPracticeAudio = function() {
+// from: giây bắt đầu, khi làm tiếp bài đang dở
+window.startPracticeAudio = function(from) {
     setTimeout(() => {
-        if (!isExamModeLocked) startFullAudioPractice();
+        if (!isExamModeLocked) startFullAudioPractice(from);
     }, 500);
 };
 
@@ -188,7 +189,7 @@ function showSeekPosition(absoluteTime) {
 }
 
 // ===== 5. PHÁT FILE TỔNG (Chế độ Luyện tập khi chọn mode) =====
-function startFullAudioPractice() {
+function startFullAudioPractice(from = 0) {
     if (!ytPlayer || !ytPlayer.playVideo) return;
     isPracticeLocked     = false;
     practiceLoopActive   = false;
@@ -206,7 +207,7 @@ function startFullAudioPractice() {
     document.getElementById('time-current').innerText = '00:00';
     document.getElementById('time-total').innerText   = formatTime(dur);
 
-    ytPlayer.seekTo(0, true);
+    ytPlayer.seekTo(from, true);
     ytPlayer.playVideo();
 }
 
@@ -465,9 +466,9 @@ function collectQuestionAudioRanges() {
 }
 
 // Phát toàn bộ file audio (chế độ THI THỬ) — không dùng timestamp
-window.startExamFullAudio = function () {
+window.startExamFullAudio = function (from = 0) {
     if (!ytPlayer || !ytPlayer.seekTo) {
-        setTimeout(() => window.startExamFullAudio(), 1000);
+        setTimeout(() => window.startExamFullAudio(from), 1000);
         return;
     }
     isPracticeLocked     = false;
@@ -482,7 +483,7 @@ window.startExamFullAudio = function () {
     document.getElementById('time-current').innerText = '00:00';
     document.getElementById('time-total').innerText   = formatTime(dur);
 
-    ytPlayer.seekTo(0, true);
+    ytPlayer.seekTo(from, true);
     ytPlayer.playVideo();
 };
 

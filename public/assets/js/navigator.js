@@ -38,9 +38,10 @@
                 body.nav-open.nav-tight .global-nav .nav-logo-text { display: none; }
                 body.nav-open.nav-tight .global-nav .nav-desktop-links { gap: 16px; }
                 /* Rất hẹp: thanh audio xuống 2 hàng (nút / thời gian) để không bị cắt */
-                body.nav-open.nav-narrow #sticky-audio-player .player-inner { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; align-items: center; gap: 2px 0; }
-                body.nav-open.nav-narrow #sticky-audio-player #time-current { grid-column: 1; }
-                body.nav-open.nav-narrow #sticky-audio-player #progress-bar { grid-column: span 5; width: 100%; min-width: 0; margin: 0; }
+                body.nav-open.nav-narrow #sticky-audio-player .player-inner { display: grid; grid-template-columns: repeat(8, 1fr); justify-items: center; align-items: center; gap: 2px 0; }
+                body.nav-open.nav-narrow #sticky-audio-player #time-current { order: 1; grid-column: 1; }
+                body.nav-open.nav-narrow #sticky-audio-player #time-total { order: 1; }
+                body.nav-open.nav-narrow #sticky-audio-player #progress-bar { order: 1; grid-column: span 6; width: 100%; min-width: 0; margin: 0; }
             }
 
             /* ===== DARK MODE CHO NAVIGATOR PANEL ===== */

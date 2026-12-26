@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function showExamModeButtons() {
         const content = document.getElementById('startScreenContent');
         if (!content) return;
-        content.innerHTML = `
+        content.innerHTML = resumeButtonHtml() + `
             <button class="mode-btn practice" onclick="selectMode('practice')" style="background: #fff; color: #2d3748; border: 1px solid #e2e8f0; border-left: 4px solid #3182ce; padding: 20px; text-align: left; width: 100%; border-radius: 8px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: 0.2s;">
                 <span style="font-size: 1.1em; font-weight: bold; color: #2b6cb0;">📖 Chế độ Luyện Tập</span>
                 <span style="font-size: 0.85em; color: #718096; font-weight: normal;">Chữa ngay từng câu, xem giải thích chi tiết</span>
@@ -156,6 +156,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const examControlsHTML = `
         <div id="examControls">
             <div id="timerDisplay" class="timer-display">${timerStr}</div>
+            <span id="examProgress" class="exam-progress"></span>
             <button class="btn-submit" onclick="submitExam()">📝 NỘP BÀI</button>
         </div>`;
         document.body.insertAdjacentHTML('afterbegin', examControlsHTML);
@@ -324,6 +325,85 @@ function finalizeResultModal(score, opts) {
 let isExamMode = false, isExamSubmitted = false, timeLeft = 70 * 60, examTimer = null;
 let globalExamSeconds = 0, globalExamInterval = null;
 let _savedVocabPref = null;
+let examDeadline = 0; // mốc hết giờ thật, để đồng hồ không chậm khi tắt màn hình / chuyển tab
+
+// ===== LƯU NHÁP BÀI ĐANG LÀM (trên máy của người học) =====
+// Lỡ tải lại trang hoặc thoát giữa chừng thì màn hình bắt đầu có nút "Làm tiếp". Nộp / lưu kết quả xong thì xoá.
+// { mode, answers: { <id câu>: [các đáp án đã bấm] }, left: số giây còn lại, audio: giây đang nghe, uid, at }
+const DRAFT_KEY = /\/topik\d+(\.html)?$/.test(window.location.pathname) ? 'examDraft:' + window.location.pathname.replace(/\.html$/, '') : null;
+const DRAFT_DAYS = 14;
+let _draftMode = null, _draftAudio = 0;
+
+const examBlocks = () => Array.from(document.querySelectorAll('.question-block')).filter(b => b.querySelector('.options'));
+const pickedIn = (block) => Array.from(block.querySelectorAll('.option')).reduce((list, opt, i) =>
+    /(^| )(selected|correct|wrong)( |$)/.test(opt.className) ? list.concat(i) : list, []);
+const draftUid = () => { try { return firebase.auth().currentUser.uid; } catch (e) { return null; } };
+
+function saveDraft() {
+    if (!DRAFT_KEY || !_draftMode || isExamSubmitted) return;
+    const answers = {};
+    examBlocks().forEach((block, i) => { const picked = pickedIn(block); if (picked.length) answers[block.id || i] = picked; });
+    if (!Object.keys(answers).length) return; // chưa làm câu nào thì giữ bản nháp cũ
+    try { _draftAudio = window.ytPlayer.getCurrentTime() || _draftAudio; } catch (e) { /* trang đọc, hoặc player chưa sẵn sàng */ }
+    try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ mode: _draftMode, answers, left: timeLeft, audio: Math.floor(_draftAudio), uid: draftUid(), at: Date.now() }));
+    } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
+}
+
+function readDraft() {
+    try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+        return d && d.uid === draftUid() && Date.now() - d.at < DRAFT_DAYS * 864e5 && Object.keys(d.answers).length ? d : null;
+    } catch (e) { return null; }
+}
+
+function clearDraft() {
+    _draftMode = null;
+    try { if (DRAFT_KEY) localStorage.removeItem(DRAFT_KEY); } catch (e) { /* bỏ qua */ }
+}
+
+function resumeButtonHtml() {
+    const d = readDraft();
+    if (!d) return '';
+    const done = `${Object.keys(d.answers).length}/${examBlocks().length}`;
+    const info = d.mode === 'exam' ? `Thi thử, đã làm ${done} câu, còn ${formatClock(d.left)}` : `Luyện tập, đã làm ${done} câu`;
+    return `<button class="mode-resume" onclick="resumeDraft()"><b>Làm tiếp bài đang dở</b><span>${info}</span></button>
+        <div class="mode-resume-note">Hoặc làm lại từ đầu:</div>`;
+}
+
+window.resumeDraft = () => { const d = readDraft(); if (d) window.selectMode(d.mode, d); };
+
+function restoreAnswers(draft) {
+    examBlocks().forEach((block, i) => {
+        const opts = block.querySelectorAll('.option');
+        (draft.answers[block.id || i] || []).forEach(k => {
+            const opt = opts[k];
+            if (!opt) return;
+            if (draft.mode === 'exam') { opt.classList.add('selected'); return; }
+            opt.classList.add(opt.dataset.isCorrect === 'true' || (opt.getAttribute('onclick') || '').includes('true') ? 'correct' : 'wrong');
+            const actArea = block.querySelector('.action-area');
+            if (actArea) actArea.style.display = 'block';
+        });
+    });
+}
+
+const unansweredNumbers = () => examBlocks().filter(b => !pickedIn(b).length).map((b, i) => {
+    const q = b.querySelector('.q-number');
+    return q ? q.innerText.replace('.', '').trim() : String(i + 1);
+});
+
+function updateExamProgress() {
+    const el = document.getElementById('examProgress');
+    if (!el) return;
+    const total = examBlocks().length;
+    el.textContent = `${total - unansweredNumbers().length}/${total} câu`;
+}
+
+window.addEventListener('pagehide', saveDraft);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveDraft();
+    else if (examTimer && !isExamSubmitted) tickExamTimer(); // vừa mở lại máy: cập nhật đồng hồ ngay
+});
 
 // ===== ĐĂNG NHẬP GOOGLE TỪ TRANG ĐỀ THI =====
 window.doExamGoogleLogin = function() {
@@ -358,7 +438,12 @@ window.doExamGoogleLogin = function() {
         });
 };
 
-window.selectMode = (mode) => {
+window.selectMode = (mode, draft) => {
+    _draftMode = mode;
+    _draftAudio = draft ? draft.audio || 0 : 0;
+    if (draft) restoreAnswers(draft);
+    updateExamProgress();
+    document.body.classList.add('exam-bar-on');
     document.body.classList.add('app-started');
     const startScreen = document.getElementById('startScreen');
     if (startScreen) startScreen.style.display = 'none';
@@ -370,7 +455,7 @@ window.selectMode = (mode) => {
         // Giữ nguyên lockAudioForExam đã chạy: player bị khóa, speaker icons bị khóa
         const ec = document.getElementById('examControls');
         if (ec) {
-            ec.style.display = 'block';
+            ec.style.display = 'flex';
             const timerEl = document.getElementById('timerDisplay');
             if (timerEl) timerEl.style.display = '';
             const submitBtn = ec.querySelector('.btn-submit');
@@ -379,7 +464,7 @@ window.selectMode = (mode) => {
 
         // Chế độ THI THỬ nghe: phát TOÀN BỘ file audio từ đầu, không dùng timestamp
         if (window.location.pathname.includes('/listening/') && typeof window.startExamFullAudio === 'function') {
-            setTimeout(() => window.startExamFullAudio(), 1500);
+            setTimeout(() => window.startExamFullAudio(_draftAudio), 1500);
         }
         // Hiện navigator trong chế độ thi (nút danh sách câu hỏi + mở sẵn trên desktop)
         if (typeof window.showPracticeNavigator === 'function') {
@@ -399,7 +484,7 @@ window.selectMode = (mode) => {
         // Legacy fallback cho trang cũ dùng checkbox
         const tog = document.getElementById('globalVocabToggle');
         if (tog) { tog.checked = false; tog.disabled = true; tog.parentElement.style.opacity = '0.5'; tog.parentElement.style.pointerEvents = 'none'; if (typeof window.toggleGlobalVocab === 'function') window.toggleGlobalVocab(); }
-        startTimer();
+        startTimer(draft && draft.left);
     } else {
         isExamMode = false;
         window.isExamModeActive = false; // Publish globally
@@ -407,7 +492,7 @@ window.selectMode = (mode) => {
         // Hiện nút LƯU KẾT QUẢ (ẩn đồng hồ đếm ngược)
         const ec = document.getElementById('examControls');
         if (ec) {
-            ec.style.display = 'block';
+            ec.style.display = 'flex';
             const timerEl = document.getElementById('timerDisplay');
             if (timerEl) timerEl.style.display = 'none';
             const submitBtn = ec.querySelector('.btn-submit');
@@ -420,7 +505,7 @@ window.selectMode = (mode) => {
         }
         // Chế độ LUYỆN TẬP: bắt đầu phát file audio tổng
         if (typeof window.startPracticeAudio === 'function') {
-            window.startPracticeAudio();
+            window.startPracticeAudio(_draftAudio);
         }
         // Hiện navigator
         if (typeof window.showPracticeNavigator === 'function') {
@@ -669,30 +754,35 @@ function saveExamResult(score, correctCount, answeredCount, totalQuestions, answ
     });
 }
 
-function startTimer() {
+// secondsLeft: thời gian còn lại khi làm tiếp bài đang dở
+function startTimer(secondsLeft) {
     if (examTimer) clearInterval(examTimer);
     let initialMins = window.examTimeLimit ? window.examTimeLimit : 70;
-    timeLeft = initialMins * 60;
-    
-    // Gắn giá trị hiển thị ban đầu cho đồng hồ trước khi interval chạy
-    const timerEl = document.getElementById('timerDisplay');
-    if(timerEl) timerEl.innerText = (initialMins < 10 ? '0' + initialMins : initialMins) + ':00';
-    
+    timeLeft = secondsLeft > 0 ? secondsLeft : initialMins * 60;
+    examDeadline = Date.now() + timeLeft * 1000;
     updateTimerDisplay();
-    examTimer = setInterval(() => {
-        timeLeft--;
-        updateTimerDisplay();
-        if (timeLeft <= 0) { 
-            clearInterval(examTimer); 
-            processSubmitExam(); 
-        }
-    }, 1000);
+    examTimer = setInterval(tickExamTimer, 1000);
+}
+
+function tickExamTimer() {
+    timeLeft = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+        clearInterval(examTimer);
+        processSubmitExam();
+    } else if (timeLeft % 10 === 0) {
+        saveDraft(); // phòng khi trình duyệt bị tắt ngang
+    }
 }
 
 function updateTimerDisplay() {
-    const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
     const el = document.getElementById('timerDisplay');
-    if (el) el.innerText = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+    if (el) el.innerText = formatClock(timeLeft);
+}
+
+function formatClock(seconds) {
+    const m = Math.floor(seconds / 60), s = seconds % 60;
+    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
 }
 
 window.lastScrollPositionBeforeExplain = window.lastScrollPositionBeforeExplain || 0;
@@ -1156,6 +1246,8 @@ window.checkAnswer = (el, isCorrect_Original) => {
             el.classList.add('wrong');
         }
     }
+    saveDraft();
+    updateExamProgress();
     // Thông báo cho hệ thống audio khi đáp án được chọn (phát câu tiếp theo nếu đang chờ)
     const qBlock = el.closest('.question-block');
     if (qBlock && typeof onAnswerSelected === 'function') {
@@ -1163,14 +1255,29 @@ window.checkAnswer = (el, isCorrect_Original) => {
     }
 };
 
+// Đáp án là thẻ div: cho phép chọn bằng Tab + Enter / Space
+function makeOptionsFocusable() {
+    document.querySelectorAll('.option:not([tabindex])').forEach(opt => { opt.tabIndex = 0; opt.setAttribute('role', 'button'); });
+}
+document.addEventListener('DOMContentLoaded', makeOptionsFocusable);
+document.addEventListener('typeQuestionsLoaded', makeOptionsFocusable);
+document.addEventListener('keydown', (e) => {
+    if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.classList || !e.target.classList.contains('option')) return;
+    e.preventDefault();
+    e.stopPropagation(); // trang nghe: Space còn là phím phát / dừng
+    e.target.click();
+}, true);
+
 window.submitExam = () => {
     if (isExamSubmitted) return;
+    const blank = unansweredNumbers();
+    const blankText = blank.length ? `Bạn còn ${blank.length} câu chưa làm: ${blank.slice(0, 10).join(', ')}${blank.length > 10 ? '…' : '.'} ` : '';
 
     if (timeLeft > 0) {
         if (typeof Swal !== 'undefined') {
             Swal.fire({
                 title: "Xác nhận nộp bài?",
-                text: "Bạn vẫn còn thời gian. Đáp án không thể thay đổi sau khi nộp!",
+                text: blankText + "Bạn vẫn còn thời gian. Đáp án không thể thay đổi sau khi nộp!",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#2563eb",
@@ -1183,7 +1290,7 @@ window.submitExam = () => {
                 }
             });
         } else {
-            if (confirm('Bạn có chắc muốn nộp bài không?')) processSubmitExam();
+            if (confirm(blankText + 'Bạn có chắc muốn nộp bài không?')) processSubmitExam();
         }
     } else {
         processSubmitExam();
@@ -1216,6 +1323,8 @@ function processSubmitExam() {
     clearInterval(examTimer);
     isExamSubmitted = true;
     window.learningActive = false;
+    clearDraft();
+    document.body.classList.remove('exam-bar-on');
 
     const ec = document.getElementById('examControls');
     if (ec) ec.style.display = 'none';
