@@ -5,8 +5,12 @@ service cloud.firestore {
     // ===== HELPERS =====
     function isSignedIn() { return request.auth != null; }
     // Admin được nhận diện bằng email (giống client-side hiện tại)
+    // Email phải đã xác minh (đăng nhập Google luôn có), nếu không ai cũng có thể tự đăng ký bằng email của người khác
+    function emailVerified() {
+      return isSignedIn() && request.auth.token.get('email_verified', false) == true;
+    }
     function isAdmin() {
-      return isSignedIn() &&
+      return emailVerified() &&
         request.auth.token.email in ['nmhieu2526@gmail.com', 'vuihoctienghan27@gmail.com'];
     }
     // Chủ sở hữu tài liệu (dựa trên field userId)
@@ -205,7 +209,7 @@ service cloud.firestore {
     match /email_index/{emailKey} {
       allow read, write: if isAdmin();
       allow get: if isSignedIn();
-      allow create, update: if isSignedIn()
+      allow create, update: if emailVerified()
         && emailKey == request.auth.token.email.lower()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid;
@@ -216,7 +220,7 @@ service cloud.firestore {
     // Chỉ admin cấp/thu hồi (data.html → tab Duyệt học viên); học viên chỉ GET đúng doc email của mình.
     match /approved_students/{emailKey} {
       allow read, write: if isAdmin();
-      allow get: if isSignedIn() && request.auth.token.email != null
+      allow get: if emailVerified() && request.auth.token.email != null
         && emailKey == request.auth.token.email.lower();
     }
     // student_requests/{uid}: người dùng tự gửi yêu cầu kích hoạt, admin chấp nhận / từ chối.
@@ -479,6 +483,12 @@ service cloud.firestore {
     match /lessons_media/{docId} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // ===== BÀI GIẢNG HÁN HÀN (hanhan-day.html) =====
+    // Tài liệu dạy riêng của giáo viên: học viên và khách không đọc được
+    match /teaching_hanhan/{docId} {
+      allow read, write: if isAdmin();
     }
 
     // ===== BÀI HỌC VIDEO =====

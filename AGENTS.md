@@ -22,6 +22,8 @@ public/
   mypage.html               # User profile / My Page
   vocab.html                # Sổ từ vựng cá nhân (React, web/src/vocab)
   classes.html              # Mục Giáo trình: lớp học 1:1, từ vựng, ngữ pháp, bài tập; giáo viên soạn đề, chấm bài, soạn ngữ pháp ngay trong buổi học (React, web/src/classes); link cũ vocab.html?view=classes và class-lesson.html tự chuyển về đây
+  hanhan.html               # Hán Hàn cho học viên: lưới 200 gốc + cửa sổ sơ đồ (assets/js/hanhan.js, assets/css/hanhan.css); chữ Hán từng từ ở assets/js/hanhan-hanja.js, tạo bằng node tools/hanhan/build-hanja.js
+  hanhan-day.html           # Dạy Hán Hàn, chỉ admin (React, web/src/hanhan): 200 gốc, tìm kiếm, che nội dung, sơ đồ kéo thả, viết chữ Hán (hanzi-writer qua CDN), 3 trò chơi chia đội; dữ liệu ở Firestore teaching_hanhan, nạp từ tools/hanhan/teaching.json
   duel.html                 # Thi đấu 1-1 (React, web/src/duel): kéo co trắc nghiệm, Ninja phi tiêu, đấu bot
   assets/js/                # ~85 vanilla JS modules, no bundler
   assets/css/               # 13 CSS files
@@ -106,7 +108,11 @@ node tests/duel.test.mjs            # thi đấu 1-1 bản React (web/src/duel/l
 node tests/lesson.test.mjs          # trang giáo trình + bài học bản React (web/src/lesson/logic.js)
 node tests/classes.test.mjs         # mục Giáo trình / lớp học bản React (web/src/classes/logic.js)
 node tests/admin.test.mjs           # trang soạn giáo trình bản React (web/src/admin/logic.js)
+node tests/hanhan.test.js          # trang Hán Hàn: mỗi từ có chữ Hán, nằm đúng nhóm trên sơ đồ
+node tests/hanhan-teach.test.mjs    # trang giảng dạy Hán Hàn (web/src/hanhan/logic.js) + dữ liệu tools/hanhan/teaching.json
 node tests/listening-key.test.js    # đề nghe TOPIK II: 50 câu, 1 đáp án đúng, khớp bảng đáp án (tests/listening-keys.json)
+node tests/reading-score.test.js    # đọc TOPIK I: bảng điểm khớp điểm in trên đề, tổng 100
+node tests/login-name.test.js       # đăng nhập lại không đè tên tự đặt (auth.js)
 node tests/ko-deconj.test.js        # tra từ: tách đuôi/cấu trúc (assets/js/ko-deconj.js, dùng bởi hover-lookup.js & vocab-click-lookup.js)
 cd tests/rules && npm install && npm test   # Firestore rules (emulator, needs Java 11+)
 node tests/worker-grade.test.js    # Worker chấm AI (worker/): CORS, xác thực Firebase token, quota, prompt 51/52

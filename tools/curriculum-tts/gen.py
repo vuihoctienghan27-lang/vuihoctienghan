@@ -3,7 +3,8 @@
 Cách dùng (cần: pip install edge-tts):
     python tools/curriculum-tts/gen.py <giao-trinh.json> [<giao-trinh-2.json> ...]
 
-- File giáo trình là bản xuất "vht-curriculum" (hoặc file bài nghe "vht-curriculum-listening").
+- File giáo trình là bản xuất "vht-curriculum" (hoặc file bài nghe "vht-curriculum-listening",
+  hoặc bài giảng Hán Hàn tools/hanhan/teaching.json).
 - Từ vựng đọc bằng SunHi; câu hội thoại phân vai theo speakers.json
   (F = SunHi, M = InJoon).
 - MP3 lưu ở public/lesson/audio/<băm>.mp3 (tên băm theo giọng + câu,
@@ -31,6 +32,15 @@ def fname(voice, text):
     return hashlib.sha1((voice + '|' + text).encode('utf-8')).hexdigest()[:16] + '.mp3'
 
 
+def hanhan_lesson(pack, index):
+    """Bài giảng Hán Hàn (tools/hanhan/teaching.json): đọc âm gốc, từ và câu ví dụ; bỏ những gì đã có MP3."""
+    words = {t for r in pack['roots'] for t in [r['root'], *(w['w'] for w in r['words'])]}
+    lines = {w['ex'] for r in pack['roots'] for w in r['words']}
+    known = lambda t: t in index['w'] or t.rstrip('.?!…~') in index['w'] or '|' + t in index['d']
+    return {'words': [{'word': t} for t in sorted(words) if not known(t)],
+            'reading': [{'lines': [{'kr': t} for t in sorted(lines) if not known(t)]}]}
+
+
 async def make(voice, text, path, sem):
     async with sem:
         for attempt in range(4):
@@ -53,6 +63,8 @@ async def main(files):
     jobs = {}  # file -> (voice, text)
     for f in files:
         cur = json.load(open(f, encoding='utf-8'))
+        if cur.get('kind') == 'hanhan-teach':
+            cur = {'lessons': [hanhan_lesson(cur, index)]}
         for les in cur['lessons']:
             for w in les.get('words', []):
                 t = (w.get('word') or '').strip()

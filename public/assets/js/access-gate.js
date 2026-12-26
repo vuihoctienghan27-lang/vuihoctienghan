@@ -257,9 +257,7 @@
         var provider = new firebase.auth.GoogleAuthProvider();
         firebase.auth().signInWithPopup(provider).then(function (res) {
             var u = res && res.user;
-            if (u && window.db) {
-                window.db.collection('users').doc(u.uid).set({ fullName: u.displayName || '', lastLoginAt: new Date().toISOString() }, { merge: true }).catch(function () {});
-            }
+            if (u && window.recordLogin) window.recordLogin(u).catch(function () {}); // auth.js
             if (u && window.syncPrivateEmail) window.syncPrivateEmail(u);
             return checkAccess(true);
         }).then(function (state) {

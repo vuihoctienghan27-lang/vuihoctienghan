@@ -1204,8 +1204,8 @@ window.toggleGlobalVocab = () => {
 // ===== HÀM TÍNH ĐIỂM THEO LOẠI CÂU HỎI TOPIK =====
 // TOPIK I Nghe: 4 điểm cho các câu này, còn lại 3 điểm
 const TOPIK_I_LISTENING_4PT = [1, 2, 15, 16, 20, 23, 24, 26, 28, 30];
-// TOPIK I Đọc: 3 điểm cho các câu này, còn lại 2 điểm
-const TOPIK_I_READING_3PT = [37, 38, 39, 43, 44, 45, 50, 51, 54, 56, 57, 58, 60, 62, 63, 66, 68, 69, 70];
+// TOPIK I Đọc: 3 điểm cho các câu này, còn lại 2 điểm (theo điểm in trên đề, tổng = 100)
+const TOPIK_I_READING_3PT = [37, 38, 40, 41, 42, 43, 45, 46, 47, 51, 54, 56, 57, 60, 64, 66, 67, 68, 69, 70];
 
 function getQuestionScore(qText, block) {
     // Nếu câu có nhãn điểm hiển thị (q-score) → ưu tiên theo nhãn

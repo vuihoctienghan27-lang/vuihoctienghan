@@ -52,6 +52,16 @@ function syncPrivateEmail(user) {
 }
 window.syncPrivateEmail = syncPrivateEmail;
 
+// Ghi nhận lần đăng nhập. Tên Google chỉ điền khi hồ sơ chưa có tên, KHÔNG đè tên người dùng tự đặt.
+async function recordLogin(user) {
+    const ref = window.db.collection('users').doc(user.uid);
+    const snap = await ref.get();
+    const data = { lastLoginAt: new Date().toISOString() };
+    if (!(snap.exists && snap.data().fullName)) data.fullName = String(user.displayName || '').slice(0, 60);
+    await ref.set(data, { merge: true });
+}
+window.recordLogin = recordLogin;
+
 if(navLoginBtn) navLoginBtn.addEventListener('click', () => { if(authModal) authModal.style.display = 'flex'; });
 
 if (googleAuthBtn) {
@@ -62,11 +72,7 @@ if (googleAuthBtn) {
             const user = result.user;
             if(authModal) authModal.style.display = 'none';
 
-            const userRef = window.db.collection("users").doc(user.uid);
-            await userRef.set({
-                fullName: user.displayName || "",
-                lastLoginAt: new Date().toISOString()
-            }, { merge: true });
+            await recordLogin(user);
 
             if(window.location.pathname.includes('index.html') || window.location.pathname === '/') {
                 window.location.href = 'mypage.html';

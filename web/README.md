@@ -39,6 +39,8 @@ npm run build      # build bản chính thức — chạy trước khi commit / 
 | 4d-3 | Học viên làm và nộp bài tập (`Exercise.jsx`, `Worksheet.jsx`) | Xong, đã thay trang cũ |
 | 4d-4 | Giáo viên soạn ngữ pháp, bài tập và chấm bài (`TeacherExercise.jsx`, `Grading.jsx`, `GrammarEditors.jsx`, `Library.jsx`) | Xong, đã thay trang cũ; `class-lesson.html` và `shared-vocab.js` đã xoá |
 
+Trang giảng dạy Hán Hàn: `hanhan-day.html`, `src/hanhan/` (chỉ admin). Nội dung ở Firestore `teaching_hanhan`, bản gốc là `tools/hanhan/teaching.json`; sửa file rồi bấm "Nạp lại dữ liệu" trên trang.
+
 ### Sổ từ và lớp học
 
 Trang thi đấu: `src/duel/session.js` lo phòng và phần thưởng; diễn biến trận vẫn do `duel-tug.js`, `duel-ninja.js`, `duel-bot.js` vẽ vào `#duTug`, `#duNinja`, `#duResult` và gọi `window.Duel.rematch()`, `toLobby()`.

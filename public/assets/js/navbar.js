@@ -444,6 +444,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="15" height="15" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
             <span>Dashboard</span>
         </a>
+        <a href="${rootPath}hanhan-day.html" class="nav-link-side" id="drawerHanhanLink" onclick="toggleDrawer(false)" style="display:none;">
+            <span class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="15" height="15" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <span>Dạy Hán Hàn</span>
+        </a>
         <button class="auth-logout-btn" onclick="window.logoutUser()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="15" height="15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             <span>Đăng xuất</span>
@@ -495,6 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const dashLink = document.getElementById('drawerDashboardLink');
                     if (dashLink && ADMIN_EMAILS.includes(user.email)) {
                         dashLink.style.display = '';
+                        document.getElementById('drawerHanhanLink').style.display = '';
                     }
                     // Drawer: thẻ người dùng (tên + chức danh + streak) → bấm vào về mypage
                     if (drawerAuth) {

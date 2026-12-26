@@ -1,0 +1,1 @@
+function e(e){if(!e)return;if(window.readKorean){window.readKorean(e,.9);return}let t=document.createElement(`script`);t.src=`/assets/js/tts-read.js`,t.onload=()=>window.readKorean?.(e,.9),document.head.appendChild(t)}export{e as t};

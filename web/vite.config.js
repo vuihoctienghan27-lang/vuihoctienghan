@@ -16,6 +16,7 @@ const pages = {
   lesson: at('./src/lesson/main.jsx'),
   classes: at('./src/classes/main.jsx'),
   'curriculum-admin': at('./src/admin/main.jsx'),
+  'hanhan-day': at('./src/hanhan/main.jsx'),
 };
 
 export default defineConfig({

@@ -46,12 +46,44 @@
         return Date.now() - lastActivity > IDLE_MS;
     }
 
+    /* ---------- Gộp dữ liệu ghi sai chỗ của bản cũ ----------
+       Bản cũ dùng set(merge) với khoá 'dailyStudyData.2026-12-26': set() không hiểu dấu chấm là đường dẫn,
+       nên số phút nằm ở một trường riêng có tên chứa dấu chấm. Trả về { trường cũ: [map, ngày, giá trị sau gộp] }. */
+    function legacyDays(data) {
+        const out = {};
+        Object.keys(data).forEach(key => {
+            const m = key.match(/^(dailyStudyData|hourBonusData)\.(\d{4}-\d{2}-\d{2})$/);
+            if (!m) return;
+            const now = Number(data[m[1]]?.[m[2]]) || 0, old = Number(data[key]) || 0;
+            out[key] = [m[1], m[2], m[1] === 'dailyStudyData' ? now + old : Math.max(now, old)];
+        });
+        return out;
+    }
+
+    // Dùng transaction để hai tab mở cùng lúc không cộng trùng
+    function mergeLegacyDays(ref) {
+        const FieldPath = firebase.firestore.FieldPath;
+        return db.runTransaction(async tx => {
+            const snap = await tx.get(ref);
+            const args = [];
+            Object.entries(legacyDays(snap.data() || {})).forEach(([key, [map, day, value]]) => {
+                args.push(new FieldPath(map, day), value, new FieldPath(key), firebase.firestore.FieldValue.delete());
+            });
+            if (args.length) tx.update(ref, ...args);
+        });
+    }
+
     /* ---------- Khởi tạo trạng thái từ Firestore ---------- */
     async function initState() {
         if (!uid || !db) return;
         const today = localDate();
         try {
-            const snap = await db.collection('users').doc(uid).get();
+            const ref = db.collection('users').doc(uid);
+            let snap = await ref.get();
+            if (snap.exists && Object.keys(legacyDays(snap.data())).length) {
+                await mergeLegacyDays(ref);
+                snap = await ref.get();
+            }
             if (snap.exists) {
                 const data = snap.data();
                 localTodayMins  = (data.dailyStudyData?.[today]) || 0;
@@ -84,14 +116,15 @@
         // dùng để giới hạn tốc độ cộng phút học / EXP (chống tự sửa điểm).
         try {
             const updates = {
-                [`dailyStudyData.${today}`]: firebase.firestore.FieldValue.increment(1),
+                // Phải là object lồng nhau: set(merge) không hiểu khoá dạng 'dailyStudyData.<ngày>'
+                dailyStudyData: { [today]: firebase.firestore.FieldValue.increment(1) },
                 totalStudyMinutes: firebase.firestore.FieldValue.increment(1),
                 studyTickAt: firebase.firestore.FieldValue.serverTimestamp(),
             };
             if (hourExp > 0) {
                 updates.bonusEXP = firebase.firestore.FieldValue.increment(hourExp);
                 updates.bonusEXPAt = firebase.firestore.FieldValue.serverTimestamp();
-                updates[`hourBonusData.${today}`] = newHours;
+                updates.hourBonusData = { [today]: newHours };
             }
             await db.collection('users').doc(uid).set(updates, { merge: true });
             if (hourExp > 0) {

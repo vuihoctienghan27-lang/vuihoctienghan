@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const assert = require('node:assert/strict');
 const { test, before, after, beforeEach } = require('node:test');
 const {
   initializeTestEnvironment, assertSucceeds, assertFails,
@@ -24,7 +25,7 @@ function today(offsetDays = 0) {
   const d = new Date(Date.now() + offsetDays * 86400000);
   return d.toISOString().slice(0, 10);
 }
-const db = (uid, email) => env.authenticatedContext(uid, { email: email || uid + '@example.com' }).firestore();
+const db = (uid, email) => env.authenticatedContext(uid, { email: email || uid + '@example.com', email_verified: true }).firestore();
 const anon = () => env.unauthenticatedContext().firestore();
 const seed = (p, data) => env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), p), data));
 
@@ -53,7 +54,7 @@ test('không thể tạo hồ sơ với EXP / role admin', async () => {
 test('activity-tracker: +1 phút kèm studyTickAt được; ghi liền lần 2 bị chặn', async () => {
   await seed(`users/${ALICE}`, { totalStudyMinutes: 10 });
   const ref = doc(db(ALICE), 'users', ALICE);
-  const tick = { totalStudyMinutes: increment(1), studyTickAt: serverTimestamp(), [`dailyStudyData.${today()}`]: increment(1) };
+  const tick = { totalStudyMinutes: increment(1), studyTickAt: serverTimestamp(), dailyStudyData: { [today()]: increment(1) } };
   await assertSucceeds(setDoc(ref, tick, { merge: true }));
   await assertFails(setDoc(ref, tick, { merge: true })); // < 50 giây
 });
@@ -441,6 +442,16 @@ test('approved_students: chỉ admin cấp quyền; học viên chỉ đọc đ�
   await assertSucceeds(deleteDoc(doc(ADMIN(), 'approved_students', aliceEmail)));
 });
 
+test('teaching_hanhan: chỉ admin đọc và ghi bài giảng', async () => {
+  await assertSucceeds(setDoc(doc(ADMIN(), 'teaching_hanhan', '0'), { order: 0, json: '[]' }));
+  await assertSucceeds(getDocs(collection(ADMIN(), 'teaching_hanhan')));
+  for (const who of [db(ALICE, aliceEmail), anon()]) {
+    await assertFails(getDoc(doc(who, 'teaching_hanhan', '0')));
+    await assertFails(getDocs(collection(who, 'teaching_hanhan')));
+    await assertFails(setDoc(doc(who, 'teaching_hanhan', '0'), { order: 0, json: '[]' }));
+  }
+});
+
 test('student_requests: tự gửi yêu cầu của mình, admin duyệt/xoá', async () => {
   const req = { email: aliceEmail, name: 'Alice', requestedAt: serverTimestamp() };
   await assertSucceeds(setDoc(doc(db(ALICE, aliceEmail), 'student_requests', ALICE), req));
@@ -569,4 +580,54 @@ test('user_private.lang (ngôn ngữ giải thích): chỉ admin ghi; chủ tài
   await assertSucceeds(setDoc(doc(alice, p), { email: aliceEmail, updatedAt: serverTimestamp() }, { merge: true }));
   await assertFails(setDoc(doc(alice, p), { lang: 'vi' }, { merge: true }));
   await assertFails(setDoc(doc(alice, p), { email: aliceEmail, updatedAt: serverTimestamp() })); // ghi đè cả doc = xoá lang
+});
+
+// ───────── EMAIL CHƯA XÁC MINH ─────────
+test('email chưa xác minh: không được coi là admin, không chiếm email_index, không đọc approved_students', async () => {
+  const fake = (uid, email) => env.authenticatedContext(uid, { email, email_verified: false }).firestore();
+  const admin = 'vuihoctienghan27@gmail.com';
+  await seed(`user_private/${ALICE}`, { email: aliceEmail });
+  await seed(`approved_students/${aliceEmail}`, { email: aliceEmail });
+  await assertFails(getDocs(collection(fake('x', admin), 'user_private')));
+  await assertFails(setDoc(doc(fake('x', admin), 'users', ALICE), { bonusEXP: 1 }, { merge: true }));
+  await assertFails(setDoc(doc(fake('x', aliceEmail), 'email_index', aliceEmail), { uid: 'x' }));
+  await assertFails(getDoc(doc(fake('x', aliceEmail), 'approved_students', aliceEmail)));
+  await assertSucceeds(getDocs(collection(ADMIN(), 'user_private')));
+  await assertSucceeds(setDoc(doc(db(ALICE, aliceEmail), 'email_index', aliceEmail), { uid: ALICE }));
+});
+
+// ───────── PHÚT HỌC THEO NGÀY: chạy đúng file activity-tracker.js với Firestore emulator ─────────
+test('activity-tracker.js: gộp trường ghi sai chỗ của bản cũ, phút mới nằm trong dailyStudyData', async () => {
+  const compat = require('firebase/compat/app').default || require('firebase/compat/app');
+  require('firebase/compat/firestore');
+  const d = new Date();
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  await seed(`users/${ALICE}`, {
+    totalStudyMinutes: 100, dailyStudyData: { '2026-01-01': 7, [day]: 4 },
+    [`dailyStudyData.${day}`]: 55, 'dailyStudyData.2026-01-02': 9, [`hourBonusData.${day}`]: 0,
+  });
+  const store = db(ALICE, aliceEmail);
+  let tick;
+  const firestore = Object.assign(() => store, { FieldValue: compat.firestore.FieldValue, FieldPath: compat.firestore.FieldPath });
+  const document = { hidden: false, readyState: 'complete', addEventListener() {} };
+  const ready = new Promise((resolve) => {
+    const window = { location: { pathname: '/reading/topik_ii/topik35.html' }, learningActive: true };
+    // new Function (không dùng vm): Firestore SDK từ chối object tạo ở context khác
+    const code = fs.readFileSync(path.join(__dirname, '../../public/assets/js/activity-tracker.js'), 'utf8');
+    new Function('window', 'document', 'alert', 'setTimeout', 'setInterval', 'firebase', code)(
+      window, document, () => {}, () => {}, (fn) => { tick = fn; resolve(); },
+      { auth: () => ({ onAuthStateChanged: (cb) => cb({ uid: ALICE }) }), firestore },
+    );
+  });
+  await ready;
+  const read = async () => (await store.collection('users').doc(ALICE).get()).data();
+  let data = await read();
+  assert.deepEqual(data.dailyStudyData, { '2026-01-01': 7, '2026-01-02': 9, [day]: 59 });
+  assert.deepEqual(Object.keys(data).filter((k) => k.includes('.')), []);
+  await tick(); // phút thứ 60 trong ngày → thưởng mốc 1 giờ
+  data = await read();
+  assert.equal(data.dailyStudyData[day], 60);
+  assert.equal(data.hourBonusData[day], 1);
+  assert.equal(data.bonusEXP, 10);
+  assert.equal(data.totalStudyMinutes, 101);
 });
