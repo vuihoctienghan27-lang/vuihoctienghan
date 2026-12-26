@@ -7,7 +7,6 @@ export default function StudyHub({ words, filter, onFilter }) {
   const share = (n) => (words.length ? (n / words.length) * 100 : 0);
   return (
     <>
-      <div id="deadlineStrip" className="dl-strip" style={{ display: 'none' }} />
       <div className="vh-card">
         <div id="studyHubCard" className="vh-today" style={{ display: 'none' }} />
         <div className="vh-mem">

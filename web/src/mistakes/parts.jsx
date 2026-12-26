@@ -17,7 +17,7 @@ export function StreakPill({ item }) {
   );
 }
 
-// Đề và đoạn văn lưu dạng HTML (gạch chân, ảnh…), đã được exam.js / shared-vocab.js làm sạch lúc ghi
+// Đề và đoạn văn lưu dạng HTML (gạch chân, ảnh…), đã được exam.js / classes/quizAttempt.js làm sạch lúc ghi
 const Html = ({ as: Tag = 'div', html, ...props }) => <Tag {...props} dangerouslySetInnerHTML={{ __html: html }} />;
 
 export function Question({ item, children }) {

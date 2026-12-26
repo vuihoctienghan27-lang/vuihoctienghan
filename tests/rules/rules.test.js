@@ -177,7 +177,7 @@ test('lời mời kết bạn: hợp lệ được, tự gửi cho mình bị ch
   await assertFails(addDoc(c, { ...base, receiverId: ALICE }));
 });
 
-test('học viên ghi danh lớp (shared-vocab.js) được, tên 1000 ký tự bị chặn', async () => {
+test('học viên ghi danh lớp được, tên 1000 ký tự bị chặn', async () => {
   await seed('shared_folders/f1', { name: 'Lớp 1', keyCode: 'CLASS-AB12' });
   const ref = doc(db(ALICE, aliceEmail), 'shared_folders/f1/students', ALICE);
   const base = { uid: ALICE, keyCode: 'CLASS-AB12', email: aliceEmail, photoURL: '', joinedAt: serverTimestamp(), lastActiveAt: serverTimestamp() };
@@ -482,7 +482,7 @@ test('curricula: chỉ admin soạn và xem tất cả; không còn chế độ 
   // không ai ngoài admin liệt kê được kho
   await assertFails(getDocs(collection(db(ALICE, aliceEmail), 'curricula')));
   await assertFails(getDocs(query(collection(anon(), 'curricula'), where('visibility', '==', 'public'))));
-  await assertSucceeds(getDocs(collection(ADMIN(), 'curricula')));   // curriculum-admin.js / curriculum-sync.js
+  await assertSucceeds(getDocs(collection(ADMIN(), 'curricula')));   // web/src/admin / curriculum-sync.js
   await assertSucceeds(getDoc(doc(ADMIN(), 'curricula/cP/lessons/l1')));
 });
 

@@ -33,16 +33,23 @@ npm run build      # build bản chính thức — chạy trước khi commit / 
 | 3 | `vocab.html` (sổ từ cá nhân), `mypage.html` | Xong, đã thay trang cũ |
 | 4a | `duel.html` | Xong, đã thay trang cũ |
 | 4b | `lesson/index.html`, `lesson/lesson.html` | Xong, đã thay trang cũ, `curriculum-learn.js` đã xoá |
-| 4c | `lesson/admin.html` (`curriculum-admin.js`) | Chưa làm |
-| 4d | `classes.html` (`shared-vocab.js`, hơn 10.000 dòng) | Chưa làm |
+| 4c | `lesson/admin.html` | Xong, đã thay trang cũ, `curriculum-admin.js` đã xoá |
+| 4d-1 | `classes.html`: danh sách lớp, giai đoạn, danh sách buổi học, nhập mã, hạn nộp, tiến độ học viên | Xong, đã thay trang cũ (`src/classes/`) |
+| 4d-2 | Trong buổi học: từ vựng, xem ngữ pháp (`Lesson.jsx`) | Xong, đã thay trang cũ |
+| 4d-3 | Học viên làm và nộp bài tập (`Exercise.jsx`, `Worksheet.jsx`) | Xong, đã thay trang cũ |
+| 4d-4 | Giáo viên soạn ngữ pháp, bài tập và chấm bài (`TeacherExercise.jsx`, `Grading.jsx`, `GrammarEditors.jsx`, `Library.jsx`) | Xong, đã thay trang cũ; `class-lesson.html` và `shared-vocab.js` đã xoá |
 
 ### Sổ từ và lớp học
 
 Trang thi đấu: `src/duel/session.js` lo phòng và phần thưởng; diễn biến trận vẫn do `duel-tug.js`, `duel-ninja.js`, `duel-bot.js` vẽ vào `#duTug`, `#duNinja`, `#duResult` và gọi `window.Duel.rematch()`, `toLobby()`.
 
-Trang giáo trình: `src/lesson/` (`logic.js` tính toán, `player.js` phát tiếng, mỗi tab một file). Kiểu dáng vẫn ở `public/assets/css/curriculum-learn.css`; HTML ngữ pháp do giáo viên soạn được gắn thẳng vào khung trống trong `Grammar.jsx`.
+Trang giáo trình: `src/lesson/` (`logic.js` tính toán, `player.js` phát tiếng, mỗi tab một file). Kiểu dáng vẫn ở `public/assets/css/curriculum-learn.css`; HTML ngữ pháp do giáo viên soạn được gắn thẳng vào khung trống trong `src/shared/GrammarContent.jsx` (trang lớp học cũng dùng).
 
-Trang `vocab.html` cũ có hai phần, nay tách đôi: `vocab.html` (React) là sổ từ cá nhân, `classes.html` (HTML cũ, `shared-vocab.js` điều khiển) là mục "Giáo trình".
+Trang lớp học: `src/classes/` (`logic.js` tính toán, `data.js` ghi Firestore, `Classes.jsx` lớp và danh sách buổi học, `Lesson.jsx` trong buổi học, `grammarHtml.js` đổi các kiểu lưu ngữ pháp thành HTML). Lưới từ, ô thêm từ, nút luyện tập lấy từ `src/vocab/`; `vocab-game.js` gọi `window.saveSharedWordStatus` do `Lesson.jsx` đặt. Bài tập: `Exercise.jsx` (tab của học viên: bài tương tác tự lưu, bài viết nộp để chấm), `quizAttempt.js` (đọc / điền lại câu trả lời, mã băm phải giữ nguyên), `Worksheet.jsx` (cửa sổ làm bài viết), `src/shared/RichEditor.jsx` (khung soạn thảo dùng chung), `src/shared/grammarQuiz.js` (bộ chạy bài tập, chung với ngữ pháp). Phần giáo viên: `TeacherExercise.jsx` (đề, hạn nộp, tiến độ), `Grading.jsx` + `corrections.js` (chấm bài), `GrammarEditors.jsx` + `pasted.js` (soạn ngữ pháp, tách bài dán), `Library.jsx` (thư viện ngữ pháp). HTML của học viên phải qua `src/shared/cleanHtml.js` trước khi hiện cho giáo viên. Sổ từ dùng lại `Floating.jsx`, `DueStrip.jsx`, `JoinDialog`; CSS của chúng nằm ở `src/vocab/vocab.css` vì cả hai trang cùng nạp file đó. Link cũ `class-lesson.html` chuyển hướng trong `firebase.json`.
+
+Trang soạn giáo trình: `src/admin/` (`logic.js` định dạng soạn thảo và dọn dữ liệu, `data.js` ghi Firestore, `actions.jsx` các việc có hộp thoại, `store.js` trạng thái chung vì hộp thoại SweetAlert2 vẽ ở cây React riêng). `curriculum-sync.js` vẫn là script thường, `classes.html` cũng dùng.
+
+Trang `vocab.html` cũ có hai phần, nay tách đôi: `vocab.html` (React) là sổ từ cá nhân, `classes.html` (React) là mục "Giáo trình".
 Link cũ `vocab.html?view=classes`, `?f=`, `?sf=` tự chuyển sang `classes.html`. `classes.html` không được ghi `vocabLists` hay Daily Vocab: việc đó của `useNotebook.js`.
 
 `vocab-game.js`, `srs.js`, `curriculum-personal.js` đọc sổ từ qua biến toàn cục (`_allVocabData`, `currentStudyList`, `activeStatusFilter`…), do `src/vocab/Notebook.jsx` và `useNotebook.js` đặt.

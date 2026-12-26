@@ -626,6 +626,7 @@
                                 if (curr.classList && curr.classList.contains('grammar-example-box')) {
                                     curr.className = curr.className.replace(/theme-[a-z]+/g, '').trim();
                                     curr.classList.add('theme-' + chosen);
+                                    notifyChanged();
                                     break;
                                 }
                                 curr = curr.parentNode;
@@ -653,6 +654,12 @@
             }, 50);
         }
 
+        // Báo cho khung soạn thảo biết nội dung đã đổi, để lưu nháp
+        function notifyChanged() {
+            const editor = getEditor();
+            if (editor) editor.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
         btn.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             isLongPress = false;
@@ -666,6 +673,7 @@
             clearTimeout(pressTimer);
             if (!isLongPress) {
                 insertBox();
+                notifyChanged();
             }
         });
 
@@ -686,10 +694,12 @@
             }, 350);
         }, { passive: true });
 
-        btn.addEventListener('touchend', () => {
+        btn.addEventListener('touchend', (e) => {
             clearTimeout(pressTimer);
+            e.preventDefault(); // không thì trình duyệt gửi thêm mousedown/mouseup và chèn 2 ô
             if (!isLongPress) {
                 insertBox();
+                notifyChanged();
             }
         });
 

@@ -612,7 +612,7 @@ select {
     }
 }
 
-/* Hạn nộp bài tập (shared-vocab.js) */
+/* Hạn nộp bài tập */
 .dl-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     border-radius: 10px; padding: 9px 14px; margin-bottom: 14px; font-size: 0.9em; border: 1px solid; }
 .dl-actions { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -692,7 +692,7 @@ body.dark-mode .vh-start:disabled { background: #052e22; border-color: #065f46; 
 .cls-moved { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 18px;
     border-radius: 14px; background: rgba(79, 70, 229, 0.08); border: 1px solid rgba(79, 70, 229, 0.25); }
 .cls-moved .t { flex: 1; min-width: 200px; font-weight: 600; }
-.cls-moved a { text-decoration: none; }
+.cls-moved a { text-decoration: none; flex: 0 0 auto; background: #4f46e5; padding: 8px 16px; font-size: 0.85em; }
 
 /* ===== Phần thêm cho bản React ===== */
 button.vb-card-open, button.v-open, button.fab-item { font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -749,3 +749,151 @@ body.dark-mode button.folder-menu-item { color: #e2e8f0; border-color: #334155; 
 body.dark-mode button.folder-menu-item:hover { background: #0f172a; }
 body.dark-mode button.folder-menu-item.danger { color: #f87171; }
 .swal2-container { z-index: 1000000 !important; } /* hộp thoại luôn nằm trên nút tròn và cửa sổ trò chơi */
+
+/* ===== Nút tròn góc trái: nhập mã lớp, sổ tay nháp (classes/Floating.jsx) ===== */
+.floating-key-btn {
+    position: fixed;
+    bottom: 26px;
+    left: 26px;
+    z-index: 99995;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(217, 119, 6, 0.45), 0 2px 6px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    user-select: none;
+}
+.floating-key-btn:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 14px 30px rgba(217, 119, 6, 0.6);
+}
+.floating-key-btn:active {
+    transform: scale(0.95);
+}
+.floating-key-btn .key-icon {
+    font-size: 24px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+    animation: keyPulseWiggle 4.5s ease-in-out infinite;
+}
+.floating-key-btn .key-tooltip {
+    position: absolute;
+    left: 64px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82em;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: 'Pretendard', 'Inter', sans-serif;
+}
+.floating-key-btn:hover .key-tooltip {
+    opacity: 1;
+    transform: translateX(0);
+}
+@keyframes keyPulseWiggle {
+    0%, 80%, 100% { transform: rotate(0deg) scale(1); }
+    84% { transform: rotate(-18deg) scale(1.15); }
+    88% { transform: rotate(18deg) scale(1.15); }
+    92% { transform: rotate(-12deg) scale(1.08); }
+    96% { transform: rotate(10deg) scale(1.05); }
+}
+.floating-note-btn {
+    position: fixed;
+    bottom: 88px;
+    left: 26px;
+    z-index: 99994;
+    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    color: #ffffff;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.45), 0 2px 6px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    user-select: none;
+}
+.floating-note-btn:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 14px 30px rgba(79, 70, 229, 0.6);
+}
+.floating-note-btn:active {
+    transform: scale(0.95);
+}
+.floating-note-btn .note-icon {
+    font-size: 24px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+    animation: keyPulseWiggle 5s ease-in-out infinite 0.5s;
+}
+.floating-note-btn .note-tooltip {
+    position: absolute;
+    left: 64px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82em;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: 'Pretendard', 'Inter', sans-serif;
+}
+.floating-note-btn:hover .note-tooltip {
+    opacity: 1;
+    transform: translateX(0);
+}
+@media (max-width: 600px) {
+    .floating-key-btn {
+        bottom: 18px;
+        left: 16px;
+        width: 48px;
+        height: 48px;
+    }
+    .floating-key-btn .key-icon {
+        font-size: 22px;
+    }
+    .floating-key-btn .key-tooltip {
+        display: none;
+    }
+    .floating-note-btn {
+        bottom: 74px;
+        left: 16px;
+        width: 48px;
+        height: 48px;
+    }
+    .floating-note-btn .note-icon {
+        font-size: 22px;
+    }
+    .floating-note-btn .note-tooltip {
+        display: none;
+    }
+}
+button.floating-key-btn, button.floating-note-btn { padding: 0; font-family: inherit; }

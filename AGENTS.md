@@ -21,7 +21,7 @@ public/
   leaderboard.html          # Leaderboard / xếp hạng
   mypage.html               # User profile / My Page
   vocab.html                # Sổ từ vựng cá nhân (React, web/src/vocab)
-  classes.html              # Mục Giáo trình: lớp học 1:1 (shared-vocab.js); link cũ vocab.html?view=classes tự chuyển về đây
+  classes.html              # Mục Giáo trình: lớp học 1:1, từ vựng, ngữ pháp, bài tập; giáo viên soạn đề, chấm bài, soạn ngữ pháp ngay trong buổi học (React, web/src/classes); link cũ vocab.html?view=classes và class-lesson.html tự chuyển về đây
   duel.html                 # Thi đấu 1-1 (React, web/src/duel): kéo co trắc nghiệm, Ninja phi tiêu, đấu bot
   assets/js/                # ~85 vanilla JS modules, no bundler
   assets/css/               # 13 CSS files
@@ -33,7 +33,7 @@ public/
   reading/topik_ii/         # TOPIK II reading
   writing/topik_ii/         # TOPIK II writing (topik*, type51–54, wongoji53.html = 원고지 câu 53)
   lesson/, video/, games/   # Bài giảng, học qua video, minigame từ vựng
-  lesson/index.html, lesson.html, admin.html  # Kho giáo trình: index + lesson là React (web/src/lesson), admin.html là trang soạn (curriculum-admin.js); /curriculum/* chuyển hướng về đây
+  lesson/index.html, lesson.html, admin.html  # Kho giáo trình: index + lesson là React (web/src/lesson), admin.html = trang soạn, React (web/src/admin); /curriculum/* chuyển hướng về đây
   grammar/audio/            # MP3 máy chia ngữ pháp (tools/grammar-tts/gen.py) + index.json
   lesson/audio/             # MP3 đọc sẵn (tools/curriculum-tts/gen.py) + bảng tra index.json
   home/                     # Copied index.html for sub-skill home pages
@@ -62,11 +62,11 @@ public/
 | **Writing** | `grading-engine.js` | Chấm câu 51/52 theo cấu hình (exact = 5, khớp ý = 4, stems+grammar = 3, stems = 2, grammar = 1) |
 | **Writing** | `wongoji.js` | Xếp chữ 원고지, kiểm tra nhanh + bản sửa 1 chạm, ước lượng điểm câu 53 theo thang NIIED |
 | **Writing** | `gemini-grader.js` | `callWritingAI()` — gọi AI chấm bài (khoá đọc từ Firestore `app_config` cho tới khi bật Blaze) |
-| **Grammar** | `grammar-conjugator.js` + `-rules.js` + `-ui.js` | Bảng quy tắc + Máy chia ngữ pháp ở 3 nơi (mục "Quy tắc chia"): cửa sổ chi tiết `grammar/home.html`, tab Ngữ pháp giáo trình (`web/src/lesson/Grammar.jsx`, theo `libId`), ngữ pháp lớp ở `classes.html` (`shared-vocab.js`, ghép theo tên bằng `keyFor`). Engine chia dùng chung, bảng cấu hình theo id ngữ pháp trong `grammar-library.js` (thêm ngữ pháp = thêm 1 dòng), nút "Từng bước"; MP3 giọng SunHi ở `grammar/audio/` (tạo bằng `tools/grammar-tts/gen.py`) |
+| **Grammar** | `grammar-conjugator.js` + `-rules.js` + `-ui.js` | Bảng quy tắc + Máy chia ngữ pháp ở 3 nơi (mục "Quy tắc chia"): cửa sổ chi tiết `grammar/home.html`, tab Ngữ pháp giáo trình (`web/src/lesson/Grammar.jsx`, theo `libId`), ngữ pháp lớp ở `classes.html` (`web/src/shared/GrammarContent.jsx`), ghép theo tên bằng `keyFor`. Engine chia dùng chung, bảng cấu hình theo id ngữ pháp trong `grammar-library.js` (thêm ngữ pháp = thêm 1 dòng), nút "Từng bước"; MP3 giọng SunHi ở `grammar/audio/` (tạo bằng `tools/grammar-tts/gen.py`) |
 | **Duel** | `duel-ninja.js` / `ninja-match.js` | Trò Ninja phi tiêu (claims/{i} chỉ tạo 1 lần) và so khớp đáp án |
-| **Classes** | `shared-vocab.js` | Thư mục lớp học 1:1 (Key Code qua `folder_keys`, bài tập, bài nộp) |
+| **Classes** | `web/src/classes/` | Thư mục lớp học 1:1 (Key Code qua `folder_keys`, bài tập, bài nộp, chấm bài); sổ từ dùng lại nút nhập mã, sổ tay nháp, dải "Bài tập cần làm" từ đây |
 | **Leaderboard** | `leaderboard.js` | Leaderboard V2 display with confetti animation |
-| **Vocab** | `mypage-vocab.js` | Sổ từ bản cũ, chỉ còn `classes.html` nạp; sổ từ cá nhân nay ở `web/src/vocab/` |
+| **Vocab** | `mypage-vocab.js` | Sổ từ bản cũ, không trang nào nạp nữa; sổ từ cá nhân nay ở `web/src/vocab/` |
 | **Vocab** | `vocab-autowrap.js` | Auto-wrapping vocab highlighting in text |
 | **Vocab** | `vocab-dictionary.js` | Dictionary data array (Korean vocabulary) |
 | **Vocab** | `home-progress.js` | User exam progress for home pages (reading/listening/writing) |
@@ -104,6 +104,8 @@ node tests/mypage.test.mjs          # trang cá nhân bản React (web/src/mypag
 node tests/vocab.test.mjs           # sổ từ vựng bản React (web/src/vocab/logic.js)
 node tests/duel.test.mjs            # thi đấu 1-1 bản React (web/src/duel/logic.js)
 node tests/lesson.test.mjs          # trang giáo trình + bài học bản React (web/src/lesson/logic.js)
+node tests/classes.test.mjs         # mục Giáo trình / lớp học bản React (web/src/classes/logic.js)
+node tests/admin.test.mjs           # trang soạn giáo trình bản React (web/src/admin/logic.js)
 node tests/listening-key.test.js    # đề nghe TOPIK II: 50 câu, 1 đáp án đúng, khớp bảng đáp án (tests/listening-keys.json)
 node tests/ko-deconj.test.js        # tra từ: tách đuôi/cấu trúc (assets/js/ko-deconj.js, dùng bởi hover-lookup.js & vocab-click-lookup.js)
 cd tests/rules && npm install && npm test   # Firestore rules (emulator, needs Java 11+)

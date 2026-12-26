@@ -20,7 +20,7 @@
 (function () {
     'use strict';
 
-    const TEACHER_EMAIL = 'vuihoctienghan27@gmail.com'; // khớp shared-vocab.js (giáo viên sở hữu lớp)
+    const TEACHER_EMAIL = 'vuihoctienghan27@gmail.com'; // khớp web/src/classes/data.js (giáo viên sở hữu lớp)
     const WORD_FIELDS = ['word', 'meaning', 'ex_kr', 'ex_vn', 'definition'];
     const GRAMMAR_FIELDS = ['title', 'contentHtml'];
 

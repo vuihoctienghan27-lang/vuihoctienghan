@@ -1,6 +1,6 @@
 /* ==========================================================================
    WEB-TELEX.JS — Bộ gõ Telex tích hợp + chống xung đột EVKey/UniKey với tiếng Hàn
-   Tách ra từ shared-vocab.js để dùng chung (vocab.html, Sổ tay nháp ở trang giáo trình).
+   Dùng chung (vocab.html, Sổ tay nháp ở trang giáo trình).
    - window.toggleWebTelex(), window.updateAllTelexUI(): bật/tắt + cập nhật nút .gfm-telex-toggle-btn
    - window.WEB_TELEX_SCOPE (tùy chọn): CSS selector — chỉ gõ Telex trong vùng này.
      Không đặt (vocab.html) = áp dụng mọi ô nhập như trước.

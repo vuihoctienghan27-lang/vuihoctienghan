@@ -1,11 +1,11 @@
 /* ==========================================================================
-   BÀI TRONG LỚP → GIÁO TRÌNH GỐC — vocab.html (mục Giáo trình)
+   BÀI TRONG LỚP → GIÁO TRÌNH GỐC — class-lesson.html
    --------------------------------------------------------------------------
    Bài học của lớp giữ nguyên 3 tab (Từ vựng / Ngữ pháp / Bài tập). Bài nào được gán từ
    Kho giáo trình (shared_folders/{id}.curLinks[curId].lessons[lid].name = tên bài trong lớp)
    có thêm nút "📚 Học theo giáo trình" → lesson/lesson.html?c=…&l=…&from=<lớp>&fl=<bài>.
    Trang giáo trình có nút "← Về bài học trong lớp" quay lại đúng bài này
-   (classes.html?f=<lớp>&lesson=<bài> — xem openFromUrl bên dưới).
+   (classes.html?f=<lớp>&lesson=<bài>, trang React).
    Học viên chỉ đọc được giáo trình gán cho lớp mình (curriculum-access.js + firestore.rules).
    ========================================================================== */
 (function () {
@@ -65,7 +65,7 @@
         }
     }
 
-    // classes.html?f=<folderId>&lesson=<tên bài> → mở thẳng lớp + bài (nút "Về bài học trong lớp")
+    // class-lesson.html?f=<folderId>&lesson=<tên bài>[&tab=grammar] → mở thẳng lớp + bài (nút "Thêm / sửa ngữ pháp" ở classes.html)
     function openFromUrl() {
         let q;
         try { q = new URLSearchParams(location.search); } catch (e) { return; }
@@ -89,6 +89,7 @@
             const open = () => {
                 window.openSharedFolder(fid);
                 if (lesson && typeof window.openSharedLesson === 'function') window.openSharedLesson(fid, lesson);
+                if (q.get('tab') === 'grammar') window.switchLessonSubTab('grammar');
             };
             open();
             let checks = 0;
@@ -97,8 +98,6 @@
                 if (!shown()) open();
                 if (checks >= 6) clearInterval(guard);
             }, 1000);
-            // bỏ tham số khỏi thanh địa chỉ để F5 không mở lại
-            try { history.replaceState(null, '', 'classes.html'); } catch (e) { }
         }, 250);
     }
 

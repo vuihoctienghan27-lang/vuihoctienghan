@@ -20,11 +20,10 @@
  *   > giải thích (tùy chọn)
  * Dòng bắt đầu bằng "//" là ghi chú; dòng mẫu còn "<…>" chưa điền bị bỏ qua; bài nghe chưa điền gì cũng bị bỏ qua.
  *
- * Bộ đọc lời thoại / câu hỏi lấy trực tiếp từ public/assets/js/curriculum-admin.js nên luôn
+ * Bộ đọc lời thoại / câu hỏi lấy trực tiếp từ web/src/admin/logic.js nên luôn
  * khớp với trang soạn giáo trình.
  */
 const fs = require('fs');
-const path = require('path');
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -33,18 +32,7 @@ const tag = opt('--tag') || 'x';
 const [txt, curJson, out] = args;
 if (!txt || !curJson || !out) { console.error('Cách dùng: node build.js <bai-nghe.txt> <giao-trinh.json> <ra.json> [--tag 1a] [--merge cu.json]'); process.exit(1); }
 
-const src = fs.readFileSync(path.join(__dirname, '../../public/assets/js/curriculum-admin.js'), 'utf8');
-const grab = (name) => {
-    const i = src.indexOf('function ' + name + '(');
-    let d = 0;
-    for (let k = src.indexOf('{', i); k < src.length; k++) {
-        if (src[k] === '{') d++;
-        else if (src[k] === '}' && --d === 0) return src.slice(i, k + 1);
-    }
-    throw new Error('Không tìm thấy ' + name);
-};
-const parseScript = eval('(' + grab('parseScript') + ')');
-const parseQuestions = eval('(' + grab('parseQuestions') + ')');
+const { parseScript, parseQuestions } = require('../../web/src/admin/logic.js'); // module ES: cần Node 22.12 trở lên
 
 const cur = JSON.parse(fs.readFileSync(curJson, 'utf8'));
 const titleOf = {};

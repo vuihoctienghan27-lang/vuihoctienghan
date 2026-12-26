@@ -36,7 +36,7 @@ export default function WordGrid({ words, onReorder, onEdit, onMove, onDelete })
             {onDelete && (
               <div className="v-actions">
                 <Menu className="btn-icon-flat v-more" label={`Tùy chọn cho ${w.word}`}
-                  items={[{ label: 'Sửa nghĩa', onSelect: () => onEdit(w) }, { label: 'Chuyển Bài học', onSelect: () => onMove(w) }]}><DotsIcon /></Menu>
+                  items={[{ label: 'Sửa nghĩa', onSelect: () => onEdit(w) }, ...(onMove ? [{ label: 'Chuyển Bài học', onSelect: () => onMove(w) }] : [])]}><DotsIcon /></Menu>
                 <button className="btn-icon-flat" aria-label={`Xóa ${w.word}`} onClick={() => onDelete(w)}><TrashIcon /></button>
               </div>
             )}

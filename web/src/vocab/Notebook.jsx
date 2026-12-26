@@ -11,16 +11,29 @@ import {
   cleanName, DAILY, dailyLessons, dailyWords, entriesOf, folderOf, freeId, HOME, isDaily, lessonName, lessons,
   MARKER, markerId, moveFolder, moveLesson, realWords, removeWhere, reorder, wordId,
 } from './logic.js';
+import DueStrip from '../classes/DueStrip.jsx';
+import { KeyButton, NotesButton } from '../classes/Floating.jsx';
+import { JoinDialog } from '../classes/dialogs.jsx';
+import { openNotes } from '../classes/links.js';
+import { upcoming } from '../classes/logic.js';
+import { isTeacher, useDeadlines, useFolders, useUser } from '../classes/useClasses.js';
 import { addLists, commit, removeLists, syncDaily, useNotebook } from './useNotebook.js';
 
 const startTab = new URLSearchParams(window.location.search).get('tab') === 'folders' ? 'folders' : 'all';
 const atHome = (tab) => ({ tab, folder: null, lesson: null });
+
+const openClass = (id) => { window.location.href = `classes.html?f=${encodeURIComponent(id)}`; };
 
 export default function Notebook() {
   const { uid, docs, words, lists, folders } = useNotebook();
   const [view, setView] = useState(atHome(startTab)); // folder/lesson: đang mở thư mục nào, bài nào
   const [filter, setFilter] = useState(null);
   const [dialog, setDialog] = useState(null);
+  const user = useUser();
+  const teacher = isTeacher(user);
+  const classes = useFolders(user); // các lớp học 1:1, null = đang tải
+  const deadlines = useDeadlines(classes, user);
+  useEffect(() => { if (teacher) window.LessonAnnotate?.mount({ fab: false }); }, [teacher]); // thanh vẽ chú thích trong Sổ tay nháp
 
   const all = useMemo(() => realWords(words || []), [words]);
   const days = useMemo(() => dailyLessons(window.getDailyVocab), []);
@@ -36,20 +49,19 @@ export default function Notebook() {
   const openFolder = (folder) => go({ tab: 'folders', folder, lesson: null });
   const back = () => go(view.lesson && view.folder ? { ...view, lesson: null } : atHome(view.tab));
 
-  // vocab-game.js, srs.js và shared-vocab.js đọc trạng thái màn hình qua các biến toàn cục này
+  // vocab-game.js và srs.js đọc trạng thái màn hình qua các biến toàn cục này
   useLayoutEffect(() => {
     window.currentStudyList = scope;
     window.activeStatusFilter = filter;
     window.currentListView = view.lesson;
     window.currentFolderName = view.folder;
-    window.updateFloatingKeyVisibility?.();
     window.SRS?.renderStudyHub();
   }, [scope, filter, view]);
   useEffect(() => {
     // curriculum-personal.js mở thư mục vừa thêm; phần lớp học nằm ở trang riêng
     window.switchVocabTab = (tab) => go(atHome(tab));
     window.openFolder = openFolder;
-    window.openSharedFolder = (id) => { window.location.href = `classes.html?f=${encodeURIComponent(id)}`; };
+    window.openSharedFolder = openClass;
   });
 
   const run = async (work, done) => {
@@ -152,6 +164,7 @@ export default function Notebook() {
   return (
     <>
       <div className="wrapper">
+        {!teacher && !view.folder && !view.lesson && <DueStrip items={upcoming(classes || [], deadlines, Date.now())} />}
         <StudyHub words={scope} filter={filter} onFilter={setFilter} />
         <div className="tabs-2x2">
           <button className={`tab-btn-flat${view.tab === 'all' ? ' active' : ''}`} onClick={() => go(atHome('all'))}>📖 Bài học</button>
@@ -167,7 +180,7 @@ export default function Notebook() {
             </h3>
             <div className="vb-bar">
               <button className="btn-edit" onClick={back}>← Quay Lại</button>
-              <button className="btn-edit vb-notes" title="Mở Sổ tay nháp bài học" onClick={() => window.openLessonNotesModal?.()}>📖 Sổ tay nháp</button>
+              <button className="btn-edit vb-notes" title="Mở Sổ tay nháp bài học" onClick={() => openNotes(classes?.[0])}>📖 Sổ tay nháp</button>
               {view.lesson
                 ? !daily && <button className="btn-edit vb-end" onClick={() => setDialog({ type: 'bulk' })}>+ Danh sách</button>
                 : view.folder !== DAILY && <button className="btn-create-list vb-end" onClick={() => setDialog({ type: 'newLesson', folder: view.folder })}>+ Tạo Bài học</button>}
@@ -199,7 +212,7 @@ export default function Notebook() {
                 <button className="btn-create-list" onClick={createFolder}>+ Tạo Thư mục</button>
               </div>
             </div>
-            <ClassesBanner />
+            {(teacher || classes?.length > 0) && <ClassesBanner teacher={teacher} count={classes?.length || 0} />}
             <div className="list-grid">
               {folders.map((f) => {
                 const inside = all.filter((w) => folderOf(w.listName) === f);
@@ -219,6 +232,9 @@ export default function Notebook() {
         )}
       </div>
       <StudyFab />
+      {!view.folder && !view.lesson && user && <KeyButton onClick={() => setDialog({ type: 'join' })} />}
+      <NotesButton folder={classes?.[0]} low={Boolean(view.folder || view.lesson)} />
+      {dialog?.type === 'join' && <JoinDialog user={user} onClose={close} onJoined={(found) => openClass(found.id)} />}
       {dialog?.type === 'newLesson' && <NewLessonDialog folder={dialog.folder} folders={folders.filter((f) => f !== DAILY)} onCreate={createLesson} onClose={close} />}
       {dialog?.type === 'bulk' && <BulkDialog onImport={importWords} onClose={close} />}
       {dialog?.type === 'moveLesson' && (
@@ -255,8 +271,11 @@ function Card({ icon, title, sub, menu, onOpen, children }) {
   );
 }
 
-// shared-vocab.js tự chèn dòng "Lớp học đã chuyển sang mục Giáo trình" vào trước #listsGrid
-function ClassesBanner() {
-  useEffect(() => { window.renderSharedFoldersGrid?.(); }, []);
-  return <div><div id="listsGrid" hidden /></div>;
+function ClassesBanner({ teacher, count }) {
+  return (
+    <div className="cls-moved">
+      <span className="t">🎓 {teacher ? 'Thư mục giảng dạy' : 'Lớp học của bạn'} ({count}) đã chuyển sang mục <b>Giáo trình</b>.</span>
+      <a className="btn-create-list" href="classes.html">Mở Giáo trình →</a>
+    </div>
+  );
 }

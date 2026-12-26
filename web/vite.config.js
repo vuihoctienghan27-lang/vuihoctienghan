@@ -14,6 +14,8 @@ const pages = {
   duel: at('./src/duel/main.jsx'),
   curriculum: at('./src/lesson/curriculum-main.jsx'),
   lesson: at('./src/lesson/main.jsx'),
+  classes: at('./src/classes/main.jsx'),
+  'curriculum-admin': at('./src/admin/main.jsx'),
 };
 
 export default defineConfig({

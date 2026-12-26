@@ -1,0 +1,1 @@
+import{a}from"./chunk-jsx-runtime.js";var t=a(),n=()=>window.db,r=()=>window.firebase.firestore.FieldValue,i=a=>n().collection(`users`).doc(a);function e(){let[a,n]=t.useState(void 0);return t.useEffect(()=>window.auth.onAuthStateChanged(a=>n(a?a.uid:null)),[]),a}export{i,r as n,e as r,n as t};

@@ -1,12 +1,12 @@
 import { createPortal } from 'react-dom';
 import { useKeydown } from '../shared/useKeydown.js';
 
-export function Dialog({ title, width = 440, onClose, children }) {
+export function Dialog({ title, badge, width = 440, className = '', onClose, children }) {
   useKeydown((e) => { if (e.key === 'Escape') onClose(); });
   return createPortal(
     <div className="modal-overlay vb-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-box vb-dialog" style={{ maxWidth: width }} role="dialog" aria-modal="true" aria-label={title}>
-        <div className="modal-header"><h3 className="modal-title">{title}</h3><button className="close-btn" aria-label="Đóng" onClick={onClose}>×</button></div>
+      <div className={`modal-box vb-dialog ${className}`} style={{ maxWidth: width }} role="dialog" aria-modal="true" aria-label={title}>
+        <div className="modal-header"><h3 className="modal-title">{badge && <span className="grammar-index-badge">{badge}</span>}{title}</h3><button className="close-btn" aria-label="Đóng" onClick={onClose}>×</button></div>
         {children}
       </div>
     </div>,

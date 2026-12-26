@@ -172,9 +172,6 @@
     function renderStudyHub() {
         const box = document.getElementById('studyHubCard');
         if (!box) return;
-        // Dải "Bài tập cần làm" (shared-vocab.js) cũng chỉ hiện ở màn hình chính
-        const strip = document.getElementById('deadlineStrip');
-        if (strip) strip.style.display = (isInDetailView() || !strip.innerHTML.trim()) ? 'none' : 'block';
         // Đang mở một bài học / thư mục chung → ẩn để không rối mắt
         if (isInDetailView()) { box.style.display = 'none'; return; }
         const words = getAllWords();

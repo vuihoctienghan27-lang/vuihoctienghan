@@ -1,5 +1,5 @@
 // Quy tắc của Sổ câu sai, không đụng tới giao diện → test được bằng Node.
-// Dữ liệu do exam.js và shared-vocab.js ghi vào users/{uid}/mistakes.
+// Dữ liệu do exam.js và classes/quizAttempt.js ghi vào users/{uid}/mistakes.
 
 const SOURCES = {
   reading: { label: 'Đọc', icon: 'book', tone: 'blue' },
