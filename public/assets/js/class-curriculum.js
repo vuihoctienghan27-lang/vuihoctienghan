@@ -5,7 +5,7 @@
    Kho giáo trình (shared_folders/{id}.curLinks[curId].lessons[lid].name = tên bài trong lớp)
    có thêm nút "📚 Học theo giáo trình" → lesson/lesson.html?c=…&l=…&from=<lớp>&fl=<bài>.
    Trang giáo trình có nút "← Về bài học trong lớp" quay lại đúng bài này
-   (vocab.html?view=classes&f=<lớp>&lesson=<bài> — xem openFromUrl bên dưới).
+   (classes.html?f=<lớp>&lesson=<bài> — xem openFromUrl bên dưới).
    Học viên chỉ đọc được giáo trình gán cho lớp mình (curriculum-access.js + firestore.rules).
    ========================================================================== */
 (function () {
@@ -65,7 +65,7 @@
         }
     }
 
-    // vocab.html?view=classes&f=<folderId>&lesson=<tên bài> → mở thẳng lớp + bài (nút "Về bài học trong lớp")
+    // classes.html?f=<folderId>&lesson=<tên bài> → mở thẳng lớp + bài (nút "Về bài học trong lớp")
     function openFromUrl() {
         let q;
         try { q = new URLSearchParams(location.search); } catch (e) { return; }
@@ -98,7 +98,7 @@
                 if (checks >= 6) clearInterval(guard);
             }, 1000);
             // bỏ tham số khỏi thanh địa chỉ để F5 không mở lại
-            try { history.replaceState(null, '', 'vocab.html?view=classes'); } catch (e) { }
+            try { history.replaceState(null, '', 'classes.html'); } catch (e) { }
         }, 250);
     }
 

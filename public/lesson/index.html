@@ -2,19 +2,21 @@
 <html lang="vi">
 <head>
     <script>
-        // Mục "Giáo trình" của học viên giờ là thư mục lớp học (vocab.html?view=classes).
+        // Mục "Giáo trình" của học viên giờ là thư mục lớp học (classes.html).
         // Trang này chỉ còn dùng để xem một giáo trình (?c=…) khi giáo viên bấm "👁 Xem".
-        if (!/[?&]c=/.test(location.search)) location.replace('../vocab.html?view=classes');
+        if (!/[?&]c=/.test(location.search)) location.replace('../classes.html');
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Học theo giáo trình - Vui Học Tiếng Hàn</title>
     <meta name="description" content="Học tiếng Hàn theo từng bài của giáo trình: từ vựng, ngữ pháp và hội thoại.">
+    <!-- Trang React: mã nguồn ở web/src/lesson/, xem web/README.md -->
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/curriculum-page.css">
     <link rel="stylesheet" href="../assets/css/curriculum-learn.css">
+    <link rel="stylesheet" href="/assets/react/lesson.css">
     <script src="../assets/js/theme-picker.js"></script>
     <script src="../assets/js/navbar.js"></script>
 </head>
@@ -31,9 +33,7 @@
         </div>
     </div>
 
-    <main class="cl-wrap" id="clRoot" data-page="index">
-        <div class="cl-panel cl-empty"><div class="big">📚</div>Đang tải giáo trình…</div>
-    </main>
+    <div id="root"></div>
 
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
@@ -47,6 +47,6 @@
     <script src="../assets/js/grammar-conjugator.js"></script>
     <script src="../assets/js/grammar-conjugator-rules.js"></script>
     <script src="../assets/js/grammar-conjugator-ui.js"></script>
-    <script src="../assets/js/curriculum-learn.js"></script>
+    <script type="module" src="/assets/react/curriculum.js"></script>
 </body>
 </html>

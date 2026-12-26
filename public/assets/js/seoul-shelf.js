@@ -1,4 +1,4 @@
-/* Kệ sách 서울대 한국어 1A … 6B ở mục Giáo trình (vocab.html?view=classes).
+/* Kệ sách 서울대 한국어 1A … 6B ở mục Giáo trình (classes.html).
    - Giáo viên (admin): thấy toàn bộ 12 cuốn 1A–6B và mọi bài đã nhập lên Kho giáo trình.
    - Học viên: chỉ thấy các cuốn đã được GÁN cho lớp mình (CurriculumAccess.listCurricula), bấm vào để xem sách và mở thẳng bài được giao.
    Dữ liệu sách: seoul-books.js (window.SEOUL_BOOKS). Giáo trình trên hệ thống ghép theo tên "서울대 한국어 1A" + số bài.

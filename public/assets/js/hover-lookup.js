@@ -5,7 +5,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
 
     // Disable on these pages
     var _hp = window.location.pathname.split('/').pop() || 'index.html';
-    if (['index.html', 'vocab.html', 'mypage.html'].indexOf(_hp) !== -1) return;
+    if (['index.html', 'vocab.html', 'classes.html', 'mypage.html'].indexOf(_hp) !== -1) return;
 
     var rootPath = '';
     (function() {

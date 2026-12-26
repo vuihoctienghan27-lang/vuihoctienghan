@@ -1,0 +1,1 @@
+function e(e){let t=String(e??``);return/[<&]/.test(t)?new DOMParser().parseFromString(t,`text/html`).body.textContent:t}export{e as t};

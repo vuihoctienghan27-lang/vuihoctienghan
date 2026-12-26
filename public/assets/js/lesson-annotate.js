@@ -1,6 +1,6 @@
 /* ==========================================================================
    LESSON-ANNOTATE.JS — Vẽ / chú thích đè lên trang bài học (kiểu thanh Annotate của Zoom)
-   - Chỉ giáo viên (admin) dùng: curriculum-learn.js gọi LessonAnnotate.mount() khi là admin.
+   - Chỉ giáo viên (admin) dùng: web/src/lesson/Lesson.jsx gọi LessonAnnotate.mount() khi là admin.
    - Không lưu: nét vẽ chỉ tồn tại tới khi tải lại trang. Mỗi tab (Từ vựng, Ngữ pháp…) một lớp riêng.
    - Nét vẽ gắn theo vị trí trên trang (cuộn trang thì nét vẽ cuộn theo nội dung).
    - Công cụ: Chuột, Bút, Bút dạ quang (giữ chuột ở cuối nét ~0,5 giây → nắn thẳng), Bút kim tuyến

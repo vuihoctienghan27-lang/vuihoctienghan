@@ -1,6 +1,6 @@
 # AGENTS.md — vuihoctienghan
 
-TOPIK exam prep platform (Vietnamese). Pure static HTML/CSS/JS, no framework, no build step, no package.json.
+TOPIK exam prep platform (Vietnamese). Static HTML/CSS/JS, no framework, no build step — except pages being migrated one by one to React in `web/` (Vite; built output is committed in `public/assets/react/`, never edit it by hand). Read `web/README.md` before touching those pages.
 
 ## Tech & hosting
 
@@ -20,8 +20,9 @@ public/
   forum.html                # Forum / community
   leaderboard.html          # Leaderboard / xếp hạng
   mypage.html               # User profile / My Page
-  vocab.html                # Vocabulary management
-  duel.html                 # Thi đấu 1-1 (trắc nghiệm, Ninja phi tiêu, kéo co, đấu bot)
+  vocab.html                # Sổ từ vựng cá nhân (React, web/src/vocab)
+  classes.html              # Mục Giáo trình: lớp học 1:1 (shared-vocab.js); link cũ vocab.html?view=classes tự chuyển về đây
+  duel.html                 # Thi đấu 1-1 (React, web/src/duel): kéo co trắc nghiệm, Ninja phi tiêu, đấu bot
   assets/js/                # ~85 vanilla JS modules, no bundler
   assets/css/               # 13 CSS files
   grammar/                  # Grammar home + socap/trungcap/caocap pages, admin.html
@@ -32,7 +33,7 @@ public/
   reading/topik_ii/         # TOPIK II reading
   writing/topik_ii/         # TOPIK II writing (topik*, type51–54, wongoji53.html = 원고지 câu 53)
   lesson/, video/, games/   # Bài giảng, học qua video, minigame từ vựng
-  lesson/index.html, lesson.html, admin.html  # Kho giáo trình: học theo giáo trình + trang soạn (curriculum-*.js); /curriculum/* chuyển hướng về đây
+  lesson/index.html, lesson.html, admin.html  # Kho giáo trình: index + lesson là React (web/src/lesson), admin.html là trang soạn (curriculum-admin.js); /curriculum/* chuyển hướng về đây
   grammar/audio/            # MP3 máy chia ngữ pháp (tools/grammar-tts/gen.py) + index.json
   lesson/audio/             # MP3 đọc sẵn (tools/curriculum-tts/gen.py) + bảng tra index.json
   home/                     # Copied index.html for sub-skill home pages
@@ -61,11 +62,11 @@ public/
 | **Writing** | `grading-engine.js` | Chấm câu 51/52 theo cấu hình (exact = 5, khớp ý = 4, stems+grammar = 3, stems = 2, grammar = 1) |
 | **Writing** | `wongoji.js` | Xếp chữ 원고지, kiểm tra nhanh + bản sửa 1 chạm, ước lượng điểm câu 53 theo thang NIIED |
 | **Writing** | `gemini-grader.js` | `callWritingAI()` — gọi AI chấm bài (khoá đọc từ Firestore `app_config` cho tới khi bật Blaze) |
-| **Grammar** | `grammar-conjugator.js` + `-rules.js` + `-ui.js` | Bảng quy tắc + Máy chia ngữ pháp ở 3 nơi (mục "Quy tắc chia"): cửa sổ chi tiết `grammar/home.html`, tab Ngữ pháp giáo trình (`curriculum-learn.js`, theo `libId`), ngữ pháp lớp ở `vocab.html` (`shared-vocab.js`, ghép theo tên bằng `keyFor`). Engine chia dùng chung, bảng cấu hình theo id ngữ pháp trong `grammar-library.js` (thêm ngữ pháp = thêm 1 dòng), nút "Từng bước"; MP3 giọng SunHi ở `grammar/audio/` (tạo bằng `tools/grammar-tts/gen.py`) |
+| **Grammar** | `grammar-conjugator.js` + `-rules.js` + `-ui.js` | Bảng quy tắc + Máy chia ngữ pháp ở 3 nơi (mục "Quy tắc chia"): cửa sổ chi tiết `grammar/home.html`, tab Ngữ pháp giáo trình (`web/src/lesson/Grammar.jsx`, theo `libId`), ngữ pháp lớp ở `classes.html` (`shared-vocab.js`, ghép theo tên bằng `keyFor`). Engine chia dùng chung, bảng cấu hình theo id ngữ pháp trong `grammar-library.js` (thêm ngữ pháp = thêm 1 dòng), nút "Từng bước"; MP3 giọng SunHi ở `grammar/audio/` (tạo bằng `tools/grammar-tts/gen.py`) |
 | **Duel** | `duel-ninja.js` / `ninja-match.js` | Trò Ninja phi tiêu (claims/{i} chỉ tạo 1 lần) và so khớp đáp án |
 | **Classes** | `shared-vocab.js` | Thư mục lớp học 1:1 (Key Code qua `folder_keys`, bài tập, bài nộp) |
 | **Leaderboard** | `leaderboard.js` | Leaderboard V2 display with confetti animation |
-| **Vocab** | `mypage-vocab.js` | Vocab folder management (add/remove words) |
+| **Vocab** | `mypage-vocab.js` | Sổ từ bản cũ, chỉ còn `classes.html` nạp; sổ từ cá nhân nay ở `web/src/vocab/` |
 | **Vocab** | `vocab-autowrap.js` | Auto-wrapping vocab highlighting in text |
 | **Vocab** | `vocab-dictionary.js` | Dictionary data array (Korean vocabulary) |
 | **Vocab** | `home-progress.js` | User exam progress for home pages (reading/listening/writing) |
@@ -96,6 +97,13 @@ node tests/wongoji.test.js          # 원고지 layout / quick check / câu 53 a
 node tests/ninja-match.test.js      # Ninja answer matching
 node tests/grading-engine.test.js   # câu 51/52 grading
 node tests/grammar-conjugator.test.js  # máy chia ngữ pháp (bất quy tắc ㅂ/ㄷ/ㅅ/르/ㅎ/ㄹ/ㅡ)
+node tests/leaderboard.test.mjs     # bảng xếp hạng bản React (web/src/leaderboard/logic.js)
+node tests/mistakes.test.mjs        # sổ câu sai bản React (web/src/mistakes/logic.js)
+node tests/dict.test.mjs            # tra từ điển bản React, chạy trên từ điển thật (web/src/dict/logic.js)
+node tests/mypage.test.mjs          # trang cá nhân bản React (web/src/mypage/logic.js)
+node tests/vocab.test.mjs           # sổ từ vựng bản React (web/src/vocab/logic.js)
+node tests/duel.test.mjs            # thi đấu 1-1 bản React (web/src/duel/logic.js)
+node tests/lesson.test.mjs          # trang giáo trình + bài học bản React (web/src/lesson/logic.js)
 node tests/listening-key.test.js    # đề nghe TOPIK II: 50 câu, 1 đáp án đúng, khớp bảng đáp án (tests/listening-keys.json)
 node tests/ko-deconj.test.js        # tra từ: tách đuôi/cấu trúc (assets/js/ko-deconj.js, dùng bởi hover-lookup.js & vocab-click-lookup.js)
 cd tests/rules && npm install && npm test   # Firestore rules (emulator, needs Java 11+)

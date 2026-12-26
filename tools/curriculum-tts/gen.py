@@ -9,7 +9,7 @@ Cách dùng (cần: pip install edge-tts):
 - MP3 lưu ở public/lesson/audio/<băm>.mp3 (tên băm theo giọng + câu,
   nên chạy lại chỉ tạo file còn thiếu). Bảng tra public/lesson/audio/index.json:
       { "w": { "<từ>": "<file>" }, "d": { "<nhân vật>|<câu>": "<file>" } }
-  Trang học (curriculum-learn.js) tra bảng này trước, không có thì đọc bằng giọng trình duyệt.
+  Trang học (web/src/lesson/player.js) tra bảng này trước, không có thì đọc bằng giọng trình duyệt.
 """
 import asyncio, hashlib, json, os, re, sys
 

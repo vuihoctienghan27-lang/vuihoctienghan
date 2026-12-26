@@ -1,0 +1,1 @@
+import{c as e}from"./chunk-jsx-runtime.js";var t=e();function n(e){let n=t.useEffectEvent(e);t.useEffect(()=>{let e=e=>n(e);return document.addEventListener(`keydown`,e),()=>document.removeEventListener(`keydown`,e)},[])}export{n as t};

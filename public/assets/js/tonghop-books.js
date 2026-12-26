@@ -1,5 +1,5 @@
 /* Bộ giáo trình Tiếng Hàn tổng hợp dành cho người Việt Nam (베트남인을 위한 종합 한국어) — 6 cuốn (Quyển 1 … Quyển 6).
-   Dùng cho kệ sách ở mục Giáo trình (vocab.html?view=classes, chỉ admin/giáo viên thấy).
+   Dùng cho kệ sách ở mục Giáo trình (classes.html, chỉ admin/giáo viên thấy).
    Mỗi bài: no, kr (tên bài tiếng Hàn), vi (dịch tên bài), topic (chủ đề), points (ngữ pháp trọng tâm).
    Bài trên hệ thống (nếu đã nhập lên Kho giáo trình) được ghép theo tên giáo trình chứa "tổng hợp <số>" hoặc "종합한국어 <số>" + số bài. */
 (function () {

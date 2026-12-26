@@ -1,4 +1,4 @@
-/* Kệ sách Giáo trình Tiếng Hàn tổng hợp (Quyển 1 … 6) ở mục Giáo trình (vocab.html?view=classes).
+/* Kệ sách Giáo trình Tiếng Hàn tổng hợp (Quyển 1 … 6) ở mục Giáo trình (classes.html).
    - Giáo viên (admin): thấy toàn bộ 6 quyển và mọi bài đã nhập lên Kho giáo trình.
    - Học viên: chỉ thấy các quyển đã được GÁN cho lớp mình (CurriculumAccess.listCurricula), bấm vào để xem sách và mở thẳng bài được giao.
    Dữ liệu sách: tonghop-books.js (window.TONGHOP_BOOKS).

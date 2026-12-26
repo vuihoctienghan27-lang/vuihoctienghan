@@ -9,10 +9,10 @@
 (function () {
     const TEACHER_EMAIL = 'vuihoctienghan27@gmail.com';
 
-    // Helper: kiểm tra có phải trang vocab.html hay không
+    // Helper: Sổ từ vựng (vocab.html) hoặc Giáo trình (classes.html)
     function isVocabPage() {
         const p = window.location.pathname.toLowerCase();
-        return p.includes('vocab.html') || p.endsWith('/vocab') || p.endsWith('/vocab/');
+        return p.includes('vocab.html') || p.includes('classes.html') || p.endsWith('/vocab') || p.endsWith('/vocab/');
     }
 
     // State
@@ -450,7 +450,7 @@
                     const m = document.getElementById('adminBtnManage');
                     const t = document.getElementById('adminBtnTest');
                     if (c) c.onclick = () => { Swal.close(); window.createTeacherSharedFolder(); };
-                    if (m) m.onclick = () => { Swal.close(); window.location.href = 'vocab.html?view=classes'; };
+                    if (m) m.onclick = () => { Swal.close(); window.location.href = 'classes.html'; };
                     if (t) t.onclick = () => { Swal.close(); showStudentInputPrompt(user); };
                 }
             });
@@ -569,12 +569,12 @@
                     confirmButtonText: 'Vào học ngay',
                     confirmButtonColor: '#2563eb'
                 }).then(() => {
-                    if (window.location.pathname.includes('vocab.html') && window.VOCAB_VIEW === 'classes') {
+                    if (window.VOCAB_VIEW === 'classes') {
                         if (typeof window.openSharedFolder === 'function') {
                             window.openSharedFolder(folderId);
                         }
                     } else {
-                        window.location.href = 'vocab.html?view=classes';
+                        window.location.href = 'classes.html';
                     }
                 });
                 return;
@@ -603,7 +603,7 @@
                 confirmButtonText: 'Vào học ngay 📖',
                 confirmButtonColor: '#10b981'
             }).then(() => {
-                if (window.location.pathname.includes('vocab.html') && window.VOCAB_VIEW === 'classes') {
+                if (window.VOCAB_VIEW === 'classes') {
                     if (typeof window.switchVocabTab === 'function') {
                         window.switchVocabTab('folders');
                     }
@@ -613,7 +613,7 @@
                         window.location.reload();
                     }
                 } else {
-                    window.location.href = 'vocab.html?view=classes';
+                    window.location.href = 'classes.html';
                 }
             });
 
@@ -6827,7 +6827,7 @@ Lưu ý: "answer" của mc là số thứ tự đáp án đúng (bắt đầu t�
             source: 'quiz', skill: 'quiz', type: type,
             refId: 'quiz/' + folderId + '/' + exId,
             refName: ('Bài tập lớp: ' + (window.currentSharedLesson || '')).slice(0, 300),
-            url: 'vocab.html',
+            url: 'classes.html',
             qNum: String(idx + 1),
             sharedHtml: '',
             questionHtml: escapeHtml((stemEl ? stemEl.textContent : '').replace(/^Câu\s*\d+\s*:\s*/, '')).slice(0, 8000),
@@ -7281,7 +7281,7 @@ Lưu ý: "answer" của mc là số thứ tự đáp án đúng (bắt đầu t�
             const me = firebase.auth().currentUser;
             const ms = dueMs(ex);
             const lesson = String(window.currentSharedLesson || '').slice(0, 120);
-            const link = 'vocab.html?sf=' + encodeURIComponent(folderId) + '&sl=' + encodeURIComponent(window.currentSharedLesson || '');
+            const link = 'classes.html?sf=' + encodeURIComponent(folderId) + '&sl=' + encodeURIComponent(window.currentSharedLesson || '');
             const batch = db.batch();
             targets.forEach(t => {
                 batch.set(db.collection('notifications').doc(), {
@@ -7369,13 +7369,13 @@ Lưu ý: "answer" của mc là số thứ tự đáp án đúng (bắt đầu t�
         box.style.display = 'block';
         box.innerHTML = `<div class="dl-strip-title">📌 Bài tập cần làm (${items.length})</div>` + items.slice(0, 5).map(x => {
             const st = dueStatus(x.d.due, false);
-            return `<a class="dl-strip-item dl-${st.cls}" href="vocab.html?sf=${encodeURIComponent(x.f.id)}&sl=${encodeURIComponent(x.lesson)}">
+            return `<a class="dl-strip-item dl-${st.cls}" href="classes.html?sf=${encodeURIComponent(x.f.id)}&sl=${encodeURIComponent(x.lesson)}">
                 <span><b>${escapeHtml(x.lesson)}</b> <span style="color:#64748b;">· ${escapeHtml(x.f.name || 'Lớp học')}</span></span>
                 <span class="dl-strip-due">${st.text} · ${fmtDue(x.d.due)}</span></a>`;
         }).join('');
     }
 
-    // Link từ thông báo: vocab.html?sf=<folderId>&sl=<lessonName> → mở thẳng bài tập
+    // Link từ thông báo: classes.html?sf=<folderId>&sl=<lessonName> → mở thẳng bài tập
     function handleDeadlineDeepLink() {
         let qp;
         try { qp = new URLSearchParams(location.search); } catch (e) { return; }
@@ -10116,7 +10116,7 @@ Hãy biên soạn bài giảng chi tiết và bài tập kiểm tra cho danh sá
         const oldMoved = document.getElementById('_sharedMovedBanner');
         if (oldMoved) oldMoved.remove();
 
-        // Thư mục lớp đã chuyển sang mục "Giáo trình" (vocab.html?view=classes).
+        // Thư mục lớp đã chuyển sang mục "Giáo trình" (classes.html).
         // Sổ từ vựng (mặc định) chỉ còn sổ cá nhân + 1 dòng lối tắt.
         const classesView = window.VOCAB_VIEW === 'classes';
         if (!classesView) {
@@ -10127,7 +10127,7 @@ Hãy biên soạn bài giảng chi tiết và bài tập kiểm tra cho danh sá
                 moved.style.gridColumn = '1 / -1';
                 const n = isTeacher() ? _teacherFolders.length : _studentFolders.length;
                 moved.innerHTML = `<span class="t">🎓 ${isTeacher() ? 'Thư mục giảng dạy' : 'Lớp học của bạn'} (${n}) đã chuyển sang mục <b>Giáo trình</b>.</span>
-                    <a class="btn-create-list" href="vocab.html?view=classes" style="background:#4f46e5;border:none;padding:8px 16px;font-size:0.85em;">Mở Giáo trình →</a>`;
+                    <a class="btn-create-list" href="classes.html" style="background:#4f46e5;border:none;padding:8px 16px;font-size:0.85em;">Mở Giáo trình →</a>`;
                 container.parentNode.insertBefore(moved, container);
             }
             return;
