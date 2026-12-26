@@ -4,6 +4,12 @@
  * trích xuất từ + tất cả nghĩa Việt + định nghĩa + POS + ví dụ,
  * xuất ra public/assets/js/vocab-dictionary-full.js
  *
+ * Mỗi từ là MỘT mục { w, m, d?, x?, k?, t?, l?, s?, h? }:
+ *   m = mọi nghĩa nối bằng "; " · s = danh sách nghĩa [{m,d,x}] khi có từ 2 nghĩa · t = loại từ · k = định nghĩa tiếng Hàn
+ *   l = cấp độ (1 sơ cấp, 2 trung cấp, 3 cao cấp; không có = chưa phân cấp)
+ *   h = chỉ có ở từ đồng âm (배: bụng / thuyền / quả lê): [{ n, t, k, l }], n = số nghĩa liên tiếp trong s thuộc từ đó.
+ *       Từ dễ xếp trước; t, k, l của cả mục lấy theo từ đầu tiên.
+ *
  * Usage: node convert_krdict.js        → nghĩa tiếng Việt  (vocab-dictionary-full.js)
  *        node convert_krdict.js id     → nghĩa tiếng Indonesia (vocab-dictionary-full.id.js, cho tài khoản lang=id)
  */
@@ -35,8 +41,15 @@ const files = fs.readdirSync(INPUT_DIR)
     .filter(f => f.endsWith('.json'))
     .sort();
 
-const allEntries = [];
-const seenWords = new Set();
+const LEVELS = { '초급': 1, '중급': 2, '고급': 3 };
+const words = new Map(); // từ → các mục đồng âm, theo thứ tự trong KRDict
+
+// Lemma là một khối, hoặc danh sách [writtenForm, variant…] khi từ có cách viết khác (thường là từ mượn: 체크인)
+function headword(lemma) {
+    const forms = featList(lemma).flatMap(l => featList(l.feat));
+    const main = forms.find(f => f.att === 'writtenForm') || forms[0];
+    return main ? main.val : '';
+}
 
 for (const file of files) {
     const raw = fs.readFileSync(path.join(INPUT_DIR, file), 'utf8');
@@ -45,7 +58,7 @@ for (const file of files) {
     if (!lexicalEntries) continue;
 
     for (const entry of lexicalEntries) {
-        const baseWord = entry?.Lemma?.feat?.val;
+        const baseWord = headword(entry?.Lemma);
         if (!baseWord) continue;
 
         const entryFeats = featList(entry.feat);
@@ -95,24 +108,39 @@ for (const file of files) {
         }
 
         if (sensePairs.length === 0) continue;
-        if (seenWords.has(baseWord)) continue;
-        seenWords.add(baseWord);
 
-        const compact = { w: baseWord };
-        if (sensePairs.length === 1) {
-            compact.m = sensePairs[0].m;
-            if (sensePairs[0].d) compact.d = sensePairs[0].d;
-            if (sensePairs[0].x) compact.x = sensePairs[0].x;
-        } else {
-            compact.s = sensePairs.slice(0, 5);
-            compact.m = sensePairs.map(sp => sp.m).join('; ');
-        }
-        if (koDef) compact.k = koDef;
-        if (pos) compact.t = pos;
-
-        allEntries.push(compact);
+        const group = { senses: sensePairs, k: koDef, t: pos, l: LEVELS[getFeatVal(entryFeats, 'vocabularyLevel')] || 0 };
+        if (words.has(baseWord)) words.get(baseWord).push(group);
+        else words.set(baseWord, [group]);
     }
 }
+
+function info(target, { t, k, l }) {
+    if (k) target.k = k;
+    if (t) target.t = t;
+    if (l) target.l = l;
+    return target;
+}
+
+const allEntries = [...words].map(([w, list]) => {
+    // Từ dễ trước, chưa phân cấp sau cùng (sort giữ nguyên thứ tự khi bằng nhau)
+    const groups = [...list].sort((a, b) => (a.l || 9) - (b.l || 9));
+    // Nghĩa trùng hẳn với từ đồng âm trước thì bỏ: khoá lưu sổ từ là "từ::nghĩa" nên nghĩa phải khác nhau
+    const seen = new Set();
+    for (const g of groups) g.senses = g.senses.filter(s => !seen.has(s.m) && seen.add(s.m));
+    const kept = groups.filter(g => g.senses.length);
+    const senses = kept.flatMap(g => g.senses);
+
+    const entry = { w, m: senses.map(s => s.m).join('; ') };
+    if (senses.length > 1) entry.s = senses;
+    else {
+        if (senses[0].d) entry.d = senses[0].d;
+        if (senses[0].x) entry.x = senses[0].x;
+    }
+    info(entry, kept[0]);
+    if (kept.length > 1) entry.h = kept.map(g => info({ n: g.senses.length }, g));
+    return entry;
+});
 
 // Generate compact JS output
 const json = JSON.stringify(allEntries);
@@ -138,3 +166,4 @@ const multi = allEntries.filter(e => e.s).length;
 console.log(`With VN definition: ${withDef}`);
 console.log(`With KR definition: ${withKo}`);
 console.log(`Multiple meanings: ${multi}`);
+console.log(`Homonyms: ${allEntries.filter(e => e.h).length}`);

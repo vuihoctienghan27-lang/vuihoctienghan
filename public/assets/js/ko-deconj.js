@@ -321,10 +321,15 @@
         return !/다$/.test(key);
     }
 
+    // Từ điển có từ trùng mặt chữ nhưng hầu như luôn gặp ở dạng chia: 빈 방 (비다, không phải Vienna), 그릴 거예요 (그리다)
+    var VERB_FORM = { '빈': 1, '그릴': 1 };
+    // Danh từ mà khi gắn 는/도/만 thì gần như luôn là động từ: 소리를 내는 (내다), 보고는 (보다)
+    var VERB_STEM = { '내': 1, '보고': 1 };
+
     // get(key) → mục từ hoặc null. Trả về { entry, key } hoặc null.
     function resolve(word, get) {
         word = String(word || '').replace(/\s+/g, '');
-        var e = get(word); if (e) return { entry: e, key: word };
+        var e = get(word); if (e && !VERB_FORM[word]) return { entry: e, key: word };
         var nouns = nounInfo(word), vc = verbCands(word), i;
         // 1) danh từ + tiểu từ/이다 khi chắc chắn là danh từ
         for (i = 0; i < nouns.length; i++) {
@@ -332,7 +337,7 @@
             if (!ent || !nounLike(ent, n.w)) continue;
             var firstP = n.part;
             var strong = n.kind === 'c' ? n.w.length >= 2 : STRONG.test(firstP);
-            if (!strong) continue;
+            if (!strong || (VERB_STEM[n.w] && /^[는도만]$/.test(firstP))) continue;
             var topic = firstP === '는' || firstP === '은' || firstP === '을';
             var verbToo = !!get(n.w + '다');
             var pron = ent.t === '대명사';
@@ -349,7 +354,7 @@
         }
         // 3) các danh từ còn lại
         for (i = 0; i < nouns.length; i++) { var e3 = get(nouns[i].w); if (e3) return { entry: e3, key: nouns[i].w }; }
-        return null;
+        return e ? { entry: e, key: word } : null;
     }
 
     // Tất cả dạng gốc hợp lệ (để chọn theo ngữ cảnh/bản dịch khi mơ hồ)
@@ -371,7 +376,7 @@
         return out;
     }
 
-    var api = { resolve: resolve, resolveAll: resolveAll, candidates: candidates, _splits: splits, _endingOk: endingOk };
+    var api = { VERB_FORM: VERB_FORM, resolve: resolve, resolveAll: resolveAll, candidates: candidates, _splits: splits, _endingOk: endingOk };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     root.KoDeconj = api;
 })(typeof window !== 'undefined' ? window : globalThis);

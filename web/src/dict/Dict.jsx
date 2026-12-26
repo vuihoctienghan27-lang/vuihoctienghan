@@ -1,16 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useUid } from '../shared/firebase.js';
-import { speak } from '../shared/speak.js';
 import { plain } from '../shared/text.js';
 import DailyCards from './DailyCards.jsx';
-import SaveDialog from './SaveDialog.jsx';
-import { buildIndex, findKorean, findVietnamese, hasHangul, toView, vocabKey } from './logic.js';
-import { translate, useTranslations } from './translate.js';
-import { addList, removeWord, saveWord, useVocabulary } from './vocabulary.js';
+import SearchBox from './SearchBox.jsx';
+import WordCard from './WordCard.jsx';
+import { brief, buildIndex, findKorean, findVietnamese, hasHangul, levelName, nearby, posName, remember, toView } from './logic.js';
+import { translate } from './translate.js';
+import { useVocabulary } from './vocabulary.js';
 
-const notify = (icon, title, text) => window.Swal.fire({ icon, title, text, confirmButtonText: 'OK' });
-
-// Từ điển đầy đủ (~24 MB) nạp ngầm, xong thì phát sự kiện fulldictready
+// Từ điển đầy đủ (~27 MB) nạp ngầm, xong (hoặc lỗi) thì phát sự kiện fulldictready
 function useIndex() {
   const [index, setIndex] = useState(null);
   useEffect(() => {
@@ -22,6 +20,37 @@ function useIndex() {
   return index;
 }
 
+// Từ đang tra nằm trên địa chỉ (?q=배): gửi link được, bấm Back về từ trước
+const queryInUrl = () => (new URLSearchParams(window.location.search).get('q') || '').trim();
+function useQuery() {
+  const [query, setQuery] = useState(() => ({ q: queryInUrl() })); // object mới mỗi lần để tra lại được cùng một từ
+  useEffect(() => {
+    const onPop = () => setQuery({ q: queryInUrl() });
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const go = (value) => {
+    const q = value.trim();
+    if (q !== queryInUrl()) window.history.pushState(null, '', q ? `?q=${encodeURIComponent(q)}` : window.location.pathname);
+    setQuery({ q });
+    window.scrollTo(0, 0);
+  };
+  return [query, go];
+}
+
+const RECENT = 'dictRecent';
+function useRecent() {
+  const [recent, setRecent] = useState(() => {
+    try { const list = JSON.parse(localStorage.getItem(RECENT)); return Array.isArray(list) ? list.filter((w) => typeof w === 'string') : []; } catch { return []; }
+  });
+  const update = (change) => setRecent((old) => {
+    const list = change(old);
+    try { localStorage.setItem(RECENT, JSON.stringify(list)); } catch { /* chế độ riêng tư: chỉ nhớ trong trang */ }
+    return list;
+  });
+  return [recent, (word) => update((old) => remember(old, word)), () => update(() => [])];
+}
+
 // Từ không có trong từ điển → nhờ Naver / KRDict trực tuyến
 async function searchOnline(word) {
   const res = await window.VocabExternal.fetchExamples(word, word);
@@ -29,170 +58,98 @@ async function searchOnline(word) {
   const examples = res.examples.slice(0, 3).map((x) => ({ ko: plain(x.ko).trim(), vi: plain(x.vi).trim() })).filter((x) => x.ko);
   const meaning = await translate(word);
   if (!meaning) return null;
-  return { word, pos: '', definition: '', source: 'Tra trực tuyến (dịch máy)', senses: [{ meaning, definition: '', examples }] };
+  const senses = [{ meaning, definition: '', examples }];
+  return { word, source: 'Tra trực tuyến (dịch máy)', groups: [{ pos: '', level: 0, definition: '', senses }], senses };
 }
 
 export default function Dict() {
   const uid = useUid();
   const vocabulary = useVocabulary(uid);
   const index = useIndex();
-  const [text, setText] = useState('');
-  const [query, setQuery] = useState(null); // { q } — object mới mỗi lần bấm Tra để tra lại được cùng một từ
+  const [query, go] = useQuery();
+  const [text, setText] = useState(query.q);
   const [result, setResult] = useState(null);
-  const waiting = query && !index;
-
-  const search = (value) => {
-    const q = value.trim();
-    if (q) setQuery({ q });
-  };
+  const [recent, addRecent, clearRecent] = useRecent();
+  const { q } = query;
 
   useEffect(() => {
-    if (!query || !index) return undefined;
-    const { q } = query;
+    setText(q);
+    document.title = `${q ? `${q} - ` : ''}Từ Điển TOPIK - Vui Học Tiếng Hàn`;
+    if (!q || !index) { setResult(null); return undefined; }
     if (!hasHangul(q)) {
-      const entries = findVietnamese(index, q);
-      if (entries.length) setResult({ kind: 'list', query: q, entries });
-      else notify('info', 'Không tìm thấy', `Không tìm thấy từ Việt "${q}"`);
+      const entries = findVietnamese(index, q, 20);
+      if (entries.length) { setResult({ kind: 'list', q, entries }); addRecent(q); } else setResult({ kind: 'none', q, near: nearby(index, q) });
       return undefined;
     }
+    const show = (view) => { setResult({ kind: 'word', view }); addRecent(view.word); };
     const entry = findKorean(index, q);
-    if (entry) { setResult({ kind: 'word', view: toView(entry, plain) }); return undefined; }
+    if (entry) { show(toView(entry, plain)); return undefined; }
 
     let stale = false;
-    window.Swal.fire({ title: 'Đang tra...', text: `Tìm "${q}" qua API...`, didOpen: () => window.Swal.showLoading() });
-    searchOnline(q).then((view) => {
-      if (stale) return;
-      window.Swal.close();
-      if (view) setResult({ kind: 'word', view });
-      else notify('info', 'Không tìm thấy', q);
-    }, () => { if (!stale) notify('error', 'Lỗi', 'Không thể tra từ'); });
+    setResult({ kind: 'online' });
+    searchOnline(q).then(
+      (view) => { if (stale) return; if (view) show(view); else setResult({ kind: 'none', q, near: nearby(index, q) }); },
+      () => { if (!stale) setResult({ kind: 'failed', q, near: nearby(index, q) }); },
+    );
     return () => { stale = true; };
   }, [query, index]);
 
   return (
-    <div className="wrapper">
-      <Hero />
-      <form className="dict-search-wrap" onSubmit={(e) => { e.preventDefault(); search(text); }}>
-        <div className="dict-search-row">
-          <input
-            type="text" className="dict-search-input" placeholder="Nhập từ Hàn hoặc Việt để tra..." autoComplete="off"
-            value={text} onChange={(e) => setText(e.target.value)}
-          />
-          <button className="dict-search-btn"><SearchIcon strokeWidth="2.5" /> Tra</button>
+    <main className="wrapper">
+      <h1 className="d-title">Từ điển Hàn - Việt</h1>
+      <SearchBox index={index} text={text} setText={setText} onSearch={go} />
+      {index && !index.vi.length && <p className="d-note" role="alert">Chưa tải được từ điển đầy đủ. Hãy kiểm tra mạng rồi tải lại trang.</p>}
+      {!index && !q && <p className="d-note">Đang tải từ điển…</p>}
+
+      <div aria-live="polite">
+        {q && !index && <Notice title="Đang tải từ điển…" text="Kết quả sẽ hiện ngay khi tải xong." />}
+        {result?.kind === 'word' && <WordCard key={result.view.word} view={result.view} uid={uid} vocabulary={vocabulary} />}
+        {result?.kind === 'list' && <MatchList {...result} onPick={go} />}
+        {result?.kind === 'online' && <Notice title="Đang tra trực tuyến…" text="Từ này chưa có trong từ điển của trang." />}
+        {result?.kind === 'none' && <Notice title={<>Không tìm thấy "{result.q}"</>} text="Hãy kiểm tra lại chính tả hoặc thử một từ ngắn hơn." near={result.near} onPick={go} />}
+        {result?.kind === 'failed' && <Notice title="Không tra được lúc này" text="Hãy kiểm tra mạng rồi thử lại." near={result.near} onPick={go} onRetry={() => go(result.q)} />}
+      </div>
+
+      {!q && recent.length > 0 && (
+        <div className="d-chips">
+          <span className="d-chips-label">Vừa tra</span>
+          {recent.map((w) => <button key={w} className="d-chip" onClick={() => go(w)}>{w}</button>)}
+          <button className="d-link" onClick={clearRecent}>Xoá lịch sử</button>
         </div>
-      </form>
-
-      {waiting ? <div className="result-card">Đang tải từ điển, kết quả sẽ hiện ngay khi xong…</div>
-        : result?.kind === 'word' ? <WordCard key={result.view.word} view={result.view} uid={uid} vocabulary={vocabulary} />
-          : result?.kind === 'list' ? <MatchList {...result} onPick={(w) => { setText(w); search(w); }} />
-            : null}
-
-      <DailyCards />
-    </div>
+      )}
+      <DailyCards compact={!!q} />
+    </main>
   );
 }
 
-const SearchIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-);
+const wordOf = (entry) => entry.base || entry.w;
 
-function Hero() {
+function MatchList({ q, entries, onPick }) {
   return (
-    <div className="hero-section">
-      <div className="hero-bg"><canvas className="hero-rain-canvas" /><div className="hero-blob b1" /><div className="hero-blob b2" /></div>
-      <div className="hero-left">
-        <div className="hero-tag">🔎 Tra cứu</div>
-        <h1 className="hero-title">Từ Điển Thông Minh</h1>
-        <p className="hero-sub">Tra cứu với đầy đủ nghĩa, giải thích &amp; ví dụ</p>
-      </div>
-      <div className="hero-right">
-        <div className="hero-icon"><SearchIcon stroke="#fff" strokeWidth="1.5" width="52" height="52" /></div>
-      </div>
-    </div>
-  );
-}
-
-function MatchList({ query, entries, onPick }) {
-  return (
-    <div className="result-card">
-      <div className="r-count">Kết quả Việt → Hàn cho "<b>{query}</b>"{` (${entries.length} từ)`}</div>
+    <div className="d-card d-list">
+      <p>Từ tiếng Hàn cho "<b>{q}</b>"</p>
       {entries.map((e) => (
-        <button key={e.w} className="r-sense r-match" onClick={() => onPick(e.w)}>
-          <div className="r-match-top"><span className="r-match-word">{plain(e.w)}</span>{e.t && <span className="r-match-pos">{plain(e.t)}</span>}</div>
-          <div className="r-match-mean">{`🇻🇳 ${plain(e.m)}`}</div>
+        <button key={e.w} className="d-match" onClick={() => onPick(e.w)}>
+          <span className="d-match-top"><b lang="ko">{plain(e.w)}</b>{posName(e.t) && <span>{posName(e.t)}</span>}{levelName(e.l) && <span>{levelName(e.l)}</span>}</span>
+          <span className="d-match-mean">{plain(brief(e, 4, q))}</span>
         </button>
       ))}
     </div>
   );
 }
 
-function WordCard({ view, uid, vocabulary: { saved, lists } }) {
-  const translations = useTranslations(view);
-  const [saving, setSaving] = useState(null); // nghĩa đang chọn thư mục
-  const [busyKey, setBusyKey] = useState(null);
-  const keyOf = (sense) => vocabKey(view.word, sense.meaning);
-  const isSaved = (sense) => saved.has(keyOf(sense)) || saved.has(view.word);
-
-  const run = async (key, job) => {
-    setBusyKey(key);
-    try { await job(); } catch { notify('error', 'Lỗi', 'Không lưu được thay đổi. Vui lòng thử lại.'); }
-    setBusyKey(null);
-  };
-  const toggle = (sense) => {
-    if (!uid) { notify('warning', 'Yêu cầu đăng nhập', 'Vui lòng đăng nhập để lưu từ!'); return; }
-    if (isSaved(sense)) run(keyOf(sense), () => removeWord(uid, keyOf(sense), view.word));
-    else setSaving(sense);
-  };
-  const save = (sense, listName) => {
-    setSaving(null);
-    run(keyOf(sense), async () => {
-      // Lưu kèm 1 câu ví dụ ngẫu nhiên, có bản dịch nếu dịch kịp trong 1,5 giây
-      const all = view.senses.flatMap((s) => s.examples);
-      const pick = all[Math.floor(Math.random() * all.length)];
-      const vi = pick && (pick.vi || await Promise.race([translate(pick.ko), new Promise((r) => { setTimeout(r, 1500, ''); })]));
-      await saveWord(uid, keyOf(sense), { word: view.word, meaning: sense.meaning, listName, example: pick && { ko: pick.ko, vi } });
-      window.Swal.fire({ icon: 'success', title: 'Đã lưu!', text: `"${view.word}" → ${listName}`, timer: 1500, showConfirmButton: false });
-    });
-  };
-
+function Notice({ title, text, near = [], onPick, onRetry }) {
   return (
-    <div className="result-card">
-      <div className="r-header">
-        <span className="r-word">{view.word}</span>
-        {view.pos && <span className="r-pos">{view.pos}</span>}
-        <button className="r-speak" aria-label="Nghe phát âm" onClick={() => speak(view.word)}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
-        </button>
-      </div>
-      {view.senses.map((sense, i) => (
-        <div className="r-sense" key={i}>
-          <div className="r-sense-top">
-            <div className="r-sense-main">
-              <div className="r-label">{`NGHĨA ${i + 1}`}</div>
-              <div className="r-mean">{sense.meaning}</div>
-              {sense.definition && <div className="r-def">{sense.definition}</div>}
-            </div>
-            <Star on={isSaved(sense)} busy={busyKey === keyOf(sense)} onClick={() => toggle(sense)} />
-          </div>
-          {sense.examples.map((x, j) => (
-            <div className="r-ex" key={j}>{x.ko}{translations[x.ko] && <span className="r-ex-vi">{translations[x.ko]}</span>}</div>
-          ))}
+    <div className="d-card d-empty">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {onRetry && <button className="d-link" onClick={onRetry}>Thử lại</button>}
+      {near.length > 0 && (
+        <div className="d-chips">
+          <span className="d-chips-label">Có phải bạn tìm</span>
+          {near.map((e) => <button key={wordOf(e)} className="d-chip" onClick={() => onPick(wordOf(e))}><span lang="ko">{plain(wordOf(e))}</span><small>{plain(brief(e, 1))}</small></button>)}
         </div>
-      ))}
-      {view.definition && <div className="r-kdef"><b>한국어 정의</b><br />{view.definition}</div>}
-      <div className="r-source">{`📚 ${view.source}`}</div>
-      {saving && (
-        <SaveDialog word={view.word} lists={lists} onCreate={(name) => addList(uid, name)} onSave={(name) => save(saving, name)} onClose={() => setSaving(null)} />
       )}
     </div>
-  );
-}
-
-function Star({ on, busy, onClick }) {
-  const label = on ? 'Bỏ lưu' : 'Lưu vào sổ từ';
-  return (
-    <button className="r-save-btn" style={{ color: on ? '#f59e0b' : '#cbd5e1' }} title={label} aria-label={label} aria-pressed={on} disabled={busy} onClick={onClick}>
-      {busy ? '⏳' : on ? '★' : '☆'}
-    </button>
   );
 }

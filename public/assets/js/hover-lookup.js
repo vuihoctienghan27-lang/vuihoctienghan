@@ -587,7 +587,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
         if(noSpace!==q)cands.push(noSpace);
         if(fullMap){
             // Direct match first
-            for(var ci=0;ci<cands.length;ci++){var e=fullMap.get(cands[ci]);if(e)return e;}
+            for(var ci=0;ci<cands.length;ci++){var e=fullMap.get(cands[ci]);if(e&&!(window.KoDeconj&&window.KoDeconj.VERB_FORM[cands[ci]]))return e;}
             // Bộ tách đuôi/cấu trúc chính xác (ko-deconj.js) — ưu tiên trước bộ cắt đuôi cũ
             if(window.KoDeconj){try{kdr=window.KoDeconj.resolve(cands[cands.length-1],function(k){return fullMap.get(k)||null;});}catch(_){kdr=null;}if(kdr&&kdr.entry)return kdr.derived?asDerivedVerb(kdr.entry,kdr.derived):kdr.entry;}
             // Then unfold

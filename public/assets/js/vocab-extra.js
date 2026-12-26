@@ -143,7 +143,7 @@ window.AutoVocabExtra = (function () {
 
     // Gộp nghĩa bổ sung vào một mục từ có sẵn (dạng KRDict {w,m,d,x,k,t,s})
     window.VocabExtraMerge = function (entry) {
-        if (!entry || !entry.w || entry._merged) return entry;
+        if (!entry || !entry.w || entry._merged || entry.h) return entry;   // h: KRDict đã có đủ các từ đồng âm
         var add = homoMap[entry.w];
         if (!add) return entry;
         var have = String(entry.m || '').toLowerCase();

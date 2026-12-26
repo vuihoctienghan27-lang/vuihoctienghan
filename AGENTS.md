@@ -84,8 +84,8 @@ public/
 - `.github/`, `.cursor*`, and `opencode.json` do not exist; key instruction files: `AGENTS.md` (primary), `README.md` (project overview), `public/implementation_plan.md` (historical carousel spec)
 - `public/temp_navbar.js` is a variant of `navbar.js` used by exam pages
 - Everything in `public/` is deployed publicly — keep tests, logs, `.env` and other apps out of it. `topik-writing-app/` (Next.js, not deployed) lives at the repo root.
-- `public/assets/js/vocab-dictionary-full.js` is ~24 MB (lazy-loaded by hover/click lookup) — avoid loading it eagerly.
-- `vocab-dictionary-full.id.js` (~22 MB) = cùng KRDict nhưng nghĩa tiếng Indonesia (`node convert_krdict.js id`, đọc `Dict Json/`); tài khoản có `localStorage.uiLang = 'id'` (ui-i18n.js) nạp file này thay bản tiếng Việt, và câu ví dụ được Google dịch sang `tl=id` (hover-lookup, vocab-external, dict.html).
+- `public/assets/js/vocab-dictionary-full.js` is ~27 MB (lazy-loaded by hover/click lookup) — avoid loading it eagerly. Mỗi từ là một mục, từ đồng âm gộp chung và chia nhóm bằng `h` (định dạng ở đầu `convert_krdict.js`).
+- `vocab-dictionary-full.id.js` (~25 MB) = cùng KRDict nhưng nghĩa tiếng Indonesia (`node convert_krdict.js id`, đọc `Dict Json/`); tài khoản có `localStorage.uiLang = 'id'` (ui-i18n.js) nạp file này thay bản tiếng Việt, và câu ví dụ được Google dịch sang `tl=id` (hover-lookup, vocab-external, dict.html).
 - Firestore rules: users can only read a class (`shared_folders`) after enrolling with the right Key Code; teachers' folder list keeps `folder_keys/{code}` in sync automatically.
 
 ## Tests

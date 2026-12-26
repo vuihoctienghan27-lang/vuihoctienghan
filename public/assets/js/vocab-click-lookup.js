@@ -128,7 +128,7 @@ function __krSay(t){if(!t)return;if(window.readKorean)return window.readKorean(t
         }
 
         if (fullDictMap) {
-            const e = fullDictMap.get(q);
+            const e = window.KoDeconj && window.KoDeconj.VERB_FORM[q] ? null : fullDictMap.get(q);
             if (e) return window.VocabExtraMerge ? window.VocabExtraMerge(e) : e;
         }
 

@@ -10,4 +10,10 @@ for (const [w, want] of Object.entries(cases)) {
   const ok = r && r.key === want || (w === '들었어요' && D.candidates(w).includes('듣다'));
   assert(ok, `${w}: mong đợi ${want}, nhận ${r && r.key}`);
 }
+// Từ điển có 빈 (Vienna), 그릴 (vỉ nướng), 내 (của tôi), 보고 (báo cáo) nhưng các dạng này là động từ đã chia
+const homo = { 빈: '명사', 비다: '동사', 그릴: '명사', 그리다: '동사', 내: '대명사', 내다: '동사', 보고: '명사', 보다: '동사' };
+const getHomo = k => homo[k] ? { w: k, t: homo[k] } : null;
+for (const [w, want] of Object.entries({ 빈: '비다', 그릴: '그리다', 내는: '내다', 보고는: '보다', 내가: '내', 보고를: '보고' })) {
+  assert.strictEqual(D.resolve(w, getHomo).key, want, w);
+}
 console.log('ko-deconj: OK (' + Object.keys(cases).length + ' dạng)');

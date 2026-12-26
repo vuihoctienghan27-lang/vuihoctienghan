@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 
-// 10 từ mỗi ngày, lấy từ assets/js/vocab-daily.js
-export default function DailyCards() {
+// 10 từ mỗi ngày, lấy từ assets/js/vocab-daily.js. compact: đang xem kết quả tra thì thu lại một dòng
+export default function DailyCards({ compact }) {
   const [cards] = useState(() => window.getDailyVocab?.() || []);
+  const [opened, setOpened] = useState(false);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const touchX = useRef(0);
@@ -13,39 +14,31 @@ export default function DailyCards() {
     if (Math.abs(moved) > 40) go(index + (moved > 0 ? 1 : -1));
   };
   if (!cards.length) return null;
+  const card = cards[index];
 
+  if (compact && !opened) {
+    return (
+      <section className="dw closed">
+        <div className="dw-head"><h2>Mỗi ngày 10 từ vựng</h2><button className="d-link" aria-expanded="false" onClick={() => setOpened(true)}>Mở thẻ</button></div>
+      </section>
+    );
+  }
   return (
-    <>
-      <div className="section-header">
-        <h2 className="section-title"><span>🃏</span> Mỗi ngày 10 từ vựng</h2>
-        <a href="vocab.html" className="section-more-link">Sổ từ vựng →</a>
+    <section className="dw">
+      <div className="dw-head"><h2>Mỗi ngày 10 từ vựng</h2><a className="d-link" href="vocab.html">Mở sổ từ vựng</a></div>
+      <button
+        className={`dw-card${flipped ? ' back' : ''}`} onClick={() => setFlipped(!flipped)}
+        onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={onTouchEnd}
+      >
+        {flipped
+          ? <><strong>{card.meaning}</strong><span>{card.ex_kr}</span><small>{card.ex_vn}</small></>
+          : <><strong lang="ko">{card.word}</strong><small>Nhấn để xem nghĩa</small></>}
+      </button>
+      <div className="dw-nav">
+        <button className="d-link" onClick={() => go(index - 1)}>Từ trước</button>
+        <span>{`${index + 1}/${cards.length}`}</span>
+        <button className="d-link" onClick={() => go(index + 1)}>Từ tiếp</button>
       </div>
-      <div className="fw-widget">
-        <div className="fw-hdr">
-          <div><div className="fw-hdr-title">Flashcard từ vựng hôm nay</div><div className="fw-hdr-sub">Nhấn vào thẻ để lật và xem nghĩa</div></div>
-        </div>
-        <div className="fw-body">
-          <div className="fw-carousel" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={onTouchEnd}>
-            <div className="fw-track" style={{ transform: `translateX(-${index * 100}%)` }}>
-              {cards.map((c, i) => (
-                <div className="fw-card" key={c.word}>
-                  <div className={`fw-card-inner${flipped && i === index ? ' flipped' : ''}`} onClick={() => setFlipped(!flipped)}>
-                    <div className="fw-front"><div className="fw-hint">Nhấn để xem nghĩa</div><div className="fw-word">{c.word}</div></div>
-                    <div className="fw-back"><div className="fw-meaning">{c.meaning}</div><div className="fw-ex-kr">{c.ex_kr}</div><div className="fw-ex-vn">{c.ex_vn}</div></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="fw-nav">
-            <button className="fw-nav-btn" onClick={() => go(index - 1)}>◀ Trước</button>
-            <div className="fw-dots">
-              {cards.map((c, i) => <div key={c.word} className={`fw-dot${i === index ? ' active' : ''}`} onClick={() => go(i)} />)}
-            </div>
-            <button className="fw-nav-btn" onClick={() => go(index + 1)}>Tiếp ▶</button>
-          </div>
-        </div>
-      </div>
-    </>
+    </section>
   );
 }
