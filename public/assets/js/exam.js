@@ -31,6 +31,13 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 });
 
+// Đề nghe có file dài hơn giờ chuẩn (40 / 60 phút): thêm giờ để nghe hết file rồi mới tự nộp.
+// Thêm đề mới hoặc đổi video thì so lại độ dài video với giờ thi.
+const LONG_LISTENING = {
+    'i/37': 42, 'i/96': 41, 'i/102': 41,
+    'ii/35': 62, 'ii/36': 62, 'ii/37': 63, 'ii/52': 61, 'ii/96': 61, 'ii/102': 61
+};
+
 // ===== KHỞI TẠO MÀN HÌNH CHỌN CHẾ ĐỘ DỰA THEO TOPIC THI =====
 document.addEventListener("DOMContentLoaded", function() {
     if (document.getElementById('startScreen')) return; 
@@ -59,6 +66,7 @@ document.addEventListener("DOMContentLoaded", function() {
     else if (isTopikI && isReading) timeLimit = 60;
     else if (isTopikII && isListening) timeLimit = 60;
     else if (isTopikI && isListening) timeLimit = 40;
+    if (isListening) timeLimit = LONG_LISTENING[(isTopikI ? 'i/' : 'ii/') + examNumber] || timeLimit;
 
     window.examTimeLimit = timeLimit;
 
