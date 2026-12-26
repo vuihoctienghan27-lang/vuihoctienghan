@@ -1,0 +1,131 @@
+/* ==========================================================================
+   ĐỀ VIẾT (writing/topik_ii/topikNN.html): cùng kiểu với đề đọc, đề nghe.
+   Nạp sau writing.css. Không gộp vào writing.css vì các trang ngữ pháp cũng dùng file đó.
+   ========================================================================== */
+:root {
+    --bg-card: #ffffff; --bg-soft: #f1f5f9; --border: #e2e8f0; --border-strong: #cbd5e1;
+    --ink: #1a202c; --ink-sub: #4b5563; --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok-bg: #f0fdf4; --ok-border: #bbf7d0; --ok-ink: #166534; --bad-ink: #dc2626;
+}
+body.dark-mode {
+    --bg-card: #1e293b; --bg-soft: #0f172a; --border: #334155; --border-strong: #475569;
+    --ink: #f1f5f9; --ink-sub: #cbd5e1; --accent: #60a5fa; --accent-soft: #1e3a5f;
+    --ok-bg: #0f2a22; --ok-border: #14532d; --ok-ink: #86efac; --bad-ink: #fca5a5;
+    --primary: #60a5fa; --text-main: #f1f5f9; --text-sub: #cbd5e1;
+}
+body { padding-bottom: 90px; word-break: keep-all; overflow-wrap: break-word; }
+
+/* ===== Khung từng câu ===== */
+.wrapper { background: var(--bg-card); color: var(--ink); border: 1px solid var(--border); border-radius: 20px; padding: 28px 36px 32px; margin-bottom: 24px; box-shadow: 0 8px 24px rgba(31, 38, 135, .08); backdrop-filter: none; -webkit-backdrop-filter: none; scroll-margin-top: 90px; }
+.wrapper .section-title { color: var(--ink); border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
+.wrapper .badge { background: var(--accent-soft); color: var(--accent); border: 0; font-size: .85rem; }
+
+/* ===== Đề bài ===== */
+.wrapper .exam-instruction { color: var(--ink); font-size: 1.1rem; font-weight: 700; line-height: 1.6; border-bottom: 0; padding-bottom: 0; margin-bottom: 14px; }
+.wrapper .writing-box, .wrapper .guide-box { background: var(--bg-soft); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; box-shadow: none; font-size: 1.08rem; line-height: 1.85; margin-bottom: 20px; }
+.wrapper .guide-box, .wrapper .tab-content .writing-box { font-size: 1rem; }
+
+/* ===== Ô trả lời câu 51, 52 ===== */
+.wrapper .answer-area { border-top: 0; padding-top: 0; margin-top: 0; }
+.wrapper .ans-block { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 20px 0 0; margin-bottom: 20px; }
+.wrapper .ans-block:last-child { margin-bottom: 0; }
+.wrapper .ans-block-title { color: var(--ink); margin-bottom: 8px; }
+.wrapper .writing-input { background: var(--bg-card); color: var(--ink); border: 1.5px solid var(--border-strong); border-radius: 10px; padding: 12px 14px; font-size: 1.08rem; font-weight: 500; line-height: 1.7; margin-top: 0; box-shadow: none; transition: border-color .15s, box-shadow .15s; }
+.wrapper .writing-input::placeholder { color: #64748b; font-weight: 400; }
+body.dark-mode .wrapper .writing-input::placeholder { color: #94a3b8; }
+.wrapper .writing-input:focus { background: var(--bg-card); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+
+/* Gọn một hàng: nhãn, ô nhập, nút chấm. Ô nhập cao một dòng, gõ dài thì tự cao thêm (writing.js) */
+.wrapper .ans-block { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 12px; align-items: start; padding-top: 12px; margin-bottom: 12px; }
+.wrapper .ans-block-title { margin: 0; font-size: 1rem; line-height: 44px; white-space: nowrap; }
+.wrapper .ans-block > .writing-input { height: 44px; min-height: 44px; padding: 8px 12px; font-size: 1rem; line-height: 1.6; resize: none; overflow: hidden; }
+.wrapper .ans-block > .writing-input + div { margin-top: 0 !important; gap: 8px !important; }
+.wrapper .ans-block > .writing-input + div button { padding: 8px 14px; font-size: .95rem; }
+.wrapper .ans-block > .explanation-box { grid-column: 1 / -1; margin-top: 12px; }
+
+/* ===== Nút ===== */
+.wrapper .btn-action, .wrapper .btn-outline { min-height: 44px; padding: 10px 20px; border-radius: 10px; font-weight: 700; box-shadow: none; transition: background .15s, border-color .15s; white-space: nowrap; }
+.wrapper .btn-action { background: #2563eb; color: #fff; }
+.wrapper .btn-action:hover { background: #1d4ed8; transform: none; box-shadow: none; }
+.wrapper .btn-outline { background: var(--bg-card); color: var(--accent); border: 1.5px solid var(--border-strong); }
+.wrapper .btn-outline:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.wrapper button:focus-visible, .wrapper summary:focus-visible, .wrapper a:focus-visible, .q-jump button:focus-visible { outline: 3px solid rgba(37, 99, 235, .45); outline-offset: 2px; }
+
+/* Lối vào chỗ viết bài: việc chính của câu 53, 54 (ghi đè style viết trong thẻ) */
+.wrapper .wgj-link { display: flex !important; justify-content: center; min-height: 48px; margin: 0 0 20px !important; padding: 12px 18px !important; background: #2563eb !important; color: #fff !important; border: 0 !important; border-radius: 10px !important; font-size: 1.02rem !important; text-align: center; transition: background .15s; }
+.wrapper .wgj-link:hover { background: #1d4ed8 !important; }
+
+/* ===== Phân tích, kết quả chấm ===== */
+.wrapper .explanation-box { background: var(--ok-bg); color: var(--ink); border-color: var(--ok-border); border-radius: 12px; padding: 18px 20px; font-size: 1rem; line-height: 1.8; }
+.wrapper .score-display { color: var(--bad-ink); }
+.wrapper .score-display:empty { display: none; }
+.wrapper code { font-family: inherit; font-weight: 600; background: rgba(37, 99, 235, .09); color: var(--accent); padding: 2px 7px; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* Màu chữ viết trong thẻ, đổi sang tông sáng khi nền tối */
+body.dark-mode .explanation-box [style*="#059669"], body.dark-mode #diff-correct-ans { color: #34d399 !important; }
+body.dark-mode .explanation-box [style*="#d97706"] { color: #fbbf24 !important; }
+body.dark-mode .writing-box > [style*="#1e40af"] { color: #93c5fd !important; }
+
+/* ===== Tab ===== */
+.wrapper .tab-container { gap: 4px; padding: 4px; margin-bottom: 18px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px; }
+.wrapper .tab-btn { min-width: 0; min-height: 44px; padding: 8px 10px; background: none; border: 0; border-radius: 9px; color: var(--ink-sub); font-size: 1rem; font-weight: 600; backdrop-filter: none; transition: background .15s, color .15s; }
+.wrapper .tab-btn:hover { background: var(--border); color: var(--ink); transform: none; }
+.wrapper .tab-btn.active { background: var(--bg-card); color: var(--accent); font-weight: 700; border: 0; box-shadow: 0 1px 4px rgba(15, 23, 42, .16); transform: none; }
+.wrapper .tab-content { animation: none; }
+
+/* ===== Bản dịch, ngữ pháp, bảng song ngữ ===== */
+.wrapper details { background: var(--bg-card) !important; border: 1px solid var(--border) !important; border-radius: 10px !important; box-shadow: none !important; margin-bottom: 10px; }
+.wrapper summary { color: var(--ink) !important; padding: 12px 16px !important; font-size: 1rem !important; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wrapper summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--ink-sub); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.wrapper details[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.wrapper .details-content { color: var(--ink) !important; border-top: 1px solid var(--border); margin-top: 0; padding: 14px 16px 16px; }
+.wrapper .bilingual-table { border: 1px solid var(--border); border-radius: 12px; box-shadow: none; margin-top: 0; }
+.wrapper .bilingual-table td { background: none; border-bottom: 1px solid var(--border); padding: 14px 18px; line-height: 1.75; }
+.wrapper .bilingual-table tr:hover { background: var(--bg-soft); }
+.wrapper .bilingual-table td:first-child { color: var(--ink); border-right: 1px solid var(--border); }
+.wrapper .bilingual-table td:last-child { color: var(--ink-sub); }
+
+/* ===== Luyện dịch từng câu ===== */
+.wrapper .book-container { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: none; margin-top: 0; min-height: 200px; }
+.wrapper .book-page { padding: 20px 22px; }
+.wrapper .page-left { background: var(--bg-soft); border-right: 1px solid var(--border); }
+.wrapper .book-title { color: var(--ink-sub); text-transform: none; letter-spacing: 0; font-size: .92rem; margin-bottom: 10px; }
+.wrapper #book-vi { color: var(--ink) !important; }
+.wrapper #diff-result-box { background: var(--bg-soft) !important; }
+.wrapper .book-nav-wrapper { background: none; border: 0; box-shadow: none; padding: 0 !important; margin-top: 14px; grid-template-areas: "prev indicator next" "action action action"; row-gap: 12px; }
+.wrapper .page-indicator { color: var(--ink-sub); }
+.wrapper .action-btn { border-radius: 10px; min-width: 180px; }
+
+/* ===== Biểu đồ câu 53: luôn nền sáng để màu trong hình đúng như đề ===== */
+body.dark-mode .wrapper :is(.exam-instruction + div:not(.writing-box, .guide-box, .chart-container), .donut-inner, .chart-label) { --ink: #1a202c; --primary: #2563eb; --text-main: #1f2937; --text-sub: #4b5563; --border: #e2e8f0; color: #1f2937; }
+
+/* Ô biểu đồ được phép co lại, không đẩy tràn khung trên điện thoại */
+.wrapper :is(.q53-info-grid, .info-grid) > * { min-width: 0; }
+
+/* ===== Thanh nhảy nhanh giữa các câu ===== */
+.q-jump { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex; justify-content: center; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--bg-card); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(15, 23, 42, .08); }
+.q-jump button { flex: 1; max-width: 130px; min-height: 44px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg-card); color: var(--ink-sub); font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
+.q-jump button:hover { border-color: var(--accent); }
+.q-jump button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 768px) {
+    .wrapper { padding: 20px 16px 22px; border-radius: 16px; margin-bottom: 16px; }
+    .wrapper .writing-box, .wrapper .guide-box { padding: 16px; }
+    .wrapper .btn-action, .wrapper .btn-outline { padding: 10px 14px; }
+    /* Điện thoại: nhãn và nút chung một hàng, ô nhập ngay bên dưới */
+    .wrapper .ans-block { grid-template-columns: max-content minmax(0, 1fr); gap: 6px 8px; padding-top: 10px; margin-bottom: 10px; }
+    .wrapper .ans-block > .writing-input { grid-column: 1 / -1; grid-row: 2; }
+    .wrapper .ans-block > .writing-input + div { grid-column: 2; grid-row: 1; justify-content: flex-end; flex-wrap: wrap; }
+    .wrapper .ans-block > .writing-input + div button { padding: 6px 9px; font-size: .82rem; }
+    .wrapper .ans-block > .explanation-box { margin-top: 4px; }
+    .wrapper .wgj-link { padding: 12px 8px !important; font-size: .92rem !important; }
+    .wrapper :is(.q53-info-grid, .info-grid) { grid-template-columns: minmax(0, 1fr) !important; }
+    .wrapper :is(.info-box, .info-card, .cause-section) { padding: 16px 12px; }
+    .wrapper .forecast-content { gap: 8px; }
+    .wrapper .page-left { border-right: 0; border-bottom: 1px solid var(--border); }
+    .wrapper .book-container { min-height: 0; }
+    .wrapper .action-btn { width: 100% !important; }
+    .wrapper .bilingual-table td { border-bottom: 0; border-right: 0 !important; padding: 12px 16px 0; }
+    .wrapper .bilingual-table td:last-child { border-bottom: 1px solid var(--border); padding: 4px 16px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .wrapper *, .q-jump * { transition: none !important; } }

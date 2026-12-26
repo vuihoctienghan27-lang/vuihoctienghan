@@ -68,7 +68,7 @@ function handleBookAction() {
         inputArea.style.display = "block";
         document.getElementById('book-input').focus();
     } else if (bookState === "testing") {
-        runDiffCheck();
+        if (!runDiffCheck()) return; // chưa gõ gì thì ở lại chờ người học nhập
         bookState = "checked";
         btn.innerText = "Học lại";
         btn.style.background = "#d97706"; // Màu Cam
@@ -82,7 +82,11 @@ function runDiffCheck() {
     let userInput = document.getElementById('book-input').value.trim();
     let correctAns = globalBookData[currentBookPage].ko;
     
-    if(userInput === "") { alert("Vui lòng nhập đáp án của bạn trước khi xem!"); return; }
+    if(userInput === "") {
+        const msg = "Vui lòng nhập đáp án của bạn trước khi xem!";
+        if (window.Swal) Swal.fire({ icon: 'info', text: msg, confirmButtonColor: '#2563eb' }); else alert(msg);
+        return false;
+    }
 
     let a = userInput.split(/\s+/);
     let b = correctAns.split(/\s+/);
@@ -109,6 +113,7 @@ function runDiffCheck() {
     let ans = document.getElementById('diff-correct-ans');
     ans.innerText = `Câu chuẩn: ${correctAns}`;
     ans.style.display = 'block';
+    return true;
 }
 
 // --- LƯU NHÁP CÂU 51, 52 TRÊN MÁY NGƯỜI HỌC ---
@@ -118,6 +123,12 @@ function runDiffCheck() {
     const page = location.pathname.replace(/\.html$/, '');
     let key = null;
     const fields = () => document.querySelectorAll('textarea[id^="ans-"]');
+
+    // Ô đáp án cao đúng bằng phần chữ đã gõ, để không chiếm chỗ của đề bài
+    function fit(f) {
+        f.style.height = 'auto';
+        f.style.height = (f.scrollHeight + f.offsetHeight - f.clientHeight) + 'px';
+    }
 
     function save() {
         if (!key) return;
@@ -133,12 +144,67 @@ function runDiffCheck() {
         key = 'writingDraft:' + (user ? user.uid : 'guest') + ':' + page;
         let text = {};
         try { text = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { /* không có bản nháp */ }
-        fields().forEach(f => { if (!f.value && text[f.id]) f.value = text[f.id]; });
+        fields().forEach(f => { if (!f.value && text[f.id]) f.value = text[f.id]; fit(f); });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.addEventListener('input', (e) => { if (e.target.matches('textarea[id^="ans-"]')) save(); });
+        // Theo dõi bề rộng: xoay điện thoại hoặc nút "Xem phân tích" hiện ra thì chữ xuống dòng khác đi
+        const widths = new WeakMap();
+        const watch = new ResizeObserver(list => list.forEach(({ target: f }) => {
+            if (widths.get(f) !== f.offsetWidth) { widths.set(f, f.offsetWidth); fit(f); }
+        }));
+        fields().forEach(f => { f.rows = 1; fit(f); watch.observe(f); });
+        document.addEventListener('input', (e) => { if (e.target.matches('textarea[id^="ans-"]')) { fit(e.target); save(); } });
         if (typeof firebase !== 'undefined' && firebase.auth) firebase.auth().onAuthStateChanged(restore);
         else restore(null);
     });
 })();
+
+// --- GIAO DIỆN ĐỀ VIẾT: thanh nhảy câu, nút mở/đóng phân tích, nền sáng cho biểu đồ ---
+document.addEventListener('DOMContentLoaded', () => {
+    if (!/\/topik\d+(\.html)?$/.test(location.pathname)) return;
+
+    // Thanh nhảy nhanh Câu 51–54
+    const sections = [...document.querySelectorAll('.wrapper')].filter(w => w.querySelector('.section-title'));
+    const bar = document.createElement('nav');
+    bar.className = 'q-jump';
+    bar.setAttribute('aria-label', 'Chọn câu');
+    const buttons = sections.map(sec => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = sec.querySelector('.section-title').firstChild.textContent.trim();
+        b.addEventListener('click', () => sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+        bar.appendChild(b);
+        return b;
+    });
+    document.body.appendChild(bar);
+    let queued = false;
+    const mark = () => {
+        queued = false;
+        let now = 0;
+        sections.forEach((sec, i) => { if (sec.getBoundingClientRect().top < innerHeight * 0.4) now = i; });
+        buttons.forEach((b, i) => {
+            b.classList.toggle('active', i === now);
+            if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+
+    // Nút "Xem phân tích": bấm lần nữa thì đóng lại; chữ trên nút theo đúng trạng thái đang mở/đóng
+    document.querySelectorAll('[id^="btn-exp-"]').forEach(btn => {
+        const box = document.getElementById(btn.id.replace('btn-', ''));
+        if (!box) return;
+        const sync = () => {
+            const open = box.style.display === 'block';
+            const text = open ? 'Ẩn phân tích' : 'Xem phân tích';
+            if (btn.dataset.state !== text) { btn.dataset.state = text; btn.textContent = text; }
+            btn.setAttribute('aria-expanded', open);
+            if (open) btn.style.display = ''; // chấm xong phân tích tự mở thì phải có nút để đóng
+        };
+        btn.removeAttribute('onclick');
+        btn.addEventListener('click', () => { box.style.display = box.style.display === 'block' ? 'none' : 'block'; });
+        new MutationObserver(sync).observe(box, { attributes: true, attributeFilter: ['style'] });
+        sync();
+    });
+});
