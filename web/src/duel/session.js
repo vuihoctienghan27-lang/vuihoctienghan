@@ -2,6 +2,7 @@
 // duel-tug.js (kéo co), duel-ninja.js (ninja), duel-bot.js (phòng giả trong bộ nhớ khi đấu với máy).
 import { db, fieldValue, userDoc } from '../shared/firebase.js';
 import { shuffle } from '../shared/shuffle.js';
+import { resultHtml } from './result.js';
 import { cleanCode, newCode, openRooms, opponentOf, quizQuestions, rewardOf, toPool } from './logic.js';
 
 const HEARTBEAT_MS = 12 * 1000;
@@ -175,6 +176,7 @@ export function createSession({ me, name, show }) {
       opName: () => (room ? opponentOf(room, me.uid).name : 'Đối thủ'),
       container: document.getElementById(containerId),
       giveReward,
+      resultHtml,
       onDone: () => { over = true; },
     };
     c.serverOffset = () => window.DuelNinja.serverOffset(c);
@@ -196,7 +198,7 @@ export function createSession({ me, name, show }) {
       ...(!bot && { duelPlayed: increment(1), duelWins: increment(outcome === 'win' ? 1 : 0) }),
     }, { merge: true }).then(() => {
       const box = document.getElementById('duReward'); // nằm trong bảng kết quả do script trò chơi vẽ
-      if (box) box.innerHTML = `${window.UIIcons.svg('star')}+${exp} EXP`;
+      if (box) box.textContent = `+${exp} EXP`;
       window.Badges?.check?.();
     });
     save().catch(() => setTimeout(() => save().catch((e) => console.warn('[Duel] Không cộng được EXP:', e)), EXP_RETRY_MS));

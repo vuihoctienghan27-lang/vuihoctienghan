@@ -12,6 +12,7 @@ export const MODES = [
 ];
 // 'quiz' (trò trắc nghiệm cũ, có thể còn lưu trong máy) nay là kéo co
 export const toGame = (saved) => (saved === 'ninja' ? 'ninja' : 'tug');
+export const toLevel = (saved) => (['easy', 'medium', 'hard'].includes(saved) ? saved : 'medium');
 export const toMode = (saved) => (MODES.some((m) => m.id === saved) ? saved : 'ko2vi');
 
 export const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');

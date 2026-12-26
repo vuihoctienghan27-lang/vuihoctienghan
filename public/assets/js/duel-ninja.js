@@ -64,15 +64,14 @@
 
     const CSS = `
     .nj-top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 18px; color: #fff; margin-bottom: 10px;
-        background: linear-gradient(135deg, #142657, #312e81 55%, #7c3aed); box-shadow: 0 12px 26px -12px rgba(124,58,237,.55); }
+        background: #142657; }
     .nj-pl { min-width: 0; display: flex; align-items: center; gap: 10px; }
     .nj-pl.op { flex-direction: row-reverse; text-align: right; }
     .nj-pl .nm { font-size: .8em; font-weight: 700; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nj-pl .sc { font-size: 1.8em; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
     .nj-pl .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(255,255,255,.2); }
     .nj-pl.me .dot { background: #3b82f6; } .nj-pl.op .dot { background: #f43f5e; }
-    .nj-mid { text-align: center; font-size: .75em; font-weight: 800; opacity: .9; white-space: nowrap; }
-    .nj-mid b { display: block; font-size: 1.25em; font-style: italic; color: #fde047; }
+    .nj-mid { text-align: center; font-size: .95em; font-weight: 700; white-space: nowrap; }
     .nj-arena { position: relative; overflow: hidden; height: clamp(250px, 54vh, 470px); border-radius: 20px; touch-action: manipulation; user-select: none; -webkit-user-select: none;
         background: linear-gradient(180deg, #0b1437 0%, #1e1b4b 45%, #4c1d95 78%, #7e22ce 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); contain: strict; }
     .nj-moon { position: absolute; right: 12%; top: 9%; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 38% 38%, #fffbeb, #fde68a 60%, #f59e0b); box-shadow: 0 0 40px 8px rgba(253,230,138,.35); }
@@ -110,15 +109,12 @@
     .nj-count { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; background: rgba(15,10,46,.55); }
     .nj-count b { font-size: 5.5em; font-weight: 900; line-height: 1; text-shadow: 0 8px 26px rgba(0,0,0,.5); }
     .nj-count small { font-weight: 800; opacity: .9; margin-top: 6px; padding: 0 16px; }
-    .nj-timer { position: absolute; left: 0; top: 0; height: 4px; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); z-index: 5; transform-origin: left; width: 100%; }
+    .nj-timer { position: absolute; left: 0; top: 0; height: 4px; background: #60a5fa; z-index: 5; transform-origin: left; width: 100%; }
     .nj-form { display: flex; gap: 8px; margin-top: 10px; }
     .nj-form input { flex: 1; min-width: 0; font-size: 17px !important; font-weight: 700; }
     .nj-form input.shake { animation: njShake .3s; border-color: #fb7185 !important; }
     @keyframes njShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
     .nj-hint { font-size: .82em; color: var(--text-sub); font-weight: 600; text-align: center; margin-top: 8px; }
-    .nj-who { display: inline-flex; align-items: center; gap: 5px; font-size: .78em; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-    .nj-who.me { background: #dbeafe; color: #1d4ed8; } .nj-who.op { background: #ffe4e6; color: #be123c; } .nj-who.none { background: var(--soft); color: var(--text-sub); }
-    body.dark-mode .nj-who.me { background: #1e3a8a; color: #bfdbfe; } body.dark-mode .nj-who.op { background: #4c0519; color: #fecdd3; }
     @media (max-width: 600px) { .nj-ninja { width: 52px; height: 64px; } .nj-word { font-size: .9em; max-width: 56%; } .nj-pl .sc { font-size: 1.45em; } .nj-moon { width: 38px; height: 38px; } }
     @media (prefers-reduced-motion: reduce) { .nj-ninja .nj-tail { animation: none; } }`;
 
@@ -234,7 +230,7 @@
         box.innerHTML = `
             <div class="nj-top">
                 <div class="nj-pl me"><span class="dot"></span><div style="min-width:0"><div class="nm">${ctx.esc(ctx.myName)}</div><div class="sc" id="njMeScore">0</div></div></div>
-                <div class="nj-mid"><b>VS</b><span id="njLeft">${room.questions.length} từ</span></div>
+                <div class="nj-mid"><span id="njLeft">${room.questions.length} từ</span></div>
                 <div class="nj-pl op"><span class="dot"></span><div style="min-width:0"><div class="nm" id="njOpName"></div><div class="sc" id="njOpScore">0</div></div></div>
             </div>
             <div class="nj-arena" id="njArena">
@@ -252,9 +248,9 @@
             <form class="nj-form" id="njForm" autocomplete="off">
                 <input id="njInput" class="lx-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"
                     placeholder="${room.ninjaMode === 'vi2ko' ? '한국어로 입력…' : room.ninjaMode === 'mix' ? 'Nghĩa tiếng Việt / 한국어…' : 'Nhập nghĩa tiếng Việt…'}" maxlength="80">
-                <button type="submit" class="lx-btn lx-btn-coral" id="njFire">${ctx.ic('bolt')}Phi!</button>
+                <button type="submit" class="lx-btn du-primary" id="njFire">Phi!</button>
             </form>
-            <div class="nj-hint">${modeHint} · Ai đúng trước người đó ăn điểm</div>`;
+            <div class="nj-hint">${modeHint}. Ai đúng trước được điểm.</div>`;
         el = { arena: $('njArena'), input: $('njInput'), me: $('njMe'), op: $('njOp'), count: $('njCount'), timer: $('njTimer') };
         measure();
         resizeObs = new ResizeObserver(measure);
@@ -613,40 +609,15 @@
         const myS = hits(uidMe()), opS = hits(ctx.opId());
         const outcome = myS > opS ? 'win' : myS < opS ? 'lose' : 'draw';
         if (room.status !== 'finished') ctx.roomRef.update({ status: 'finished', endedAt: ctx.FV().serverTimestamp() }).catch(() => {});
-        const { esc, tile, ic } = ctx;
-        const N = room.questions.length;
-        const winnerName = outcome === 'win' ? ctx.myName : outcome === 'lose' ? opName() : '';
-        const title = outcome === 'win' ? 'Chiến thắng!' : outcome === 'lose' ? 'Thua mất rồi!' : 'Hoà!';
-        const box = (name, score, state, you, miss) => `<div class="du-score-box ${state}">
-            ${state === 'win' ? `<span class="du-crown">${tile('crown', 'amber')}</span>` : ''}
-            <div class="n"><span>${esc(name)}</span>${you ? '<span class="lx-badge reading">Bạn</span>' : ''}</div>
-            <b>${score}</b><div class="c">từ đã phá · ${miss} lần trượt</div></div>`;
+        const N = room.questions.length, left = N - myS - opS;
         const op = room['s_' + ctx.opId()] || {};
-        const rows = room.questions.map((q, i) => {
-            const u = claims.get(i);
-            const who = u === uidMe() ? '<span class="nj-who me">Bạn</span>' : u ? `<span class="nj-who op">${esc(opName())}</span>` : '<span class="nj-who none">Rơi mất</span>';
-            return `<div class="du-review-row"><span class="i">${i + 1}</span><span class="w" lang="ko">${esc(q.w)}</span><span class="m">${esc(q.m)}</span>${who}</div>`;
-        }).join('');
         ctx.show('duResult');
-        $('duResult').innerHTML = `
-            <section class="lx-banner duel du-res-banner ${outcome}">
-                ${tile(outcome === 'win' ? 'trophy' : outcome === 'lose' ? 'shield' : 'swords', 'violet', 'lg')}
-                <div class="du-res-title">${title}</div>
-                <div class="du-res-sub">Ninja phi tiêu · ${myS} – ${opS}${winnerName ? ' · ' + esc(winnerName) + ' thắng' : ''}${opLeft ? ' · ' + esc(opName()) + ' đã rời trận' : ''}</div>
-                <div id="duReward" class="du-reward"></div>
-            </section>
-            <div class="lx-card"><div class="du-score-row">
-                ${box(ctx.myName, myS, outcome === 'win' ? 'win' : '', true, myMiss)}
-                ${box(opName(), opS, outcome === 'lose' ? 'win' : '', false, op.misses || 0)}
-            </div></div>
-            <div class="lx-card">
-                <div class="lx-sec">${tile('list', 'blue', 'sm')}<div><div class="lx-sec-t">Các từ trong trận</div><div class="lx-sec-s">Bạn phá ${myS}/${N} từ · ${N - myS - opS} từ rơi mất</div></div></div>
-                <div class="du-review">${rows}</div>
-            </div>
-            <div class="lx-card du-actions">
-                <button class="lx-btn lx-btn-coral" onclick="Duel.rematch()">${ic('swords')}Thách đấu lại</button>
-                <button class="lx-btn" onclick="Duel.toLobby()">${ic('home')}Về sảnh</button>
-            </div>`;
+        $('duResult').innerHTML = ctx.resultHtml({
+            outcome, sub: (left ? left + '/' + N + ' từ rơi mất, không ai phá được.' : 'Không từ nào rơi mất.') + (opLeft ? ' ' + opName() + ' đã rời trận.' : ''),
+            me: { name: ctx.myName, score: myS, note: myMiss + ' lần gõ sai' }, op: { name: opName(), score: opS, note: (op.misses || 0) + ' lần gõ sai' },
+            rows: room.questions.map((q, i) => { const u = claims.get(i); return { word: q.w, meaning: q.m, who: u ? (u === uidMe() ? 'me' : 'op') : null }; }),
+            reviewTitle: 'Xem lại ' + N + ' từ', nobody: 'Rơi mất'
+        });
         if (outcome === 'win' && typeof confetti === 'function') confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
         ctx.giveReward(outcome);
         const c = ctx; stop(); c.onDone && c.onDone();

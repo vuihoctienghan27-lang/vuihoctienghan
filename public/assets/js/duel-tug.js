@@ -228,8 +228,8 @@
     .tg-scene.done { position: relative; top: auto; }
     .tg-hud { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 12px; gap: 8px; pointer-events: none; }
     .tg-pl { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px; background: rgba(255,255,255,.88); box-shadow: 0 4px 12px -4px rgba(0,0,0,.25);
-        min-width: 0; max-width: 30%; color: #0f172a; }
-    .tg-pl span { max-width: 90px; }
+        min-width: 0; max-width: 42%; color: #0f172a; }
+    .tg-pl span { max-width: 190px; }
     .tg-pl.op { flex-direction: row-reverse; padding: 5px 5px 5px 12px; }
     .tg-pl b { font-size: 1.35em; font-weight: 900; min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-variant-numeric: tabular-nums; }
     .tg-pl.me b { background: #2563eb; } .tg-pl.op b { background: #e11d48; }
@@ -242,7 +242,6 @@
     @keyframes tgPulse { 50% { box-shadow: 0 0 0 7px rgba(37,99,235,.25); } }
     .tg-banner { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-weight: 900; font-size: 1.6em; color: #fff; text-shadow: 0 3px 12px rgba(0,0,0,.45); white-space: nowrap; pointer-events: none; }
     .tg-q { text-align: center; padding: 12px 14px; position: relative; }
-    .tg-q .du-ask { font-size: .72em; padding: 3px 10px; }
     .tg-q .du-word { font-size: 2.1em; margin: 6px 0 10px; }
     .tg-q .du-timer { height: 8px; margin-bottom: 12px; }
     .tg-q .du-answers { grid-template-columns: 1fr 1fr !important; gap: 8px; }
@@ -258,12 +257,9 @@
     .tg-count b { font-size: 4em; font-weight: 900; color: var(--primary); line-height: 1; }
     .tg-count small { font-weight: 700; color: var(--text-sub); margin-top: 6px; }
     .du-ans.pending { border-color: #34d399; }
-    .nj-who { display: inline-flex; align-items: center; font-size: .78em; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-    .nj-who.me { background: #dbeafe; color: #1d4ed8; } .nj-who.op { background: #ffe4e6; color: #be123c; } .nj-who.none { background: var(--soft); color: var(--text-sub); }
-    body.dark-mode .nj-who.me { background: #1e3a8a; color: #bfdbfe; } body.dark-mode .nj-who.op { background: #4c0519; color: #fecdd3; }
     @media (max-width: 600px) { .tg-q .du-word { font-size: 1.7em; } .tg-q .du-ans { font-size: .86em; min-height: 46px; }
         .tg-pl { padding: 3px 9px 3px 3px; } .tg-pl.op { padding: 3px 3px 3px 9px; } .tg-hud { padding: 7px 8px; }
-        .tg-pl span { max-width: 80px; } .tg-pl b { min-width: 26px; height: 26px; font-size: 1.1em; } .tg-banner { font-size: 1.15em; } }`;
+        .tg-pl span { max-width: 96px; } .tg-pl b { min-width: 26px; height: 26px; font-size: 1.1em; } .tg-banner { font-size: 1.15em; } }`;
 
     // ───────────────────────── TRẠNG THÁI ─────────────────────────
     let ctx = null, room = null, scene = 0, claims = new Map(), claimsUnsub = null, raf = 0, logicTimer = null, startLocal = 0, syncing = false;
@@ -388,6 +384,7 @@
         if (open) {
             const left = Math.max(0, sched.D[k] - t);
             $('tgTimer').style.width = (left / Q_MS * 100).toFixed(2) + '%';
+            $('tgTimer').classList.toggle('low', left <= 3000);
             if (left <= 0 && !myAns[k]) lockButtons(k, null);
             renderStatus(k, t);
         } else {
@@ -435,8 +432,8 @@
                 <div class="tg-banner" id="tgBanner"></div>
             </div>
             <div class="lx-card tg-q" id="tgQ">
-                <span class="du-ask"><span class="ui-ic">${ctx.ic('sparkle')}</span><span id="tgQNum">Câu 1 / ${room.questions.length}</span></span>
-                <div class="du-word" id="tgWord">…</div>
+                <div class="du-ask" id="tgQNum">Câu 1 / ${room.questions.length}</div>
+                <div class="du-word" id="tgWord" lang="ko">…</div>
                 <div class="du-timer"><div id="tgTimer"></div></div>
                 <div class="du-answers" id="tgAnswers"></div>
                 <div class="tg-fb info" id="tgFb"></div>
@@ -617,33 +614,14 @@
         computeSchedule();
         const st = standing(1e12), outcome = st.me > st.op ? 'win' : st.me < st.op ? 'lose' : 'draw';
         if (room.status !== 'finished') ctx.roomRef.update({ status: 'finished', endedAt: ctx.FV().serverTimestamp() }).catch(() => {});
-        const { esc, tile, ic } = ctx, N = sched.n, opName = ctx.opName();
-        const title = outcome === 'win' ? 'Chiến thắng!' : outcome === 'lose' ? 'Thua mất rồi!' : 'Hoà!';
-        const sub = outcome === 'win' ? esc(opName) + ' bị kéo qua vạch đỏ!' : outcome === 'lose' ? 'Bạn bị kéo qua vạch đỏ — thử lại nhé!' : 'Hai bên ngang sức, dây đứng yên ở giữa.';
-        const box = (name, score, state, you) => `<div class="du-score-box ${state}">
-            ${state === 'win' ? `<span class="du-crown">${tile('crown', 'amber')}</span>` : ''}
-            <div class="n"><span>${esc(name)}</span>${you ? '<span class="lx-badge reading">Bạn</span>' : ''}</div>
-            <b>${score}</b><div class="c">câu thắng / ${N}</div></div>`;
-        const rows = room.questions.map((q, k) => {
-            const w = sched.W[k];
-            const who = w === uidMe() ? '<span class="nj-who me">Bạn</span>' : w ? `<span class="nj-who op">${esc(opName)}</span>` : '<span class="nj-who none">Không ai</span>';
-            return `<div class="du-review-row"><span class="i">${k + 1}</span><span class="w" lang="ko">${esc(q.w)}</span><span class="m">${esc(q.o[q.a])}</span>${who}</div>`;
-        }).join('');
-        $('tgQ').outerHTML = `
-            <div class="lx-card" style="text-align:center;padding:20px;">
-                <div class="du-res-title" style="margin:4px 0;">${title}</div>
-                <div class="du-res-sub" style="color:var(--text-sub);">${sub}${opLeft ? ' · ' + esc(opName) + ' đã rời trận' : ''}</div>
-                <div id="duReward" class="du-reward" style="background:var(--soft);"></div>
-            </div>
-            <div class="lx-card"><div class="du-score-row">${box(ctx.myName, st.me, outcome === 'win' ? 'win' : '', true)}${box(opName, st.op, outcome === 'lose' ? 'win' : '', false)}</div></div>
-            <div class="lx-card">
-                <div class="lx-sec">${tile('list', 'blue', 'sm')}<div><div class="lx-sec-t">Xem lại các câu</div><div class="lx-sec-s">Bạn thắng ${st.me}/${N} câu</div></div></div>
-                <div class="du-review">${rows}</div>
-            </div>
-            <div class="lx-card du-actions">
-                <button class="lx-btn lx-btn-coral" onclick="Duel.rematch()">${ic('swords')}Thách đấu lại</button>
-                <button class="lx-btn" onclick="Duel.toLobby()">${ic('home')}Về sảnh</button>
-            </div>`;
+        const N = sched.n, opName = ctx.opName();
+        const sub = outcome === 'win' ? opName + ' bị kéo qua vạch đỏ.' : outcome === 'lose' ? 'Bạn bị kéo qua vạch đỏ.' : 'Hai bên ngang sức, dây đứng yên ở giữa.';
+        $('tgQ').outerHTML = ctx.resultHtml({
+            outcome, sub: sub + (opLeft ? ' ' + opName + ' đã rời trận.' : ''),
+            me: { name: ctx.myName, score: st.me }, op: { name: opName, score: st.op },
+            rows: room.questions.map((q, k) => ({ word: q.w, meaning: q.o[q.a], who: sched.W[k] ? (sched.W[k] === uidMe() ? 'me' : 'op') : null })),
+            reviewTitle: 'Xem lại ' + N + ' câu', nobody: 'Không ai'
+        });
         if (outcome === 'win' && typeof confetti === 'function') confetti({ particleCount: 180, spread: 90, origin: { y: 0.35 } });
         ctx.giveReward(outcome);
         // Giữ khung cảnh (người thua nằm ngã) và nhạc; chỉ dừng logic

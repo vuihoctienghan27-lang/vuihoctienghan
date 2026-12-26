@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Tile } from '../shared/icons.jsx';
-import { toGame, toMode } from './logic.js';
+import { toGame, toLevel, toMode } from './logic.js';
 import { createSession } from './session.js';
 import Lobby from './Lobby.jsx';
 import Waiting from './Waiting.jsx';
@@ -12,7 +12,7 @@ const write = (key, value) => { try { localStorage.setItem(key, value); } catch 
 export default function Duel() {
   const [user, setUser] = useState(undefined); // undefined = chưa biết, null = chưa đăng nhập
   const [view, setView] = useState({ screen: 'lobby', room: null });
-  const [setup, setSetup] = useState({ game: toGame(read('duel_game')), mode: toMode(read('duel_ninja_mode')), source: 'topik' });
+  const [setup, setSetup] = useState({ game: toGame(read('duel_game')), mode: toMode(read('duel_ninja_mode')), level: toLevel(read('duel_bot_level')), source: 'topik' });
   const session = useRef(null);
   const busy = useRef(false);
 
@@ -28,10 +28,14 @@ export default function Duel() {
     return () => session.current.close();
   }, [uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Sang màn hình khác thì về đầu trang (không làm khi phòng chờ chỉ cập nhật dữ liệu)
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [view.screen]);
+
   const change = (part) => {
     setSetup((old) => ({ ...old, ...part }));
     if (part.game) write('duel_game', part.game);
     if (part.mode) write('duel_ninja_mode', part.mode);
+    if (part.level) write('duel_bot_level', part.level);
   };
 
   // Bấm đúp trên điện thoại dễ tạo hai phòng → làm xong việc này mới nhận việc khác.
@@ -65,7 +69,9 @@ export default function Duel() {
         )}
         {user && view.screen === 'lobby' && <Lobby uid={uid} setup={setup} onChange={change} run={run} />}
         {user && view.screen === 'waiting' && (
-          <Waiting key={view.room.id} uid={uid} room={view.room} onInvite={(id) => session.current.invite(id)} onCancel={() => session.current.toLobby()} />
+          <Waiting
+            key={view.room.id} uid={uid} room={view.room} onInvite={(id) => session.current.invite(id)} onCancel={() => session.current.toLobby()}
+            onBot={() => run((s) => { s.toLobby(); return s.playBot(setup, setup.level); })} />
         )}
         {/* Ba khung để trống cho duel-ninja.js và duel-tug.js tự vẽ */}
         <div id="duNinja" className={hide('duNinja')} />

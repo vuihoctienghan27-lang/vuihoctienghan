@@ -37,4 +37,12 @@ assert.deepEqual(['win', 'draw', 'lose'].map((o) => d.rewardOf(o)), [15, 8, 3]);
 assert.equal(d.rewardOf('draw', [12, 6, 2]), 6);
 assert.deepEqual([d.initials('Nguyễn Văn An'), d.initials('')], ['VA', '?']);
 
+// Bảng kết quả dùng chung: tên người chơi do người khác đặt nên phải thoát ký tự HTML
+globalThis.window = { UIIcons: { tile: () => '' } };
+const { resultHtml } = await import('../web/src/duel/result.js');
+const html = resultHtml({ outcome: 'lose', sub: 'x', me: { name: 'An', score: 2 }, op: { name: '<img src=x>', score: 5 }, rows: [{ word: '배', meaning: 'a < b', who: 'op' }, { word: '눈', meaning: 'mắt', who: null }], reviewTitle: 'Xem lại', nobody: 'Không ai' });
+assert.ok(!html.includes('<img') && !html.includes('a < b'));
+assert.ok(html.includes('Bạn thua rồi') && html.includes('Không ai') && html.includes('id="duReward"'));
+assert.ok(html.includes('Duel.rematch()') && html.includes('Duel.toLobby()'));
+
 console.log('duel: OK');

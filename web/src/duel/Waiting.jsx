@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
 import { db } from '../shared/firebase.js';
-import { Icon, Tile } from '../shared/icons.jsx';
+import { Icon } from '../shared/icons.jsx';
 import { initials } from './logic.js';
 
-export default function Waiting({ uid, room, onInvite, onCancel }) {
+export default function Waiting({ uid, room, onInvite, onCancel, onBot }) {
   return (
     <div className="lx-card du-wait">
-      <div className="du-radar"><Tile name="swords" tone="violet" size="lg" /></div>
+      <div className="du-radar" aria-hidden="true"><i /></div>
       <div className="du-wait-t">{room.open ? 'Đang tìm đối thủ…' : 'Đang chờ bạn bè vào phòng…'}</div>
-      <div className="du-wait-s">{room.open ? 'Trận sẽ bắt đầu ngay khi có người tham gia.' : 'Gửi mã phòng hoặc link mời cho bạn bè.'}</div>
+      <div className="du-wait-s">{room.open ? 'Trận tự bắt đầu khi có người vào. Bạn cứ để mở trang này.' : 'Gửi mã phòng hoặc link mời cho bạn bè.'}</div>
       {!room.open && (
         <div className="du-roombox">
           <div className="du-code-l">Mã phòng</div>
           <div className="du-code" aria-label={room.id}>{[...room.id].map((c, i) => <span key={i}>{c}</span>)}</div>
-          <div className="du-row du-center"><button className="lx-btn lx-btn-primary" onClick={() => copyLink(room.id)}><Icon name="link" />Sao chép link mời</button></div>
+          <div className="du-row du-center"><button className="lx-btn du-primary" onClick={() => copyLink(room.id)}><Icon name="link" />Sao chép link mời</button></div>
           <Friends uid={uid} onInvite={onInvite} />
         </div>
       )}
-      <button className="lx-btn lx-btn-soft du-cancel" onClick={onCancel}>Huỷ</button>
+      <div className="du-actions">
+        {room.open && <button className="lx-btn" onClick={onBot}>Đấu với máy luôn</button>}
+        <button className="lx-btn lx-btn-soft" onClick={onCancel}>{room.open ? 'Ngừng tìm' : 'Huỷ phòng'}</button>
+      </div>
     </div>
   );
 }
