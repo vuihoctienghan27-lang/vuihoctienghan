@@ -6,7 +6,7 @@ import { INDEX, Message, Problem, isAdmin, useUser } from './access.jsx';
 import { cleanLesson, exerciseStats, lessonUrl, pronStats, splitTitle, visibleUnits } from './logic.js';
 import { LessonContext, WordPop, cx, useSaved } from './parts.jsx';
 import { stop } from './player.js';
-import { useStickyTabs, useTabScroll } from './tabScroll.js';
+import { useStickyTabs, useTabScroll } from '../shared/tabScroll.js';
 import Words from './Words.jsx';
 import Grammar from './Grammar.jsx';
 import Dialogues from './Dialogues.jsx';

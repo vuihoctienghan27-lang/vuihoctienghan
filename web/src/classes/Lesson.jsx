@@ -8,6 +8,7 @@ import { BulkDialog } from '../vocab/dialogs.jsx';
 import { enrich, enrichOffline } from '../vocab/lexicon.js';
 import { realWords, reorder } from '../vocab/logic.js';
 import GrammarContent from '../shared/GrammarContent.jsx';
+import { useStickyTabs, useTabScroll } from '../shared/tabScroll.js';
 import { bookLink, byOrder, exerciseId, lessonWords, nextOrder, shortName, stageOf } from './logic.js';
 import { grammarHtml } from './grammarHtml.js';
 import { addWords, changeWords, deleteGrammar, saveStatus } from './data.js';
@@ -51,7 +52,12 @@ export default function Lesson({ folder, lesson, user, teacher, view, show }) {
 
   // Giáo viên mở link bài tập: phần chấm bài còn ở trang cũ
 
-  const tab = (name) => go({ folderId: id, lesson, tab: name }, true);
+  const sentinel = useStickyTabs();
+  const rememberScroll = useTabScroll(open, sentinel);
+  const tab = (name) => {
+    if (name !== open) rememberScroll();
+    go({ folderId: id, lesson, tab: name }, true);
+  };
   const importWords = async (pairs) => {
     await addWords(id, lesson, pairs.map((p) => ({ ...p, ...enrichOffline(p.word, p.meaning) })), nextOrder(vocab.items || []));
     tell('success', 'Thành công', `Đã tạo ${pairs.length} từ mới trong bài học!`);
@@ -74,6 +80,7 @@ export default function Lesson({ folder, lesson, user, teacher, view, show }) {
           ) : <span className="cl-unlocked">🔑 Đã mở khóa</span>}
         </div>
       </div>
+      <div ref={sentinel} aria-hidden="true" />
       <div className="lesson-sub-tabs">
         <button className={`tab-btn-flat${open === 'words' ? ' active' : ''}`} onClick={() => tab('words')}>🎴 Từ vựng ({count(vocab)})</button>
         <button className={`tab-btn-flat${open === 'grammar' ? ' active' : ''}`} onClick={() => tab('grammar')}>📘 Ngữ pháp ({count(grammar)})</button>

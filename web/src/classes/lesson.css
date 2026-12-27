@@ -4,7 +4,17 @@
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 10px;
     margin-bottom: 20px;
+    position: sticky;
+    top: 8px;
+    z-index: 100;
+    border-radius: 12px;
+    transition: background .2s, box-shadow .2s;
 }
+/* Đang dính đỉnh: nền đặc để chữ bên dưới không lộ qua khe nút; navbar và dải che đỉnh trang ẩn đi (web/src/shared/tabScroll.js) */
+body.cl-tabs-stuck .lesson-sub-tabs { background: #fff; box-shadow: 0 0 0 6px #fff, 0 10px 28px 6px rgba(15, 23, 42, .18); }
+body.cl-lesson-page .global-nav { transition: transform .25s ease, opacity .2s ease; }
+body.cl-nav-hidden .global-nav { transform: translateY(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+body.cl-nav-hidden .top-gradient-mask { display: none; }
 @media (max-width: 650px) {
     .lesson-sub-tabs {
         grid-template-columns: repeat(3, 1fr) !important;

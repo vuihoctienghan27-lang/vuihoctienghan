@@ -19,7 +19,7 @@ npm run build      # build bản chính thức — chạy trước khi commit / 
    rồi `<script type="module" src="/assets/react/<tên>.js">`. Thêm `<meta name="robots" content="noindex">` khi còn chạy thử.
 3. Dùng lại đồ trong `src/shared/`: `firebase.js` (`useUid`, `userDoc` — không khởi tạo Firebase lần hai), `mount.jsx`,
    `icons.jsx` (bộ `ui-icons.js`), `useKeydown.js`, `text.js` (HTML → chữ thuần), `shuffle.js`, `speak.js` (đọc tiếng Hàn),
-   `translate.js` (Google dịch), `level.js` (EXP, danh hiệu), `dates.js` (ngày dạng YYYY-MM-DD).
+   `tabScroll.js` (thanh tab dính đỉnh, nhớ chỗ cuộn từng tab), `translate.js` (Google dịch), `level.js` (EXP, danh hiệu), `dates.js` (ngày dạng YYYY-MM-DD).
    Cửa sổ nổi phải dùng `createPortal(…, document.body)`: khung kính mờ (`backdrop-filter`) nhốt phần tử `position: fixed`.
 4. Tách phần tính toán ra file `.js` riêng, viết test ở `tests/<tên>.test.mjs`.
 5. So với trang cũ (máy tính + điện thoại, đăng nhập + chưa đăng nhập), rồi mới thay trang cũ và bỏ `noindex`.

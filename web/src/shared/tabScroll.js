@@ -1,7 +1,7 @@
 // Thanh tab dính đỉnh và vị trí cuộn riêng của từng tab
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
-const STICK_TOP = 8; // khớp `top` của .cl-tabs trong curriculum-learn.css
+const STICK_TOP = 8; // khớp `top` của .cl-tabs (curriculum-learn.css) và .lesson-sub-tabs (classes/lesson.css)
 
 // Cuộn qua thanh tab → ẩn navbar, thanh tab dính ở đỉnh. Trả về ref của vạch mốc đặt ngay trên thanh tab
 export function useStickyTabs() {
@@ -14,7 +14,7 @@ export function useStickyTabs() {
       const { top } = sentinel.current.getBoundingClientRect();
       const navbar = document.getElementById('globalNavbar');
       classList.toggle('cl-nav-hidden', top < (navbar ? 14 + navbar.offsetHeight : 70));
-      classList.toggle('cl-tabs-stuck', top <= STICK_TOP);
+      classList.toggle('cl-tabs-stuck', top <= STICK_TOP + 1);
     };
     const onScroll = () => { frame ||= requestAnimationFrame(update); };
     classList.add('cl-lesson-page');
