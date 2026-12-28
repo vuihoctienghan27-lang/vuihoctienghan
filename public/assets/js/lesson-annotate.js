@@ -8,6 +8,7 @@
      Bút laser, Tẩy, Màu + độ dày, Hoàn tác / Làm lại, Xóa hết.
    - Chữ (T) là phần tử HTML đè lên trang (nét chữ sắc ở mọi độ phân giải): khi đang chọn công cụ Chữ
      hoặc Chuột, bấm vào chữ để sửa, kéo chữ để di chuyển.
+   - Chuột phải: đổi nhanh công cụ đang dùng ↔ Chuột (Shift + chuột phải: menu của trình duyệt).
    - Dùng được cả trong Sổ tay nháp (lesson-notes.js): mở nháp thì lớp vẽ nổi lên trên cửa sổ nháp,
      nét vẽ trong nháp là một lớp riêng, gắn theo màn hình.
    API: window.LessonAnnotate = { mount, open, close, toggle, setPage, isOpen, isMounted }
@@ -48,6 +49,7 @@
         mounted: false,
         open: false,
         tool: 'pen',
+        lastTool: 'pen',    // công cụ dùng trước khi về Chuột (bấm chuột phải để quay lại)
         shape: 'arrow',
         stamp: '✓',
         color: COLORS[0],
@@ -455,6 +457,7 @@
     }
     // bấm vào chữ: kéo → di chuyển, thả ngay → sửa
     function onTextDown(e) {
+        if (e.button) return;   // chuột phải: để onContextMenu lo
         const el = e.target.closest('.lan-t');
         if (!el || !el._obj) return;
         e.preventDefault(); e.stopPropagation();
@@ -653,7 +656,7 @@
         bar.setAttribute('aria-label', 'Công cụ vẽ chú thích');
         bar.innerHTML = `
             <span class="lan-grip" title="Kéo để di chuyển thanh công cụ">${ICON.grip}</span>
-            ${btn('mouse', ICON.mouse, 'Chuột — bấm vào trang như bình thường (V / Esc)')}
+            ${btn('mouse', ICON.mouse, 'Chuột — bấm vào trang như bình thường (V / Esc). Bấm chuột phải để đổi qua lại với bút đang dùng')}
             ${btn('pen', ICON.pen, 'Bút vẽ tự do (P)')}
             ${btn('hl', ICON.hl, 'Bút dạ quang — giữ yên chuột ở cuối nét để nắn thẳng (H)')}
             ${btn('glitter', ICON.glitter, 'Bút kim tuyến — nhấn mạnh, tự biến mất sau ~3 giây (G)')}
@@ -827,6 +830,7 @@
     }
     function setTool(t) {
         finishText();
+        if (t === 'mouse' && st.tool !== 'mouse') st.lastTool = st.tool;
         st.tool = t;
         st.hover = null;
         bar.querySelectorAll('.lan-btn[data-id]').forEach(b => b.classList.toggle('active', b.dataset.id === t));
@@ -836,6 +840,20 @@
         canvas.style.cursor = tool === 'text' ? 'text' : tool === 'laser' ? 'none' : tool === 'eraser' ? 'cell' : 'crosshair';
         if (textLayer) textLayer._sig = null;
         render();
+    }
+
+    // ---------- Chuột phải: công cụ đang dùng ↔ Chuột ----------
+    let rightDown = false;   // chạm giữ (cảm ứng, bút) cũng sinh contextmenu nhưng không phải bấm chuột phải
+    function onContextMenu(e) {
+        if (!st.open || e.shiftKey) return;
+        if (st.drawing || st.erasing) { e.preventDefault(); return; }   // đang kéo dở nét
+        if (!rightDown) return;
+        rightDown = false;
+        // Ô nhập liệu và nút "Ô ví dụ" (chọn màu) có menu chuột phải riêng
+        if (e.target.closest('input, textarea, select, .swal2-container, #lnmInsertExampleBtn, .gfm-example')) return;
+        e.preventDefault(); e.stopPropagation();
+        closePops();
+        setTool(st.tool === 'mouse' ? st.lastTool : 'mouse');
     }
 
     // ---------- Phím tắt ----------
@@ -899,7 +917,9 @@
         window.addEventListener('scroll', () => { if (st.open) requestRender(); }, { passive: true });
         window.addEventListener('resize', () => { if (st.open) resizeCanvas(); });
         document.addEventListener('keydown', onKey);
+        document.addEventListener('contextmenu', onContextMenu, true);
         document.addEventListener('pointerdown', (e) => {
+            rightDown = e.button === 2 && e.pointerType !== 'touch';
             if (!e.target.closest('.lan-pop') && !e.target.closest('#lanBar')) closePops();
         }, true);
 

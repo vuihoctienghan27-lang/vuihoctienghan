@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { speakersOf } from './logic.js';
-import { Credits, Empty, Korean, Picture, PlayButton, SlowButton, ViButton, cx, useLesson } from './parts.jsx';
+import { Credits, Empty, Korean, Picture, PlayButton, SlowButton, cx, useLesson } from './parts.jsx';
 import { speak, toggleSequence, useSpeaking } from './player.js';
 
 const COLORS = ['#6366f1', '#0ea5e9', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6'];
@@ -22,7 +22,9 @@ export default function Dialogues() {
 function Dialogue({ id, dialogue, title }) {
   const { lines } = dialogue;
   const speakers = speakersOf(lines);
-  const [vi, setVi] = useState(true);
+  const translated = lines.flatMap((l, i) => (l.vi ? [i] : []));
+  const [vi, setVi] = useState([]); // câu đang hiện bản dịch, ẩn sẵn như tab Nghe
+  const allVi = vi.length === translated.length;
   const [role, setRole] = useState(''); // vai người học tự nói
   const [shown, setShown] = useState([]); // câu của vai đó đã hiện
   const roleNow = useRef(''); // đổi vai khi đang nghe thì câu sau theo vai mới
@@ -34,11 +36,11 @@ function Dialogue({ id, dialogue, title }) {
     onYourTurnEnd: show,
   });
   return (
-    <div className={cx('cl-dlg', !vi && 'no-vi')}>
+    <div className="cl-dlg cl-talk">
       <div className="head">
         <h3 className="kr">{`💬 ${title}`}</h3>
         <PlayButton sequence={id} label="▶ Nghe cả đoạn" onClick={play} /><SlowButton />
-        <ViButton on={vi} onToggle={() => setVi(!vi)} />
+        {translated.length > 0 && <button className={cx('cl-btn', allVi && 'on')} onClick={() => setVi(allVi ? [] : translated)}>{allVi ? '🙈 Ẩn bản dịch' : '🇻🇳 Hiện bản dịch'}</button>}
         {speakers.length > 0 && (
           <select aria-label="Luyện vai" value={role} onChange={(e) => pickRole(e.target.value)}>
             <option value="">🎭 Luyện vai: tắt</option>
@@ -52,7 +54,8 @@ function Dialogue({ id, dialogue, title }) {
         {lines.map((l, i) => {
           const mine = !!role && l.s === role;
           return (
-            <Line key={i} id={`${id}:${i}`} line={l} speakers={speakers} mine={mine} revealed={shown.includes(i)}
+            <Line key={i} id={`${id}:${i}`} line={l} speakers={speakers} no={i + 1} mine={mine} revealed={shown.includes(i)}
+              showVi={vi.includes(i)} onVi={() => setVi(vi.includes(i) ? vi.filter((x) => x !== i) : [...vi, i])}
               onToggle={mine ? () => setShown(shown.includes(i) ? shown.filter((x) => x !== i) : [...shown, i]) : undefined} />
           );
         })}
@@ -61,16 +64,16 @@ function Dialogue({ id, dialogue, title }) {
   );
 }
 
-function Line({ id, line, speakers, mine, revealed, onToggle }) {
+function Line({ id, no, line, speakers, mine, revealed, showVi, onVi, onToggle }) {
   const [speaking, ref] = useSpeaking(id);
   return (
-    <div ref={ref} className={cx('cl-line', sideOf(speakers, line.s), speaking && 'speaking', mine && 'mine', mine && revealed && 'reveal')} onClick={onToggle}>
+    <div ref={ref} className={cx('cl-line', sideOf(speakers, line.s), speaking && 'speaking', mine && 'mine', mine && revealed && 'reveal', showVi && 'show-vi')} onClick={onToggle}>
       <Avatar speakers={speakers} name={line.s} />
       <div className="cl-bub">
         {line.s && <div className="who">{line.s}</div>}
         <div className="ko kr"><Korean text={line.kr} /></div>
         <div className="mask">🎤 Lượt của bạn — nói xong chạm để xem</div>
-        {line.vi && <div className="vi">{line.vi}</div>}
+        {line.vi && <><div className="vi">{line.vi}</div><button className={cx('cl-vi-btn', showVi && 'on')} title="Xem / ẩn bản dịch" aria-label={`Bản dịch câu ${no}`} aria-expanded={showVi} onClick={(e) => { e.stopPropagation(); onVi(); }}>Dịch</button></>}
         <button className="say" title="Nghe câu này" aria-label="Nghe câu này" onClick={(e) => { e.stopPropagation(); speak(line.kr, { id, speaker: line.s }); }}>🔊</button>
       </div>
     </div>
