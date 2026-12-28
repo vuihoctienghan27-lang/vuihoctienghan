@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Bìa giáo trình</title>
+<!-- Bản vẽ gốc của bìa Tiếng Hàn tổng hợp (6) và Yonsei (12). Xuất ảnh: python tools/book-covers/build.py -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&family=Noto+Serif+KR:wght@600;900&family=Noto+Sans+KR:wght@500;700;900&display=block">
+<style>
+body { margin: 0; width: 3600px; display: grid; grid-template-columns: repeat(6, 600px); }
+svg { display: block; width: 600px; height: 800px; }
+.v { font-family: 'Be Vietnam Pro'; font-weight: 800; } .k { font-family: 'Noto Sans KR'; font-weight: 700; } .s { font-family: 'Noto Serif KR'; font-weight: 900; }
+</style></head><body><script>
+/* ---------- Tiếng Hàn tổng hợp: mỗi quyển một cảnh Hàn Quốc ---------- */
+const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+const R = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const roof = (cx, y, w, h, f) => P(`M${cx - w / 2} ${y} Q${cx - w * .3} ${y - h * .25} ${cx - w * .22} ${y - h} H${cx + w * .22} Q${cx + w * .3} ${y - h * .25} ${cx + w / 2} ${y} Q${cx + w * .3} ${y + h * .3} ${cx} ${y + h * .3} T${cx - w / 2} ${y}Z`, f);
+const pine = (x, y, s, f) => [0, 1, 2].map((i) => P(`M${x} ${y - (150 - i * 42) * s} L${x + (30 + i * 14) * s} ${y - (78 - i * 38) * s} H${x - (30 + i * 14) * s}Z`, f)).join('') + R(x - 5 * s, y - 6 * s, 10 * s, 22 * s, f);
+const scenes = {
+  1: (c) => C(420, 400, 92, c.sun) + P('M0 640 Q150 520 300 610 T600 560 V800 H0Z', c.b) // nhà hanok
+    + roof(290, 560, 470, 92, c.d) + R(118, 578, 344, 116, c.p) + [118, 200, 282, 364, 446].map((x) => R(x, 578, 16, 116, c.d)).join('')
+    + [146, 392].map((x) => R(x, 606, 44, 58, c.sun)).join('') + R(226, 600, 48, 94, c.b) + R(306, 600, 50, 94, c.b) + R(92, 694, 396, 20, c.d) + R(0, 714, 600, 86, c.a),
+  2: (c) => C(150, 440, 70, c.sun) + P('M0 660 Q170 560 330 600 T600 590 V800 H0Z', c.b) + P('M120 800 Q300 520 420 520 T640 760 V800Z', c.d) // tháp Namsan
+    + R(409, 372, 22, 170, c.p) + P('M372 398 H468 L452 440 H388Z', c.p) + R(364, 380, 112, 20, c.sun, 8) + R(384, 356, 72, 24, c.p, 6) + R(416, 270, 8, 90, c.p) + R(412, 300, 16, 36, c.sun)
+    + P('M0 740 Q200 660 600 740 V800 H0Z', c.a) + pine(90, 740, .7, c.d) + pine(170, 752, .5, c.d) + pine(540, 752, .55, c.p),
+  3: (c) => C(300, 430, 104, c.sun) + P('M0 620 L120 470 L200 560 L330 400 L450 550 L520 480 L600 580 V800 H0Z', c.b) + P('M330 400 L374 455 L340 448 L318 470 L286 454Z', c.p) // núi Seorak
+    + P('M0 700 L160 570 L290 680 L430 560 L600 690 V800 H0Z', c.d) + P('M0 750 Q300 690 600 750 V800 H0Z', c.a) + pine(70, 752, .85, c.p) + pine(520, 750, 1, c.p) + pine(440, 758, .6, c.p),
+  4: (c) => C(450, 420, 76, c.sun) + R(0, 640, 600, 160, c.b) // cầu dây văng trên biển
+    + [170, 430].map((x) => P(`M${x - 12} 700 L${x - 6} 440 H${x + 6} L${x + 12} 700Z`, c.p) + [40, 76, 112].map((d) => `<path d="M${x} ${452 + (112 - d) * .5} L${x - d} 612 M${x} ${452 + (112 - d) * .5} L${x + d} 612" stroke="${c.p}" stroke-width="5"/>`).join('')).join('')
+    + R(0, 608, 600, 18, c.p) + [0, 1, 2].map((i) => `<path d="M-40 ${686 + i * 38} q40 -26 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="${i % 2 ? c.d : c.a}" stroke-width="13"/>`).join(''),
+  5: (c) => C(300, 450, 88, c.sun) + [[0, 560, 90], [78, 500, 76], [470, 520, 70], [530, 570, 80]].map(([x, y, w]) => R(x, y, w, 260, c.b)).join('') // thành phố
+    + P('M262 720 L286 370 Q300 330 314 370 L338 720Z', c.p) + [[140, 540, 96], [352, 480, 100], [30, 630, 100], [450, 610, 110]].map(([x, y, w]) => R(x, y, w, 220, c.d) + [0, 1, 2, 3].flatMap((r) => [0, 1, 2].map((k) => (r * 2 + k + x) % 5 ? R(x + 14 + k * (w - 28) / 3, y + 18 + r * 27, 15, 15, c.sun) : '')).join('')).join('')
+    + R(0, 740, 600, 60, c.a),
+  6: (c) => C(300, 430, 118, c.sun) + P('M0 650 Q150 570 300 640 T600 620 V800 H0Z', c.b) // tháp đá nhiều tầng
+    + [[262, 470], [214, 530], [172, 596]].map(([x, y], i) => R(x + 26, y, 600 - 2 * x - 52, 48 + i * 4, c.p) + P(`M${x - 22} ${y} Q300 ${y - 16} ${622 - x} ${y} L${600 - x} ${y - 20} H${x}Z`, c.d)).join('')
+    + R(292, 400, 16, 54, c.d) + C(300, 404, 13, c.d) + C(300, 430, 17, c.d) + R(160, 660, 280, 26, c.d) + R(128, 686, 344, 28, c.p) + R(0, 714, 600, 86, c.a) + pine(70, 716, .75, c.d) + pine(538, 716, .9, c.d),
+};
+// g nền, b lớp xa, d mảng đậm, a mặt đất, p sáng, sun mặt trời, t chữ
+const TH = [
+  [1, '초급 1', 'Sơ cấp 1', { g: '#f7e3c4', b: '#eab98a', d: '#1f3a5f', a: '#c8553d', p: '#fff8ec', sun: '#f08a4b', t: '#1f3a5f' }],
+  [2, '초급 2', 'Sơ cấp 2', { g: '#cfe6dc', b: '#8fc3ac', d: '#1d5c4d', a: '#134338', p: '#fffaf0', sun: '#f2b84b', t: '#134338' }],
+  [3, '중급 1', 'Trung cấp 3', { g: '#f3c9a5', b: '#c9785c', d: '#7a3346', a: '#4a1f35', p: '#ffeeda', sun: '#fff0cf', t: '#4a1f35' }],
+  [4, '중급 2', 'Trung cấp 4', { g: '#bfe0ee', b: '#3f8fb5', d: '#1c4f7a', a: '#8ccbe0', p: '#ffffff', sun: '#ff8d6b', t: '#143a5c' }],
+  [5, '고급 1', 'Cao cấp 5', { g: '#2c2a5a', b: '#47448a', d: '#17163a', a: '#0f0e29', p: '#b9b4ee', sun: '#ffc857', t: '#ffffff' }],
+  [6, '고급 2', 'Cao cấp 6', { g: '#7d1f2f', b: '#a03a42', d: '#3a0f1d', a: '#260914', p: '#f3dcc0', sun: '#f0b35a', t: '#fff3e2' }],
+];
+const th = ([n, kr, lv, c]) => `<svg viewBox="0 0 600 800">${R(0, 0, 600, 800, c.g)}${scenes[n](c)}
+  <text class="k" x="72" y="82" font-size="34" fill="${c.t}">종합 한국어</text>
+  <text class="v" x="69" y="158" font-size="70" fill="${c.t}" letter-spacing="-2">Tiếng Hàn</text>
+  <text class="v" x="69" y="234" font-size="70" fill="${c.t}" letter-spacing="-2">tổng hợp</text>
+  <text class="v" x="554" y="236" font-size="190" style="font-weight:900" text-anchor="end" fill="${c.t}">${n}</text>
+  <text class="k" x="72" y="286" font-size="30" fill="${c.t}">${kr}<tspan class="v" style="font-weight:600" dx="16">${lv}</tspan></text></svg>`;
+
+/* ---------- Yonsei: 12 quyển = 12 phụ âm đầu; quyển -1 nền giấy, quyển -2 nền màu ---------- */
+const J = { // nét chữ trong khung 0..100
+  ㄱ: 'M12 16 H86 V92', ㄴ: 'M16 10 V84 H90', ㄷ: 'M88 16 H16 V84 H90', ㄹ: 'M14 14 H86 V50 H14 V86 H90', ㅁ: 'M16 16 H84 V84 H16Z',
+  ㅂ: 'M16 8 V88 H84 V8 M16 48 H84', ㅅ: 'M50 10 Q48 62 8 90 M44 46 Q60 76 92 90', ㅇ: 'M50 14 A36 36 0 1 0 50.1 14Z',
+  ㅈ: 'M10 16 H90 M50 16 Q48 64 8 90 M43 50 Q60 78 92 90', ㅊ: 'M34 11 H66 M10 37 H90 M50 37 Q48 74 8 95 M43 63 Q60 86 92 95',
+  ㅋ: 'M12 14 H86 V94 M14 52 H86', ㅌ: 'M88 14 H16 V86 H90 M16 50 H84',
+};
+const YS = [['#1f4fa3', '#f2a541'], ['#0f766e', '#f4a261'], ['#4d7c2f', '#e76f51'], ['#b4532a', '#2a6f97'], ['#7b2d5b', '#e0a030'], ['#2b2f4a', '#d1495b']];
+const ys = (n) => {
+  const lv = Math.floor(n / 2), part = n % 2 + 1, [m, ac] = YS[lv], paper = '#f6f0e3', dark = part === 2;
+  const bg = dark ? m : paper, ink = dark ? paper : m, d = Object.values(J)[n];
+  return `<svg viewBox="0 0 600 800">${R(0, 0, 600, 800, bg)}
+  <g transform="translate(92 262) scale(4.7)" fill="none" stroke-width="20" stroke-linejoin="miter"><path d="${d}" stroke="${ac}" transform="translate(5 5)"/><path d="${d}" stroke="${ink}"/></g>
+  <text class="s" x="70" y="118" font-size="78" fill="${ink}" letter-spacing="-3">연세</text>
+  <text class="s" x="70" y="206" font-size="78" fill="${ink}" letter-spacing="-3">한국어</text>
+  <text class="v" x="556" y="140" font-size="112" style="font-weight:900" text-anchor="end" fill="${ink}" letter-spacing="-5">${lv + 1}-${part}</text>
+  <text class="k" x="554" y="200" font-size="30" text-anchor="end" fill="${ink}">${part === 1 ? '1과–5과' : '6과–10과'}</text></svg>`;
+};
+document.body.insertAdjacentHTML('beforeend', TH.map(th).join('') + Array.from({ length: 12 }, (_, i) => ys(i)).join(''));
+</script></body></html>

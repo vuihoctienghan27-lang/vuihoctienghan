@@ -6,7 +6,7 @@
     const L = (no, kr, vi, topic, points) => ({ no, kr, vi, topic, points: points || [] });
     window.TONGHOP_BOOKS = [
         {
-            code: '1', title: 'Quyển 1', krTitle: '초급 1', level: 'Sơ cấp 1', color: '#2563eb', accent: '#0ea5e9', lessons: [
+            code: '1', title: 'Quyển 1', krTitle: '초급 1', level: 'Sơ cấp 1', color: '#1f3a5f', accent: '#c8553d', lessons: [
                 L(1, '소개', 'Giới thiệu', 'Chào hỏi, quốc tịch, nghề nghiệp', ['입니다 / 입니까?', '은/는', '이/가', '이/가 아니다']),
                 L(2, '학교', 'Trường học', 'Địa điểm, đồ dùng trong lớp học', ['여기/거기/저기', '이것/그것/저것', '에 있다/없다', '이/가']),
                 L(3, '일상생활', 'Sinh hoạt hằng ngày', 'Động từ và tính từ cơ bản', ['-ㅂ/습니다', '-ㅂ/습니까?', '을/를', '에서 (장소)']),
@@ -25,7 +25,7 @@
             ]
         },
         {
-            code: '2', title: 'Quyển 2', krTitle: '초급 2', level: 'Sơ cấp 2', color: '#059669', accent: '#10b981', lessons: [
+            code: '2', title: 'Quyển 2', krTitle: '초급 2', level: 'Sơ cấp 2', color: '#1d5c4d', accent: '#b9770e', lessons: [
                 L(1, '만남', 'Gặp gỡ', 'Thăm hỏi, giới thiệu người khác', ['-(으)ㄴ/는데', '-(으)ㄹ게요', '-(으)니까', '-(으)ㄹ래요']),
                 L(2, '약속', 'Hẹn gặp', 'Hẹn giờ, xin phép, từ chối', ['-지 말다', '-아/어도 되다', '-(으)면 안 되다', '-아/어야 되다']),
                 L(3, '물건 사기 (2)', 'Mua sắm (2)', 'So sánh, nhận xét trạng thái đồ vật', ['보다', 'A-(으)ㄴ', 'V-는', 'V-(으)ㄴ']),
@@ -44,7 +44,7 @@
             ]
         },
         {
-            code: '3', title: 'Quyển 3', krTitle: '중급 1', level: 'Trung cấp 3', color: '#d97706', accent: '#f59e0b', lessons: [
+            code: '3', title: 'Quyển 3', krTitle: '중급 1', level: 'Trung cấp 3', color: '#7a3346', accent: '#c05f3c', lessons: [
                 L(1, '학교 생활', 'Sinh hoạt ở trường', 'Đời sống sinh viên, đăng ký môn học', ['-(으)ㄹ 뿐만 아니라', '-는 덕분에', '-다(고) 하다', '-자마자']),
                 L(2, '대인 관계', 'Quan hệ xã hội', 'Giao tiếp, mối quan hệ bạn bè', ['-느라고', '-더니', '-(으)ㄴ/는 척하다', '-자고 하다']),
                 L(3, '건강', 'Sức khỏe', 'Thói quen sống khỏe, triệu chứng', ['-(으)ㄹ 텐데', '-아/어야 할 텐데', '-는 바람에', '-(으)라고 하다']),
@@ -63,7 +63,7 @@
             ]
         },
         {
-            code: '4', title: 'Quyển 4', krTitle: '중급 2', level: 'Trung cấp 4', color: '#dc2626', accent: '#ef4444', lessons: [
+            code: '4', title: 'Quyển 4', krTitle: '중급 2', level: 'Trung cấp 4', color: '#1c4f7a', accent: '#d9583a', lessons: [
                 L(1, '유행', 'Xu hướng / Thời trang', 'Trào lưu thời trang, phong cách', ['-(으)ㄴ/는 반면에', '-다시피', 'N에 따라(서)', '-(으)ㄴ/는 탓에']),
                 L(2, '집안일', 'Việc nhà', 'Phân công việc nhà, sinh hoạt gia đình', ['사동사 (-이/히/리/기/우/구/추)', '-고 말다', '-기 무섭게', '-는 대로']),
                 L(3, '감정', 'Cảm xúc', 'Biểu đạt cảm xúc tinh tế', ['어찌나 -(으)ㄴ/는지', '하도 -아/어서', '-(으)ㄹ 정도로', '-곤 하다']),
@@ -82,7 +82,7 @@
             ]
         },
         {
-            code: '5', title: 'Quyển 5', krTitle: '고급 1', level: 'Cao cấp 5', color: '#7c3aed', accent: '#8b5cf6', lessons: [
+            code: '5', title: 'Quyển 5', krTitle: '고급 1', level: 'Cao cấp 5', color: '#2c2a5a', accent: '#6c5ce0', lessons: [
                 L(1, '만남과 교류', 'Gặp gỡ và giao lưu', 'Giao lưu văn hóa, đối thoại xã giao', ['-(으)ㅁ에 따라', '-는 바', 'N(으)로 말미암아', '-고자']),
                 L(2, '서울', 'Seoul', 'Lịch sử và diện mạo thủ đô Seoul', ['N을/를 바탕으로', 'N에 자리 잡다', '-(으)리만큼', '-기 그지없다']),
                 L(3, '현대인의 건강', 'Sức khỏe của người hiện đại', 'Lối sống, stress, chăm sóc sức khỏe', ['-(으)ㄹ 지경이다', '-는 추세이다', '-기 나름이다', 'N은/는 물론이거니와']),
@@ -101,7 +101,7 @@
             ]
         },
         {
-            code: '6', title: 'Quyển 6', krTitle: '고급 2', level: 'Cao cấp 6', color: '#0f766e', accent: '#14b8a6', lessons: [
+            code: '6', title: 'Quyển 6', krTitle: '고급 2', level: 'Cao cấp 6', color: '#7d1f2f', accent: '#b5722a', lessons: [
                 L(1, '가족제도', 'Chế độ gia đình', 'Gia đình truyền thống và hiện đại', ['N을/를 둘러싼', '-(으)ㄴ/는 바가 크다', '-기 마련이다', '-는 반면']),
                 L(2, '과학과 미래', 'Khoa học và tương lai', 'Công nghệ mới, trí tuệ nhân tạo, đạo đức', ['N에 대한 논란이 있다', '-다는 점을 인정하다', '-기란 쉽지 않다', '-(으)ㄹ 전망/관측이다']),
                 L(3, '한국어와 사회', 'Tiếng Hàn và xã hội', 'Phương ngữ, biến đổi ngôn ngữ xã hội', ['N에서 비롯되다', 'N에 국한되지 않다', '-(으)ㄹ 뿐 아니라', '-는 셈 치다']),

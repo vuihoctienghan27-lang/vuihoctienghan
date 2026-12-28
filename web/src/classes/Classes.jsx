@@ -61,12 +61,13 @@ export default function Classes() {
   );
 }
 
-// Kệ sách Seoul và Tổng hợp (seoul-shelf.js, tonghop-shelf.js) tự vẽ vào phía trước phần tử mốc
+// Kệ sách Seoul, Tổng hợp, Yonsei (seoul-shelf.js, tonghop-shelf.js, yonsei-shelf.js) tự vẽ vào phía trước phần tử mốc
 function Shelves({ uid }) {
   const anchor = useRef(null);
   useEffect(() => {
     window.SeoulShelf?.mount(anchor.current);
     window.TonghopShelf?.mount(anchor.current);
+    window.YonseiShelf?.mount(anchor.current);
   }, [uid]);
   return <div><div ref={anchor} /></div>;
 }

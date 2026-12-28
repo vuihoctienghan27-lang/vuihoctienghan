@@ -67,6 +67,7 @@ public/
 | **Grammar** | `grammar-conjugator.js` + `-rules.js` + `-ui.js` | Bảng quy tắc + Máy chia ngữ pháp ở 3 nơi (mục "Quy tắc chia"): cửa sổ chi tiết `grammar/home.html`, tab Ngữ pháp giáo trình (`web/src/lesson/Grammar.jsx`, theo `libId`), ngữ pháp lớp ở `classes.html` (`web/src/shared/GrammarContent.jsx`), ghép theo tên bằng `keyFor`. Engine chia dùng chung, bảng cấu hình theo id ngữ pháp trong `grammar-library.js` (thêm ngữ pháp = thêm 1 dòng), nút "Từng bước"; MP3 giọng SunHi ở `grammar/audio/` (tạo bằng `tools/grammar-tts/gen.py`) |
 | **Duel** | `duel-ninja.js` / `ninja-match.js` | Trò Ninja phi tiêu (claims/{i} chỉ tạo 1 lần) và so khớp đáp án |
 | **Classes** | `web/src/classes/` | Thư mục lớp học 1:1 (Key Code qua `folder_keys`, bài tập, bài nộp, chấm bài); sổ từ dùng lại nút nhập mã, sổ tay nháp, dải "Bài tập cần làm" từ đây |
+| **Classes** | `seoul-shelf.js` + `tonghop-shelf.js` + `yonsei-shelf.js` | Kệ sách ở mục Giáo trình: khung chung `makeBookShelf()` trong `seoul-shelf.js`, mỗi bộ sách một cấu hình, dữ liệu ở `*-books.js`. Bìa Tổng hợp và Yonsei vẽ ở `tools/book-covers/covers.html`, xuất JPG bằng `python tools/book-covers/build.py` |
 | **Leaderboard** | `leaderboard.js` | Leaderboard V2 display with confetti animation |
 | **Vocab** | `mypage-vocab.js` | Sổ từ bản cũ, không trang nào nạp nữa; sổ từ cá nhân nay ở `web/src/vocab/` |
 | **Vocab** | `vocab-autowrap.js` | Auto-wrapping vocab highlighting in text |
