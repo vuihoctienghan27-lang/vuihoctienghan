@@ -71,7 +71,7 @@ export function completion(attempt, submission) {
 }
 
 // ── Giáo viên theo dõi bài tập ──
-export const studentName = (s) => s.studentName || s.displayName || (s.studentEmail || s.email || '').split('@')[0] || 'Học viên';
+export const studentName = (s) => s.teacherName || s.studentName || s.displayName || (s.studentEmail || s.email || '').split('@')[0] || 'Học viên';
 // Bài tương tác: học viên đã làm (mới nhất trước) rồi tới học viên trong lớp chưa làm. total = số câu chấm điểm của đề hiện tại
 export function quizRows(attempts, roster, total) {
   const seen = new Set(attempts.map((a) => a.id));
@@ -111,6 +111,22 @@ export function upcoming(folders, deadlines, now) {
   return folders.flatMap((folder) => Object.entries(deadlines[folder.id] || {}).map(([lesson, d]) => ({ folder, lesson, ...d })))
     .filter((d) => !d.done && Math.abs(d.due - now) < 7 * DAY)
     .sort((a, b) => a.due - b.due);
+}
+
+// ── Quyền của học viên ── students/{uid}.access: không có = xem được hết; { locked: true } = tạm khoá; { grammar: false } = không xem phần đó. firestore.rules chặn theo đúng các khoá này
+export const RIGHTS = [['words', '🎴 Từ vựng'], ['grammar', '📘 Ngữ pháp'], ['exercise', '📝 Bài tập'], ['book', '📚 Giáo trình']];
+// x: lớp kèm access của người đang xem (giáo viên thì không có access), hoặc bản ghi học viên
+export const allows = (x, part) => !x.access?.locked && x.access?.[part] !== false;
+// Chỉ lưu những gì khác mặc định. null = trở về mặc định
+export function changedAccess(access, key, on) {
+  const { [key]: _, ...rest } = access || {};
+  const next = on === (key !== 'locked') ? rest : { ...rest, [key]: on };
+  return Object.keys(next).length ? next : null;
+}
+// Bài làm ghi tên theo tài khoản; giáo viên đã đặt tên thì dùng tên đó
+export function withNames(docs, roster) {
+  const names = new Map(roster.filter((s) => s.teacherName).map((s) => [s.id, s.teacherName]));
+  return docs && docs.map((d) => (names.has(d.id) ? { ...d, studentName: names.get(d.id) } : d));
 }
 
 // ── Tiến độ học viên ── progress: { wordId: 0..3 }

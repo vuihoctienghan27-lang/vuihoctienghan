@@ -30,8 +30,8 @@ function Items({ items, anchor, onClose }) {
   useEffect(() => {
     const outside = (e) => { if (!box.current.contains(e.target) && !anchor.current.contains(e.target)) onClose(); };
     document.addEventListener('pointerdown', outside);
-    window.addEventListener('scroll', onClose, { once: true });
-    return () => { document.removeEventListener('pointerdown', outside); window.removeEventListener('scroll', onClose); };
+    window.addEventListener('scroll', onClose, { once: true, capture: true }); // capture: cả khi cuộn bên trong hộp thoại
+    return () => { document.removeEventListener('pointerdown', outside); window.removeEventListener('scroll', onClose, { capture: true }); };
   });
 
   return createPortal(

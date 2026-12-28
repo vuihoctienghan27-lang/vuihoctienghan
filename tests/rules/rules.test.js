@@ -569,6 +569,58 @@ test('vocabulary cá nhân: truy vấn từ theo src.c của chính mình', asyn
   await assertFails(getDocs(query(collection(db(BOB), `users/${ALICE}/vocabulary`), where('src.c', '==', 'cS'))));
 });
 
+test('quyền từng học viên: chặn đúng phần, tạm khoá chặn hết, học viên không tự sửa được', async () => {
+  const S = `shared_folders/F1/students/${ALICE}`, alice = db(ALICE, aliceEmail);
+  const setAccess = (access) => setDoc(doc(ADMIN(), S), { access }, { merge: true });
+  const words = () => getDocs(query(collection(alice, 'shared_folders/F1/words'), where('listName', '==', 'Bài 1')));
+  const grammar = () => getDocs(collection(alice, 'shared_folders/F1/grammar'));
+  const exercise = () => getDoc(doc(alice, 'shared_folders/F1/exercises/e1'));
+  const submit = () => setDoc(doc(alice, `shared_folders/F1/exercises/e1/submissions/${ALICE}`), { studentUid: ALICE, status: 'submitted' }, { merge: true });
+  const book = () => getDoc(doc(alice, 'curricula/cA/lessons/l1'));
+  await seedClassWithCurriculum();
+  await assertSucceeds(setDoc(doc(alice, `curricula/cA/readers/${ALICE}`), { folder: 'F1' }));
+  for (const read of [words, grammar, exercise, submit, book]) await assertSucceeds(read());
+
+  await assertSucceeds(updateDoc(doc(ADMIN(), S), { access: { words: false }, teacherName: 'Lan' }));
+  await assertFails(words());
+  for (const read of [grammar, exercise, book]) await assertSucceeds(read());
+  await assertSucceeds(updateDoc(doc(ADMIN(), S), { access: { grammar: false, exercise: false, book: false } }));
+  await assertSucceeds(words());
+  for (const read of [grammar, exercise, submit, book]) await assertFails(read());
+
+  // Không tự gỡ giới hạn: sửa, xoá rồi ghi danh lại, đổi tên giáo viên đặt
+  await assertFails(updateDoc(doc(alice, S), { access: {} }));
+  await assertFails(updateDoc(doc(alice, S), { access: deleteField() }));
+  await assertFails(updateDoc(doc(alice, S), { teacherName: 'x' }));
+  await assertFails(deleteDoc(doc(alice, S)));
+  await assertSucceeds(setDoc(doc(alice, S), { uid: ALICE, displayName: 'Alice', lastActiveAt: serverTimestamp() }, { merge: true }));
+
+  await setAccess({ locked: true });
+  for (const read of [words, grammar, exercise, submit, book]) await assertFails(read());
+  await assertSucceeds(getDoc(doc(alice, 'shared_folders/F1')));   // còn thấy tên lớp để báo đang khoá
+  await assertSucceeds(updateDoc(doc(ADMIN(), S), { access: deleteField() }));
+  for (const read of [words, grammar, exercise, submit, book]) await assertSucceeds(read());
+});
+
+test('xoá học viên khỏi lớp: mất quyền, không vào lại bằng mã; cho vào lại thì được', async () => {
+  const S = `shared_folders/F1/students/${ALICE}`, R = `shared_folders/F1/removed_students/${ALICE}`, alice = db(ALICE, aliceEmail);
+  const join = { uid: ALICE, keyCode: 'K1', displayName: 'Alice' };
+  await seedClassWithCurriculum();
+  await assertFails(setDoc(doc(alice, R), join));
+  const admin = ADMIN(), move = writeBatch(admin);
+  move.set(doc(admin, R), join); move.delete(doc(admin, S));
+  await assertSucceeds(move.commit());
+  await assertFails(getDoc(doc(alice, 'shared_folders/F1')));
+  await assertFails(setDoc(doc(alice, S), join));
+  await assertSucceeds(getDoc(doc(alice, R)));
+  await assertFails(getDoc(doc(db(BOB), R)));
+  await assertFails(deleteDoc(doc(alice, R)));
+  await assertFails(setDoc(doc(db(BOB), `shared_folders/F1/students/${BOB}`), { uid: BOB, keyCode: 'K1', access: {} }));
+  await assertSucceeds(deleteDoc(doc(ADMIN(), R)));
+  await assertSucceeds(setDoc(doc(alice, S), join));
+  await assertSucceeds(getDoc(doc(alice, 'shared_folders/F1')));
+});
+
 test('curricula/media: ảnh minh họa cùng quyền với bài học, chỉ admin ghi', async () => {
   await seedClassWithCurriculum();
   await seed('curricula/cB/media/l1_0', { lesson: 'l1', part: 0, items: {} });

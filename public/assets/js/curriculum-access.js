@@ -17,13 +17,18 @@
 
     function isAdmin(user) { return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())); }
 
-    // Các lớp học viên đã ghi danh (doc lớp đọc được nhờ students/{uid})
+    // Các lớp học viên đã ghi danh và được giáo viên cho xem giáo trình (doc lớp đọc được nhờ students/{uid})
     async function myClasses(user) {
         if (!user) return [];
         if (cache.uid === user.uid && cache.classes) return cache.classes;
         const u = await db().collection('users').doc(user.uid).get().catch(() => null);
         const ids = [...new Set((u && u.exists && u.data().unlockedSharedFolders) || [])];
-        const docs = await Promise.all(ids.map(id => db().collection('shared_folders').doc(id).get().catch(() => null)));
+        const docs = await Promise.all(ids.map(async id => {
+            const ref = db().collection('shared_folders').doc(id);
+            const [d, me] = await Promise.all([ref.get(), ref.collection('students').doc(user.uid).get()]).catch(() => []);
+            const access = (me && me.exists && me.data().access) || {}; // quyền giáo viên đặt cho học viên này
+            return access.locked || access.book === false ? null : d;
+        }));
         cache.uid = user.uid;
         cache.classes = docs.filter(d => d && d.exists).map(d => ({ id: d.id, ...d.data() }));
         return cache.classes;

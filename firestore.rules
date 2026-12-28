@@ -536,6 +536,13 @@ service cloud.firestore {
       return isSignedIn() && exists(/databases/$(database)/documents/shared_folders/$(folderId)/students/$(request.auth.uid));
     }
 
+    // Quyền giáo viên đặt cho từng học viên ở students/{uid}.access: không có = xem hết;
+    // { locked: true } = tạm khoá; { words | grammar | exercise | book: false } = không xem phần đó.
+    function studentMay(folderId, part) {
+      let access = get(/databases/$(database)/documents/shared_folders/$(folderId)/students/$(request.auth.uid)).data.get('access', {});
+      return isFolderStudent(folderId) && access.get('locked', false) != true && access.get(part, true) != false;
+    }
+
     match /shared_folders/{folderId} {
       // Admin toàn quyền đọc/ghi
       allow read, write: if isAdmin();
@@ -549,7 +556,7 @@ service cloud.firestore {
         allow read, write: if isAdmin();
 
         // Học viên của lớp: đọc để học
-        allow read: if isFolderStudent(folderId);
+        allow read: if studentMay(folderId, 'words');
       }
 
       // Ngữ pháp trong bài học (subcollection grammar)
@@ -558,7 +565,13 @@ service cloud.firestore {
         allow read, write: if isAdmin();
 
         // Học viên của lớp: đọc để học
-        allow read: if isFolderStudent(folderId);
+        allow read: if studentMay(folderId, 'grammar');
+      }
+
+      // Học viên đã bị xoá khỏi lớp: chặn ghi danh lại bằng mã; học viên đọc được bản ghi của mình để biết lý do
+      match /removed_students/{studentId} {
+        allow read, write: if isAdmin();
+        allow get: if isSignedIn() && request.auth.uid == studentId;
       }
 
       // Học viên tham gia lớp & Tiến độ học (subcollection students)
@@ -567,17 +580,22 @@ service cloud.firestore {
         allow read, write: if isAdmin();
 
         // Học viên ghi nhận thông tin tham gia và đọc thông tin của chính mình
-        allow read, delete: if isSignedIn() && request.auth.uid == studentId;
+        allow read: if isSignedIn() && request.auth.uid == studentId;
+        // Đang bị giới hạn quyền thì không tự xoá được (để khỏi xoá rồi ghi danh lại cho mất giới hạn)
+        allow delete: if isSignedIn() && request.auth.uid == studentId && !('access' in resource.data);
         // Ghi danh lần đầu: phải gửi kèm đúng Key Code hiện tại của lớp
         // (get() trong rules không bị chặn bởi quyền đọc nên đối chiếu được mã).
         allow create: if isSignedIn() && request.auth.uid == studentId
           && request.resource.data.get('keyCode', '') is string && request.resource.data.get('keyCode', '') != ''
           && request.resource.data.keyCode == get(/databases/$(database)/documents/shared_folders/$(folderId)).data.get('keyCode', null)
+          && !exists(/databases/$(database)/documents/shared_folders/$(folderId)/removed_students/$(studentId))
+          && !request.resource.data.keys().hasAny(['access', 'teacherName'])
           && strMax(request.resource.data, 'displayName', 60)
           && strMax(request.resource.data, 'email', 200)
           && strMax(request.resource.data, 'photoURL', 1000)
           && request.resource.data.get('uid', studentId) == studentId;
         allow update: if isSignedIn() && request.auth.uid == studentId
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['access', 'teacherName'])
           && strMax(request.resource.data, 'displayName', 60)
           && strMax(request.resource.data, 'email', 200)
           && strMax(request.resource.data, 'photoURL', 1000)
@@ -595,7 +613,7 @@ service cloud.firestore {
         allow read, write: if isAdmin();
 
         // Học viên của lớp: đọc đề bài tập
-        allow read: if isFolderStudent(folderId);
+        allow read: if studentMay(folderId, 'exercise');
 
         // Bài nộp của học viên (subcollection submissions)
         match /submissions/{studentId} {
@@ -604,7 +622,7 @@ service cloud.firestore {
 
           // Học viên đọc bài của mình; nộp/nộp lại được nhưng KHÔNG đụng vào phần chấm của giáo viên
           allow read: if isSignedIn() && request.auth.uid == studentId;
-          allow create, update: if isFolderStudent(folderId) && request.auth.uid == studentId
+          allow create, update: if studentMay(folderId, 'exercise') && request.auth.uid == studentId
             && request.resource.data.get('status', 'submitted') == 'submitted'
             && request.resource.data.get('studentUid', studentId) == studentId
             && !request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
@@ -616,7 +634,7 @@ service cloud.firestore {
         match /quiz_attempts/{studentId} {
           allow read: if isAdmin() || (isSignedIn() && request.auth.uid == studentId);
           allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == studentId);
-          allow create, update: if isFolderStudent(folderId) && request.auth.uid == studentId
+          allow create, update: if studentMay(folderId, 'exercise') && request.auth.uid == studentId
             && request.resource.data.answers is map
             && request.resource.data.answers.size() <= 500
             && request.resource.data.answered is int
@@ -638,7 +656,7 @@ service cloud.firestore {
     //   rules kiểm tra lại mỗi lần đọc: còn là học viên của lớp + lớp còn gán giáo trình này.
     //   (Bỏ lớp / gỡ giáo trình khỏi lớp → mất quyền ngay, thẻ cũ vô hiệu.)
     function classLinksCurriculum(folderId, curId) {
-      return isFolderStudent(folderId)
+      return studentMay(folderId, 'book')
         && curId in get(/databases/$(database)/documents/shared_folders/$(folderId)).data.get('curLinks', {});
     }
     function curriculumReader(curId) {

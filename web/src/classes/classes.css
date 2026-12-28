@@ -93,12 +93,29 @@ button.shared-badge-code { font-family: inherit; border: 0; }
 .cl-percent { padding: 4px 10px; font-size: .9em; font-weight: 800; color: #15803d; background: #dcfce7; border-radius: 12px; }
 .cl-progress { display: flex; height: 12px; margin: 10px 0; overflow: hidden; background: rgba(0, 0, 0, .05); border-radius: 6px; }
 .cl-counts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 10px; font-size: .82em; color: #475569; }
-.cl-student .btn-edit { padding: 5px 12px; font-size: .8em; }
+.cl-hidden { margin: 0 0 10px; font-size: .85em; font-weight: 600; color: #b45309; }
+.cl-rights { margin-bottom: 18px; border: 1px solid #e2e8f0; border-radius: 10px; }
+.cl-rights label { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-weight: 600; cursor: pointer; }
+.cl-rights label + label { border-top: 1px solid #e2e8f0; }
+.cl-rights input { width: 20px; height: 20px; margin: 0; accent-color: #2563eb; cursor: inherit; }
+.cl-student.is-locked { border-color: #fca5a5; }
+.is-locked .cl-percent { color: #b91c1c; background: #fee2e2; }
+.cl-card.is-locked { border-left: 4px solid #94a3b8; }
+.cl-removed { padding-top: 6px; }
+.cl-removed h4 { margin: 10px 0 6px; color: #64748b; }
+.cl-removed > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #e2e8f0; }
+.cl-removed span { overflow-wrap: anywhere; }
+.cl-removed small { color: #64748b; }
+.cl-student .btn-edit, .cl-removed .btn-edit { flex: 0 0 auto; padding: 5px 12px; font-size: .8em; border: 1px solid #e2e8f0; }
 .cl-words { max-height: 220px; margin: 10px 0 0; padding: 6px 10px; overflow-y: auto; list-style: none; border: 1px solid #e2e8f0; border-radius: 8px; }
 .cl-words li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-size: .86em; border-bottom: 1px solid #f1f5f9; }
 .cl-words em { flex-shrink: 0; padding: 2px 8px; font-size: .85em; font-style: normal; font-weight: 700; border-radius: 10px; }
 body.dark-mode .cl-student, body.dark-mode .cl-empty { background: #0f172a; border-color: #334155; }
-body.dark-mode .cl-words, body.dark-mode .cl-words li { border-color: #334155; }
+body.dark-mode .cl-words, body.dark-mode .cl-words li, body.dark-mode .cl-rights, body.dark-mode .cl-rights label, body.dark-mode .cl-removed > div { border-color: #334155; }
 body.dark-mode .cl-counts, body.dark-mode .cl-note { color: #cbd5e1; }
-@media (max-width: 600px) { .shared-section-header { flex-wrap: wrap; gap: 10px; } }
+@media (max-width: 600px) {
+  .shared-section-header { flex-wrap: wrap; gap: 10px; }
+  .cl-student-head div { min-width: 120px; }
+  .cl-percent { order: 1; } /* nhường chỗ cho nút ⋮ ở góc phải */
+}
 @media (prefers-reduced-motion: reduce) { .key-icon, .note-icon { animation: none !important; } }

@@ -124,4 +124,12 @@ eq([searchLibrary(lib, { query: 'a & b', scope: 'content', level: 0 }).length, s
 eq([fromLibrary(lib[0]).title, fromLibrary(lib[0]).libId], ['은/는 - chủ đề', 'a']);
 assert.ok(fromLibrary(lib[1]).contentHtml.includes('nếu &lt;x&gt;'));
 
+// Quyền của học viên
+eq([l.allows({}, 'words'), l.allows({ access: { grammar: false } }, 'grammar'), l.allows({ access: { grammar: false } }, 'words'), l.allows({ access: { locked: true } }, 'words')], [true, false, true, false]);
+eq(l.changedAccess(null, 'grammar', false), { grammar: false });
+eq(l.changedAccess({ grammar: false }, 'locked', true), { grammar: false, locked: true });
+eq([l.changedAccess({ grammar: false }, 'grammar', true), l.changedAccess({ locked: true }, 'locked', false), l.changedAccess({ locked: true, book: false }, 'locked', false)], [null, null, { book: false }]);
+eq([l.studentName({ teacherName: 'Lan', displayName: 'x' }), l.withNames(null, [])], ['Lan', null]);
+eq(l.withNames([{ id: 'a', studentName: 'x' }, { id: 'b', studentName: 'y' }], [{ id: 'a', teacherName: 'Lan' }, { id: 'b' }]).map((s) => s.studentName), ['Lan', 'y']);
+
 console.log('classes: OK');

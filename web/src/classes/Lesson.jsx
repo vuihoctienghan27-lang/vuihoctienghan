@@ -9,12 +9,12 @@ import { enrich, enrichOffline } from '../vocab/lexicon.js';
 import { realWords, reorder } from '../vocab/logic.js';
 import GrammarContent from '../shared/GrammarContent.jsx';
 import { useStickyTabs, useTabScroll } from '../shared/tabScroll.js';
-import { bookLink, byOrder, exerciseId, lessonWords, nextOrder, shortName, stageOf } from './logic.js';
+import { allows, bookLink, byOrder, exerciseId, lessonWords, nextOrder, shortName, stageOf } from './logic.js';
 import { grammarHtml } from './grammarHtml.js';
 import { addWords, changeWords, deleteGrammar, saveStatus } from './data.js';
 import { bookUrl, openNotes } from './links.js';
 import { go, loadDictionary, useExercise, useLessonDocs, useStatuses } from './useClasses.js';
-import { StudentsDialog } from './dialogs.jsx';
+import StudentsDialog from './Students.jsx';
 import Exercise from './Exercise.jsx';
 import TeacherExercise from './TeacherExercise.jsx';
 import { CombinedEditor, GrammarEditor, PasteGrammar } from './GrammarEditors.jsx';
@@ -27,16 +27,17 @@ const count = ({ items }) => (items ? items.length : '…');
 
 export default function Lesson({ folder, lesson, user, teacher, view, show }) {
   const { id } = folder;
-  const vocab = useLessonDocs(id, 'words', lesson);
-  const grammar = useLessonDocs(id, 'grammar', lesson);
+  const tabs = ['words', 'grammar', 'exercise'].filter((part) => allows(folder, part));
+  const vocab = useLessonDocs(id, 'words', lesson, tabs.includes('words'));
+  const grammar = useLessonDocs(id, 'grammar', lesson, tabs.includes('grammar'));
   const statuses = useStatuses(user.uid, id);
   const words = useMemo(() => lessonWords(realWords(vocab.items || []), statuses), [vocab.items, statuses]);
   const [filter, setFilter] = useState(null);
   const exId = exerciseId(lesson);
-  const exercise = useExercise(id, exId);
-  const open = ['grammar', 'exercise'].includes(view.tab) ? view.tab : 'words';
+  const exercise = useExercise(id, exId, tabs.includes('exercise'));
+  const open = tabs.includes(view.tab) ? view.tab : tabs[0];
   const stage = stageOf(folder, lesson);
-  const book = bookLink(folder, lesson, words);
+  const book = allows(folder, 'book') && bookLink(folder, lesson, words);
 
   // vocab-game.js và các trò chơi đọc danh sách từ qua các biến này, và gọi saveSharedWordStatus khi đổi mức ghi nhớ
   useLayoutEffect(() => {
@@ -82,10 +83,11 @@ export default function Lesson({ folder, lesson, user, teacher, view, show }) {
       </div>
       <div ref={sentinel} aria-hidden="true" />
       <div className="lesson-sub-tabs">
-        <button className={`tab-btn-flat${open === 'words' ? ' active' : ''}`} onClick={() => tab('words')}>🎴 Từ vựng ({count(vocab)})</button>
-        <button className={`tab-btn-flat${open === 'grammar' ? ' active' : ''}`} onClick={() => tab('grammar')}>📘 Ngữ pháp ({count(grammar)})</button>
-        <button className={`tab-btn-flat${open === 'exercise' ? ' active' : ''}`} onClick={() => tab('exercise')}>{exerciseTab}</button>
+        {tabs.includes('words') && <button className={`tab-btn-flat${open === 'words' ? ' active' : ''}`} onClick={() => tab('words')}>🎴 Từ vựng ({count(vocab)})</button>}
+        {tabs.includes('grammar') && <button className={`tab-btn-flat${open === 'grammar' ? ' active' : ''}`} onClick={() => tab('grammar')}>📘 Ngữ pháp ({count(grammar)})</button>}
+        {tabs.includes('exercise') && <button className={`tab-btn-flat${open === 'exercise' ? ' active' : ''}`} onClick={() => tab('exercise')}>{exerciseTab}</button>}
       </div>
+      {!tabs.length && <div className="cl-empty"><div className="cl-big">🔒</div><b>Giáo viên chưa mở phần nào của bài học này cho bạn.</b></div>}
       {open === 'grammar' && <Grammar {...{ grammar, folder, lesson, teacher }} />}
       {open === 'exercise' && (teacher ? <TeacherExercise {...{ exercise, folder, exId, lesson, user, words }} grammar={grammar.items || []} /> : <Exercise {...{ exercise, folder, exId, lesson, user }} />)}
       {open === 'words' && (

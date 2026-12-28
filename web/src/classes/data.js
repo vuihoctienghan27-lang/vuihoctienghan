@@ -175,8 +175,10 @@ export async function joinFolder(user, code) {
       photoURL: user.photoURL || '', joinedAt: now(), lastActiveAt: now(),
     }, { merge: true });
   } catch (e) {
-    if (e.code === 'permission-denied') return null;
-    throw e;
+    if (e.code !== 'permission-denied') throw e;
+    const removed = await folderRef(folderId).collection('removed_students').doc(user.uid).get().catch(() => null);
+    if (removed?.exists) throw new Error('Giáo viên đã xóa bạn khỏi lớp này. Hãy liên hệ giáo viên để được vào lại.');
+    return null;
   }
   const [folder, me] = await Promise.all([folderRef(folderId).get(), userDoc(user.uid).get()]);
   if (!folder.exists) return null;
@@ -207,6 +209,22 @@ export async function readStudents(folderId) {
     student: { ...d.data(), id: d.id }, progress: Object.fromEntries((await docsOf(d.ref.collection('progress'))).map((p) => [p.id, p.data().status])),
   })));
 }
+
+// Quyền và danh sách lớp, chỉ giáo viên ghi được (firestore.rules). access: xem changedAccess()
+const studentRef = (folderId, uid) => folderRef(folderId).collection('students').doc(uid);
+const removedRef = (folderId, uid) => folderRef(folderId).collection('removed_students').doc(uid);
+export const saveAccess = (folderId, uid, access) => studentRef(folderId, uid).update({ access: access || fieldValue().delete() });
+export const renameStudent = (folderId, uid, teacherName) => studentRef(folderId, uid).update({ teacherName });
+export const readRemoved = async (folderId) => (await docsOf(folderRef(folderId).collection('removed_students'))).map((d) => ({ ...d.data(), id: d.id }));
+// Xoá = chuyển bản ghi sang removed_students: mất quyền xem, không nhập mã vào lại được; tiến độ và bài làm vẫn còn để khôi phục
+async function moveStudent(from, to, change) {
+  const doc = await from.get();
+  if (!doc.exists) throw new Error('Học viên không còn trong danh sách này. Hãy đóng cửa sổ rồi mở lại.');
+  const { removedAt, ...student } = doc.data();
+  await commit([['set', to, { ...student, ...change }], ['delete', from]]);
+}
+export const removeStudent = (folderId, uid) => moveStudent(studentRef(folderId, uid), removedRef(folderId, uid), { removedAt: now() });
+export const restoreStudent = (folderId, uid) => moveStudent(removedRef(folderId, uid), studentRef(folderId, uid));
 
 // ── Trong buổi học ──
 export async function addWords(folderId, lesson, words, order) {

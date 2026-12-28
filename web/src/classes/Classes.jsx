@@ -7,7 +7,8 @@ import { go, isTeacher, useDeadlines, useFolders, useUser, useView, useWordCount
 import DueStrip from './DueStrip.jsx';
 import { KeyButton, NotesButton } from './Floating.jsx';
 import Lesson from './Lesson.jsx';
-import { ClassDialog, CodeDialog, copyCode, JoinDialog, LessonDialog, NameDialog, StudentsDialog, TransferDialog } from './dialogs.jsx';
+import { ClassDialog, CodeDialog, copyCode, JoinDialog, LessonDialog, NameDialog, TransferDialog } from './dialogs.jsx';
+import StudentsDialog from './Students.jsx';
 
 const done = (text) => tell('success', text);
 
@@ -28,7 +29,7 @@ export default function Classes() {
   const view = useView();
   const [Open, setOpen] = useState(null); // hộp thoại đang mở: hàm (onClose) → JSX
   const show = (render) => setOpen(() => render);
-  const folder = folders?.find((f) => f.id === view.folderId); // chưa có (vừa nhập mã, lớp đã xoá) thì vẫn hiện danh sách lớp
+  const folder = folders?.find((f) => f.id === view.folderId && !f.access?.locked); // chưa có (vừa nhập mã, lớp đã xoá, bị tạm khoá) thì vẫn hiện danh sách lớp
   const openId = folder?.id;
   const lesson = folder?.lessons?.includes(view.lesson) ? view.lesson : ''; // bài đã đổi tên hoặc xoá thì mở lớp
   const deadlines = useDeadlines(folders, user, openId, Boolean(lesson));
@@ -108,7 +109,7 @@ function Home({ user, teacher, folders, show, join }) {
 function FolderCard({ folder, user, teacher, show }) {
   const students = () => show((onClose) => <StudentsDialog folder={folder} onClose={onClose} />);
   const items = teacher ? [
-    { label: '👥 Tiến độ học viên', onSelect: students },
+    { label: '👥 Quản lý học viên', onSelect: students },
     { label: '📋 Tạo bản sao (Clone)', onSelect: () => show((onClose) => <ClassDialog title="📋 Nhân bản Thư mục 1:1" action="Tạo bản sao" onClose={onClose}
       name={`${folder.name} (Bản sao)`} code={`${(folder.keyCode || 'CLASS').slice(0, 10)}-${Math.floor(100 + Math.random() * 900)}`}
       note="Chép toàn bộ giai đoạn, bài học, từ vựng, ngữ pháp và bài tập sang thư mục mới. Học viên cũ không bị ảnh hưởng."
@@ -121,6 +122,14 @@ function FolderCard({ folder, user, teacher, show }) {
   ] : [{ label: 'Rời khỏi thư mục', danger: true, onSelect: async () => {
     if (await confirm('Rời khỏi Thư mục này?', `Bỏ "${folder.name}" khỏi danh sách của bạn? Bạn có thể nhập lại Key Code bất cứ lúc nào để học lại.`, 'Rời khỏi')) run(() => data.leaveFolder(user.uid, folder.id), 'Đã rời thư mục');
   } }];
+  if (folder.access?.locked) {
+    return (
+      <div className="list-card cl-card is-locked">
+        <div className="cl-info"><div className="list-title">🔒 {folder.name}</div><div className="list-count">Giáo viên đang tạm khoá lớp này với bạn.</div></div>
+        <Menu className="folder-dots-btn" label={`Tùy chọn cho ${folder.name}`} items={items}>⋮</Menu>
+      </div>
+    );
+  }
   return (
     <div className="list-card cl-card" style={{ borderLeft: `4px solid ${teacher ? '#f59e0b' : '#10b981'}` }}>
       <button className="cl-book" aria-label={`Sổ tay nháp của ${folder.name}`} onClick={() => openNotes(folder)}>📖</button>
@@ -131,7 +140,7 @@ function FolderCard({ folder, user, teacher, show }) {
           {teacher ? (
             <>
               <button className="shared-badge-code" title="Bấm để copy mã gửi học viên" onClick={() => copyCode(folder.keyCode)}>Mã: {folder.keyCode} 📋</button>
-              <button className="btn-edit cl-blue" onClick={students}>👥 Tiến độ</button>
+              <button className="btn-edit cl-blue" onClick={students}>👥 Học viên</button>
             </>
           ) : <span className="shared-badge-teacher">Giáo viên chia sẻ</span>}
         </div>
@@ -172,7 +181,7 @@ function Folder({ folder, folders, teacher, view, show, deadlines }) {
           <div className="cl-tools vb-end">
             <button className="btn-create-list cl-amber" onClick={newLesson}>+ Tạo Bài học</button>
             {!stage && <button className="btn-create-list cl-sky" onClick={newStage}>📁 + Tạo Giai đoạn</button>}
-            <button className="btn-edit cl-blue" onClick={() => show((onClose) => <StudentsDialog folder={folder} onClose={onClose} />)}>👥 Học viên & Tiến độ</button>
+            <button className="btn-edit cl-blue" onClick={() => show((onClose) => <StudentsDialog folder={folder} onClose={onClose} />)}>👥 Quản lý học viên</button>
             <button className="btn-edit cl-orange" onClick={() => window.WeeklyReport.openTeacherReport(id, folder.name)}>📈 Báo cáo tuần</button>
             <button className="btn-edit cl-indigo" onClick={() => window.CurriculumSync.openHub(id)}>{links ? `📚 Giáo trình (${links})` : '📚 Nhập từ giáo trình'}</button>
           </div>

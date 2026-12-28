@@ -3,7 +3,7 @@ import EditorWindow, { leave } from '../shared/EditorWindow.jsx';
 import RichEditor from '../shared/RichEditor.jsx';
 import { startGrammarQuiz } from '../shared/grammarQuiz.js';
 import { confirmDelete, Dialog, fail, tell } from '../vocab/Dialog.jsx';
-import { agoText, averageRight, byOrder, dueAfter, dueStatus, dueText, inputTime, millis, quizRows, studentName, toGrade, unfinished } from './logic.js';
+import { agoText, allows, averageRight, byOrder, dueAfter, dueStatus, dueText, inputTime, millis, quizRows, studentName, toGrade, unfinished, withNames } from './logic.js';
 import { deletePrompt, readRoster, remind, saveDue, savePrompt } from './data.js';
 import { fillAttempt, isInteractive, noteAnswers } from './quizAttempt.js';
 import { exerciseHtml, grammarHtml } from './grammarHtml.js';
@@ -21,8 +21,14 @@ const countQuestions = (html) => { const t = document.createElement('template');
 export default function TeacherExercise({ exercise, folder, exId, lesson, user, words, grammar }) {
   const { data, error } = exercise;
   const [open, setOpen] = useState(null); // cửa sổ đang mở: edit | import | gemini | due
-  const attempts = useStudentWork(folder.id, exId, 'quiz_attempts');
-  const submissions = useStudentWork(folder.id, exId, 'submissions');
+  const [roster, setRoster] = useState([]);
+  useEffect(() => {
+    let live = true;
+    readRoster(folder.id).then((r) => { if (live) setRoster(r); }, (e) => console.warn('[Lớp học] Không đọc được danh sách học viên:', e.message));
+    return () => { live = false; };
+  }, [folder.id]);
+  const attempts = withNames(useStudentWork(folder.id, exId, 'quiz_attempts'), roster);
+  const submissions = withNames(useStudentWork(folder.id, exId, 'submissions'), roster);
   if (data === undefined) return <p className="vb-loading">{error ? `Không tải được: ${error.message}` : '⏳ Đang tải...'}</p>;
   const hasPrompt = Boolean(data?.promptHtml?.trim());
   const interactive = isInteractive(data);
@@ -48,7 +54,7 @@ export default function TeacherExercise({ exercise, folder, exId, lesson, user, 
         {hasPrompt && <TeacherDue {...{ due, total, attempts, submissions, user, lesson }} folderId={folder.id} onEdit={() => setOpen('due')} />}
         {hasPrompt ? <Paper html={data.promptHtml} /> : <div className="cl-empty"><div className="cl-big">📝</div><b>Chưa có đề bài tập nào cho buổi học này.</b><p>Dán đề từ Google Docs hoặc nhập bài tập JSON từ Gemini.</p></div>}
       </div>
-      {interactive && <Progress {...{ attempts, total, due }} folderId={folder.id} html={data.promptHtml} />}
+      {interactive && <Progress {...{ attempts, total, due }} roster={roster.filter((s) => allows(s, 'exercise'))} html={data.promptHtml} />}
       {(!interactive || submissions?.length > 0) && <Submissions {...{ submissions, due, folder, exId }} />}
       {open === 'edit' && <PromptEditor {...at} html={data?.promptHtml || ''} onClose={close} />}
       {open === 'import' && <ImportDialog {...at} replaces={hasPrompt} onClose={close} />}
@@ -150,7 +156,7 @@ function TeacherDue({ due, total, attempts, submissions, user, folderId, lesson,
   const send = async () => {
     setBusy(true);
     try {
-      const late = unfinished(await readRoster(folderId), attempts, submissions, total).filter((s) => s.id !== user.uid);
+      const late = unfinished((await readRoster(folderId)).filter((s) => allows(s, 'exercise')), attempts, submissions, total).filter((s) => s.id !== user.uid);
       if (!late.length) tell('success', 'Tất cả học viên đã hoàn thành bài này 🎉');
       else {
         const { isConfirmed } = await window.Swal.fire({ titleText: `🔔 Nhắc ${late.length} học viên?`, text: late.map(studentName).join(', '), showCancelButton: true, confirmButtonText: 'Gửi nhắc nhở', cancelButtonText: 'Hủy', confirmButtonColor: '#b45309' });
@@ -191,15 +197,9 @@ function DueDialog({ due, folder, exId, lesson, onClose }) {
 
 // ── Tiến độ bài tương tác ──
 const FILTERS = [['all', 'Tất cả', () => true], ['todo', 'Chưa xong', (r) => !r.finished], ['done', 'Hoàn thành', (r) => r.finished]];
-function Progress({ attempts, total, due, folderId, html }) {
-  const [roster, setRoster] = useState([]);
+function Progress({ attempts, total, due, roster, html }) {
   const [filter, setFilter] = useState('all');
   const [openId, setOpenId] = useState(null);
-  useEffect(() => {
-    let live = true;
-    readRoster(folderId).then((r) => { if (live) setRoster(r); }, (e) => console.warn('[Lớp học] Không đọc được danh sách học viên:', e.message));
-    return () => { live = false; };
-  }, [folderId]);
   const now = Date.now(), rows = quizRows(attempts || [], roster, total), started = rows.filter((r) => r.attempt).length, average = averageRight(rows);
   const shown = rows.filter(FILTERS.find(([key]) => key === filter)[2]);
   const viewing = rows.find((r) => r.id === openId);

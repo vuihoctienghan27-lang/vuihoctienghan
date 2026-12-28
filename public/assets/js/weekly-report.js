@@ -333,7 +333,7 @@
             const q = quizByStudent[s.uid] || { ex: 0, answered: 0, correct: 0 };
             return {
                 uid: s.uid,
-                name: s.displayName || ud.fullName || ud.name || (s.email ? String(s.email).split('@')[0] : 'Học viên'),
+                name: s.teacherName || s.displayName || ud.fullName || ud.name || (s.email ? String(s.email).split('@')[0] : 'Học viên'),
                 email: s.email || '',
                 minutes: sumDays(ud.dailyStudyData, cur), minutesPrev: sumDays(ud.dailyStudyData, prev),
                 days: activeDays(ud.dailyStudyData, cur),

@@ -89,6 +89,7 @@ public/
 - `public/assets/js/vocab-dictionary-full.js` is ~27 MB (lazy-loaded by hover/click lookup) — avoid loading it eagerly. Mỗi từ là một mục, từ đồng âm gộp chung và chia nhóm bằng `h` (định dạng ở đầu `convert_krdict.js`).
 - `vocab-dictionary-full.id.js` (~25 MB) = cùng KRDict nhưng nghĩa tiếng Indonesia (`node convert_krdict.js id`, đọc `Dict Json/`); tài khoản có `localStorage.uiLang = 'id'` (ui-i18n.js) nạp file này thay bản tiếng Việt, và câu ví dụ được Google dịch sang `tl=id` (hover-lookup, vocab-external, dict.html).
 - Firestore rules: users can only read a class (`shared_folders`) after enrolling with the right Key Code; teachers' folder list keeps `folder_keys/{code}` in sync automatically.
+- Quyền từng học viên trong lớp: `shared_folders/{id}/students/{uid}.access` (không có = xem hết; `locked: true`; `words|grammar|exercise|book: false`), chỉ giáo viên ghi; xoá khỏi lớp = chuyển bản ghi sang `removed_students/{uid}` (chặn nhập mã lại). Giao diện `web/src/classes/Students.jsx`, rules `studentMay()`.
 - Collection `users` đọc công khai: email và ngày sinh (`dob`) chỉ được để ở `user_private/{uid}`, rules chặn ghi vào `users`. `data.html` có nút chuyển dữ liệu cũ.
 - Thêm / xoá trang thì chạy `node tools/build-sitemap.js` để cập nhật `public/sitemap.xml`; trang nội bộ gắn `<meta name="robots" content="noindex">`.
 
